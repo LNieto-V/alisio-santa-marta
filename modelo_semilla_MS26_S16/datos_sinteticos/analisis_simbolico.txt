@@ -1,0 +1,50 @@
+=== MS26_S16: ANALISIS SIMBOLICO DEL MODELO SEMILLA V0 ===
+Fecha: 2026-12-07 19:53:03
+
+--- 1. Subsistema Microambiente (Nazaroff, 2004) ---
+dC/dt = s - C*(a + kd) + C_out*P*a
+Equilibrio C* = (s + C_out*P*a)/(a + kd)
+Jacobiano (valor propio) lambda_C = - a - kd (< 0 siempre para a, kd > 0)
+
+--- 2. Observacion Optica kappa-Kohler (Crilley et al., 2018) ---
+g(aw) = 1 - (aw*kappa*rho_w)/(rho_p*(aw - 1))
+dg/daw = (kappa*rho_w)/(rho_p*(aw - 1)^2)
+d2g/daw2 = -(2*kappa*rho_w)/(rho_p*(aw - 1)^3)
+  RH = 50% (aw=0.50) -> g = 1.2303, dg/daw = 0.9212
+  RH = 75% (aw=0.75) -> g = 1.6909, dg/daw = 3.6848
+  RH = 85% (aw=0.85) -> g = 2.3051, dg/daw = 10.2357
+  RH = 92% (aw=0.92) -> g = 3.6485, dg/daw = 35.9848
+  RH = 97% (aw=0.97) -> g = 8.4465, dg/daw = 255.8923
+
+--- 3. Subsistema Bateria KiBaM ---
+J_kibam =
+[-k/c, -k/(c - 1)]
+[ k/c,  k/(c - 1)]
+ 
+Valores propios de J_kibam:
+            0
+k/(c*(c - 1))
+ 
+Nota: lambda_1 = 0 (conservacion de carga total q1+q2 cuando I_net=0),
+      lambda_2 = -k/(c*(1-c)) < 0 (relajacion interna entre pozos).
+
+--- 4. Mapa Discreto Energia-Varianza (E_n, v_n) ---
+d(E,v) = (E*d_max*v)/((v + v_half)*(E + E_half))
+Condiciones de bifurcacion locales en punto fijo (E*, v*):
+  - Fold (Silla-Nodo):   det(I - J) = 1 - tr(J) + det(J) = 0
+  - Flip (Doblamiento):  det(I + J) = 1 + tr(J) + det(J) = 0
+  - Neimark-Sacker:      det(J) = 1 y |tr(J)| < 2
+
+Barrido en H [Wh/ciclo] (rho=0.6416, q_w=41.56 calibrados de UNIMAG):
+   H     |   E*    |   v*    |  |mu_1|  |  |mu_2|  | Regimen
+---------|---------|---------|----------|----------|---------
+  0.0600 |    --   |    --   |    --    |    --    | Sin equilibrio interior
+  0.0811 |    --   |    --   |    --    |    --    | Sin equilibrio interior
+  0.1022 |   0.438 |  55.216 |   0.9406 |   0.1569 | Estable
+  0.1233 |   1.027 |  50.990 |   0.9785 |   0.0570 | Estable
+  0.1444 |   3.936 |  47.471 |   0.9976 |   0.0437 | Estable
+  0.1656 |    --   |    --   |    --    |    --    | Sin equilibrio interior
+  0.1867 |    --   |    --   |    --    |    --    | Sin equilibrio interior
+  0.2078 |    --   |    --   |    --    |    --    | Sin equilibrio interior
+  0.2289 |    --   |    --   |    --    |    --    | Sin equilibrio interior
+  0.2500 |    --   |    --   |    --    |    --    | Sin equilibrio interior

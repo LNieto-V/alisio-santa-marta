@@ -1,0 +1,422 @@
+\documentclass[12pt,letterpaper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-tabla,es-noshorthands]{babel}
+\usepackage{newtxtext,newtxmath}
+\usepackage{geometry}
+\geometry{top=2.54cm, bottom=2.54cm, left=2.54cm, right=2.54cm}
+\usepackage{setspace}
+\onehalfspacing
+\setlength{\parindent}{1.27cm}
+\setlength{\parskip}{0pt}
+
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\setlength{\headheight}{15pt}
+\renewcommand{\headrulewidth}{0pt}
+\rhead{\footnotesize\textcolor{darkgray}{REPORTE M\&S V0 $\cdot$ E16}}
+\cfoot{\thepage}
+
+\usepackage{titlesec}
+\titleformat{\section}{\normalfont\normalsize\bfseries\centering}{}{0pt}{}
+\titlespacing*{\section}{0pt}{14pt}{6pt}
+\titleformat{\subsection}{\normalfont\normalsize\bfseries\raggedright}{}{0pt}{}
+\titlespacing*{\subsection}{0pt}{12pt}{4pt}
+\titleformat{\subsubsection}{\normalfont\normalsize\bfseries\itshape\raggedright}{}{0pt}{}
+\titlespacing*{\subsubsection}{0pt}{10pt}{3pt}
+
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{microtype}
+\usepackage{url}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage[round,authoryear]{natbib}
+\usepackage{hyperref}
+
+\definecolor{DarkBlueLink}{RGB}{0, 45, 120}
+\definecolor{CodeGray}{RGB}{248, 249, 251}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=DarkBlueLink,
+    urlcolor=DarkBlueLink,
+    citecolor=DarkBlueLink
+}
+
+\lstset{
+    language=Matlab,
+    basicstyle=\ttfamily\footnotesize,
+    backgroundcolor=\color{CodeGray},
+    frame=single,
+    rulecolor=\color{lightgray},
+    breaklines=true,
+    numbers=left,
+    numberstyle=\tiny\color{gray},
+    showstringspaces=false,
+    tabsize=4,
+    literate={á}{{\'a}}1 {é}{{\'e}}1 {í}{{\'i}}1 {ó}{{\'o}}1 {ú}{{\'u}}1
+             {Á}{{\'A}}1 {É}{{\'E}}1 {Í}{{\'I}}1 {Ó}{{\'O}}1 {Ú}{{\'U}}1
+             {ñ}{{\~n}}1 {Ñ}{{\~N}}1 {ö}{{\"o}}1 {Ö}{{\"O}}1 {¿}{{?`}}1 {¡}{{!`}}1
+}
+
+\begin{document}
+
+\begin{titlepage}
+    \thispagestyle{empty}
+    \centering
+    \includegraphics[height=2.5cm]{logo_unimagdalena.jpg}\par
+    \vspace{0.5cm}
+    {\normalsize\bfseries UNIVERSIDAD DEL MAGDALENA\par}
+    {\small Facultad de Ingenier\'ia $\cdot$ Maestr\'ia en Ingenier\'ia\par}
+    \vspace{2.0cm}
+
+    {\large\bfseries Reporte M\&S V0: Pregunta Faro, Cerebro Digital, Modelo Semilla y Atlas de Simulaci\'on Din\'amica para un Nodo Aut\'onomo de $\text{PM}_{2.5}$\par}
+    \vspace{1.8cm}
+
+    {\normalsize Luis Mateo Nieto Vargas (\texttt{E16})\par}
+    \vspace{0.4cm}
+    {\normalsize Curso: Modelado y Simulaci\'on (M\&S 2026-II)\par}
+    {\normalsize Docente: Dr. John Taborda\par}
+    {\normalsize Tr\'iada T5 $\cdot$ Bina B8\par}
+    \vspace{1.2cm}
+
+    \begin{flushleft}
+    \small\textit{Proyecto de investigaci\'on asociado:} Sistema de Inteligencia Artificial Embebida para la Predicci\'on Temprana de $\text{PM}_{2.5}$ en Nodos Sensores Aut\'onomos.\\
+    \small\textit{Objetivo general:} Implementar un modelo de inteligencia artificial en un nodo sensor embebido para la predicci\'on temprana de $\text{PM}_{2.5}$, sujeto a recursos restringidos de energ\'ia y memoria.
+    \end{flushleft}
+
+    \vfill
+    \includegraphics[height=1.9cm]{sello_acreditacion_unimag.png}\par
+    \vspace{0.4cm}
+    {\normalsize Santa Marta, D.T.C.H., Colombia\par}
+    {\normalsize Diciembre de 2026\par}
+\end{titlepage}
+
+\newpage
+\section{Introducci\'on y Pregunta Faro}
+
+Desplegar un nodo sensor econ\'omico de material particulado fino ($\text{PM}_{2.5}$) en una ciudad costera como Santa Marta implica enfrentar dos restricciones acopladas que no suelen verse en laboratorio. Durante las madrugadas h\'umedas, la humedad relativa supera con frecuencia el $85\%$ y las part\'iculas absorben agua, haciendo que el sensor \'optico reporte concentraciones infladas como si existiera un episodio de contaminaci\'on \citep{crilley2018evaluation,giordano2021lowcost}. Si el nodo transmite una alerta por radio LoRaWAN cada vez que la lectura supera un umbral fijo, esas falsas alarmas agotan la bater\'ia justo en las semanas nubladas en que el panel solar cosecha menos energ\'ia \citep{adelantado2017understanding,addabbo2021solar}.
+
+A partir de ese problema concreto y del trabajo inicial de delimitaci\'on en la Ficha T0, se consolid\'o una Pregunta Faro \'unica y medible para guiar el modelado: \textit{\textquestiondown C\'omo cambia la autonom\'ia de la bater\'ia de un nodo de $\text{PM}_{2.5}$ en Santa Marta al subir o bajar el umbral de env\'io por evento bajo noches h\'umedas ($>85\%$), a partir de qu\'e umbral el nodo empieza a apagarse o a mandar falsas alertas, para que el equipo de monitoreo del campus decida qu\'e regla de env\'io programar en el ESP32-S3?}
+
+Para responderla sin apoyarnos en curvas inventadas, este reporte recorre de manera continua cinco piezas conectadas entre s\'i: la s\'intesis de literatura en el cerebro digital, el ajuste con registros horarios reales de Santa Marta, la integraci\'on progresiva en MATLAB y Simulink, el mapa de reg\'imenes del Atlas Din\'amico V0 y la comparaci\'on energ\'etica frente a mediciones reales en ESP32-S3.
+
+\section{Cerebro Digital y Marco de Literatura}
+
+Antes de escribir ecuaciones se construy\'o una b\'oveda de conocimiento en Obsidian compuesta por 108 notas y 282 enlaces tem\'aticos entre calidad del aire, sistemas din\'amicos h\'ibridos, comunicaciones LoRaWAN y aprendizaje autom\'atico embebido. Esta red conceptual permite rastrear c\'omo cada supuesto matem\'atico proviene de fuentes primarias revisadas por pares, tal como se observa en la Figura~1.
+
+\begin{figure}[H]
+    \raggedright
+    \textbf{Figura 1}\\
+    \textit{Grafo de conocimiento de la b\'oveda de investigaci\'on mediante agrupaci\'on jer\'arquica de aristas}
+    \centering
+    \vspace{0.2cm}
+    \includegraphics[width=0.82\textwidth]{grafo_conocimiento_boveda_reporte.jpg}
+    \begin{flushleft}
+    \small\textit{Nota.} Se representan 108 nodos tem\'aticos agrupados por color seg\'un su dominio y 282 conexiones internas y cruzadas. Elaboraci\'on propia a partir de la b\'oveda del curso.
+    \end{flushleft}
+\end{figure}
+
+La revisi\'on permiti\'o articular cuatro mecanismos complementarios. En primer lugar, la din\'amica de concentraci\'on dentro de la carcasa del sensor sigue un balance lineal de entrada, ventilaci\'on y deposici\'on \citep{nazaroff2004indoor}. En segundo lugar, el sesgo \'optico por humedad responde a la teor\'ia higrosc\'opica $\kappa$-K\"ohler, con pendiente suave por debajo de $\text{RH}=85\%$ y crecimiento acelerado al superar dicho punto \citep{petters2007single,crilley2018evaluation,karagulian2019review}. En tercer lugar, la energ\'ia disponible se describe mediante el modelo cin\'etico de bater\'ia KiBaM de dos pozos acoplado a cosecha solar \citep{manwell1993lead,sudevalayam2011energy}. Finalmente, las reglas de env\'io por eventos y protecci\'on de voltaje conforman un sistema h\'ibrido con hist\'eresis \citep{goebel2009hybrid}, cuya viabilidad depende del costo energ\'etico del c\'omputo local en el microcontrolador \citep{merenda2020edge,david2021tflm,rajapakse2023intelligence}.
+
+\section{Datos Reales de Santa Marta y Modelo Semilla Integrado}
+
+\subsection{Registros Horarios Oficiales y Entrenamiento Predictivo}
+
+Con el fin de anclar el modelo a condiciones reales de la ciudad, se procesaron las series horarias oficiales de CORPAMAG/SISAIRE correspondientes a las estaciones \texttt{UNIMAG} y \texttt{TAYRONA}. De ambas estaciones se alinearon cinco variables simult\'aneas: concentraci\'on de $\text{PM}_{2.5}$, humedad relativa, radiaci\'on solar global, temperatura ambiente y velocidad del viento. Al exigir horas completas y consecutivas para predecir el horizonte $t+1\,\text{h}$, quedaron $1{,}305$ muestras limpias en \texttt{UNIMAG} y $2{,}170$ en \texttt{TAYRONA}.
+
+Respetando el orden cronol\'ogico para evitar fuga de informaci\'on, el primer $70\%$ de \texttt{UNIMAG} ($913$ horas) se emple\'o para entrenar tres modelos ligeros orientados a microcontroladores y calibrar los par\'ametros din\'amicos del aire ($\rho=0.6416$, varianza de innovaci\'on $q_w=41.56\,(\mu\text{g/m}^3)^2$ y tasa de intercambio $a+k_d=0.4439\,\text{h}^{-1}$). El $30\%$ restante de \texttt{UNIMAG} ($392$ horas) sirvi\'o como prueba temporal ciega, mientras que las $2{,}170$ horas de \texttt{TAYRONA} se utilizaron como validaci\'on externa sin reentrenamiento. Los resultados se resumen en la Tabla~2 y la Figura~2.
+
+\begin{table}[H]
+\raggedright
+\textbf{Tabla 2}\\
+\textit{Desempe\~no de los modelos predictivos ($t+1\,\text{h}$) entrenados en UNIMAG y evaluados en UNIMAG y TAYRONA}
+\vspace{0.2cm}
+\centering
+\begin{tabular}{llccc}
+\toprule
+Modelo & Conjunto de evaluaci\'on & MAE ($\mu\text{g/m}^3$) & RMSE ($\mu\text{g/m}^3$) & $R^2$ \\
+\midrule
+Linear-ARX & UNIMAG Prueba (30\%) & 3.32 & 4.47 & -0.665 \\
+Linear-ARX & TAYRONA Externa (0-shot) & 6.28 & 7.49 & 0.268 \\
+Ridge-ARX ($\lambda=10$) & UNIMAG Prueba (30\%) & 2.64 & 3.84 & -0.229 \\
+Ridge-ARX ($\lambda=10$) & TAYRONA Externa (0-shot) & 5.60 & 6.68 & 0.418 \\
+Tree-ARX & UNIMAG Prueba (30\%) & 4.28 & 5.08 & -1.153 \\
+Tree-ARX & TAYRONA Externa (0-shot) & 4.46 & 5.65 & 0.584 \\
+\bottomrule
+\end{tabular}
+\begin{flushleft}
+\small\textit{Nota.} En el tramo de prueba de UNIMAG (enero de 2025) las concentraciones bajas redujeron la varianza total de referencia, explicando los valores negativos de $R^2$ pese al menor error absoluto de Ridge-ARX.
+\end{flushleft}
+\end{table}
+
+\begin{figure}[H]
+    \raggedright
+    \textbf{Figura 2}\\
+    \textit{Predicci\'on horaria con datos reales de UNIMAG y validaci\'on externa en TAYRONA}
+    \centering
+    \vspace{0.2cm}
+    \includegraphics[width=0.92\textwidth]{V0_entrenamiento_datos_reales.png}
+    \begin{flushleft}
+    \small\textit{Nota.} Comparaci\'on temporal sobre la prueba de UNIMAG (panel superior e inferior izquierdo) y generalizaci\'on directa sobre TAYRONA (panel inferior derecho).
+    \end{flushleft}
+\end{figure}
+
+\subsection{Ecuaciones del Modelo Semilla, Equilibrios y Tabla de Variables}
+
+El nodo acoplado se describe mediante tres estados continuos y dos estados discretos con memoria. La concentraci\'on interna $C(t)$ dentro de la carcasa sigue el balance de Nazaroff, mientras que la lectura \'optica $y_{\text{opt}}(t)$ aplica el crecimiento higrosc\'opico $\kappa$-K\"ohler a trozos en $\text{RH}=85\%$ ($a_w = \min(\text{RH}/100, 0.97)$):
+\begin{equation}
+\frac{dC}{dt} = -(a + k_d)C + P a C_{\text{out}}(t), \qquad
+y_{\text{opt}}(t) = g(\text{RH})\,C(t), \quad
+g(\text{RH}) =
+\begin{cases}
+1 + \alpha_l a_w, & \text{RH} < 85\% \\
+1 + \dfrac{\rho_w}{\rho_p}\dfrac{\kappa a_w}{1 - a_w}, & \text{RH} \ge 85\%.
+\end{cases}
+\end{equation}
+Por su parte, la bater\'ia KiBaM reparte la carga en un pozo disponible $q_1(t)$ y un pozo retenido $q_2(t)$ alimentados por la corriente solar $I_{\text{harv}}(t) = I_{\max} G(t)/(G(t)+G_{1/2})$ y descargados por $I_{\text{load}}(\ell,\text{alerta})$:
+\begin{equation}
+\frac{dq_1}{dt} = -\frac{k}{c}q_1 + \frac{k}{1-c}q_2 + I_{\text{harv}}(t) - I_{\text{load}}, \qquad
+\frac{dq_2}{dt} = \frac{k}{c}q_1 - \frac{k}{1-c}q_2,
+\end{equation}
+donde $\ell \in \{0,1\}$ conmuta en $V_{\text{LOW}}=3.30\,\text{V}$ y $V_{\text{HIGH}}=3.65\,\text{V}$, y la alerta LoRaWAN conmuta en $\theta_{\text{alerta}}=35\,\mu\text{g/m}^3$ con banda de hist\'eresis de $3\,\mu\text{g/m}^3$. Para el an\'alisis discreto de codimensi\'on uno y dos se acopla adem\'as el mapa energ\'ia--varianza $(E_n, v_n)$ con esfuerzo acotado $d_n = d_{\max}\frac{E_n}{E_n+E_{1/2}}\frac{v_n}{v_n+v_{1/2}}$.
+
+El an\'alisis simb\'olico confirma que, para entrada constante $C_{\text{out}}$, el subsistema de aire posee un equilibrio \'unico $C^* = P a C_{\text{out}}/(a+k_d)$ con valor propio $\lambda_C = -(a+k_d) < 0$ (exponencialmente estable). Para la matriz interna KiBaM sin corriente neta, los valores propios son $\lambda_1 = 0$ (conservaci\'on de carga total $q_1+q_2$) y $\lambda_2 = -k/(c(1-c)) < 0$ (relajaci\'on entre pozos). La Tabla~1 re\'une las variables y par\'ametros empleados.
+
+\begin{table}[H]
+\raggedright
+\textbf{Tabla 1}\\
+\textit{Variables y par\'ametros del Modelo Semilla V0 con su origen y unidades}
+\vspace{0.15cm}
+\centering
+\small
+\begin{tabular}{llccc}
+\toprule
+S\'imbolo & Significado & Unidad & Valor nominal & Fuente \\
+\midrule
+$C_{\text{out}}, \text{RH}, G$ & Concentraci\'on, humedad y radiaci\'on & $\mu\text{g/m}^3$, \%, $\text{W/m}^2$ & Series horarias & Medido (SISAIRE) \\
+$a+k_d$ & Tasa efectiva de intercambio y dep\'osito & $\text{h}^{-1}$ & $0.4439$ & Calibrado (UNIMAG) \\
+$\rho, q_w$ & Autocorrelaci\'on e innovaci\'on AR(1) & $-$, $(\mu\text{g/m}^3)^2$ & $0.6416$, $41.56$ & Calibrado (UNIMAG) \\
+$\kappa, \rho_w/\rho_p$ & Par\'ametro higrosc\'opico y raz\'on de densidades & $-$ & $0.38$, $1.00/1.65$ & Bibliogr\'afico (Crilley) \\
+$Q_{\max}, c, k$ & Capacidad KiBaM, fracci\'on y conductancia & $\text{Ah}$, $-$, $\text{h}^{-1}$ & $3.50$, $0.65$, $0.25$ & Bibliogr\'afico (Manwell) \\
+$V_{\text{LOW}}, V_{\text{HIGH}}$ & Umbrales de corte y rearme BMS & $\text{V}$ & $3.30$, $3.65$ & Supuesto nominal \\
+$\theta_{\text{alerta}}, \Delta\theta$ & Umbral de disparo e hist\'eresis LoRaWAN & $\mu\text{g/m}^3$ & $35.0$, $3.0$ & Supuesto de dise\~no \\
+\bottomrule
+\end{tabular}
+\begin{flushleft}
+\small\textit{Nota.} Los par\'ametros de entrada ambiental y din\'amica horaria provienen directamente de las estaciones oficiales UNIMAG y TAYRONA; las tolerancias el\'ectricas del nodo corresponden a valores nominales de dise\~no para la fase V0.
+\end{flushleft}
+\end{table}
+
+\subsection{Construcci\'on Progresiva en MATLAB y Simulink}
+
+El flujo computacional se implement\'o de forma escalonada en el Live Script integrado \texttt{01\_Modelo\_Integrado\_LiveScript.mlx} (cuyo c\'odigo principal se incluye en el Ap\'endice~A) junto con dos diagramas autocontenidos en Simulink. El primer diagrama, \texttt{02\_Simulink\_Minimo.slx} (Figura~3), traduce el balance de un solo tanque de energ\'ia mediante ocho bloques est\'andar y coincide con la integraci\'on en MATLAB puro con un error $\text{RMSE}=1.16\times 10^{-2}\,\text{Wh}$. El segundo, \texttt{03\_Simulink\_Completo.slx} (Figura~4), incorpora el balance de Nazaroff, la ley a trozos $\kappa$-K\"ohler, la bater\'ia KiBaM de dos pozos y los rel\'es con hist\'eresis de alerta LoRaWAN ($35/32\,\mu\text{g/m}^3$) y corte BMS ($3.30/3.65\,\text{V}$).
+
+\begin{figure}[H]
+    \raggedright
+    \textbf{Figura 3}\\
+    \textit{Diagrama de bloques del modelo m\'inimo en Simulink}
+    \centering
+    \vspace{0.2cm}
+    \includegraphics[width=0.86\textwidth]{Paso2_Diagrama_Simulink_Minimo.png}
+    \begin{flushleft}
+    \small\textit{Nota.} Modelo equivalente de un tanque construido \'unicamente con bloques nativos y \textit{Model Workspace} autocontenido.
+    \end{flushleft}
+\end{figure}
+
+\begin{figure}[H]
+    \raggedright
+    \textbf{Figura 4}\\
+    \textit{Diagrama de bloques del modelo completo acoplado en Simulink (L\'amina A0)}
+    \centering
+    \vspace{0.2cm}
+    \includegraphics[width=0.92\textwidth]{A0_diagrama_simulink.png}
+    \begin{flushleft}
+    \small\textit{Nota.} La estimaci\'on de voltaje KiBaM se separ\'o del c\'alculo de derivadas para evitar lazos algebraicos.
+    \end{flushleft}
+\end{figure}
+
+Para comprobar la exactitud num\'erica frente a las discontinuidades del rel\'e, la semana h\'umeda real de \texttt{UNIMAG} se integr\'o de forma independiente con \texttt{ode45} y detecci\'on exacta de eventos. Como muestra la Figura~5, ambas trayectorias pr\'acticamente coinciden, con diferencias de $5.53\times 10^{-5}\,\mu\text{g/m}^3$ en concentraci\'on y $2.78\times 10^{-6}\,\text{V}$ en voltaje.
+
+\begin{figure}[H]
+    \raggedright
+    \textbf{Figura 5}\\
+    \textit{Verificaci\'on num\'erica independiente entre Simulink y ode45 sobre la ventana real R2}
+    \centering
+    \vspace{0.2cm}
+    \includegraphics[width=0.90\textwidth]{V1_verificacion_simulink_vs_ode45.png}
+    \begin{flushleft}
+    \small\textit{Nota.} Las gr\'aficas inferiores muestran los residuos puntuales a lo largo de las 168 horas simuladas.
+    \end{flushleft}
+\end{figure}
+
+\section{Atlas de Simulaci\'on Din\'amica V0}
+
+Con el modelo verificado se evaluaron tres ventanas reales de siete d\'ias extra\'idas de SISAIRE (Figura~6). En la semana seca \texttt{R1} de \texttt{UNIMAG} ($100\%$ medida, abril de 2024), la humedad nunca cruz\'o el $85\%$, no se produjeron alertas falsas ($0.0\%$) y la bater\'ia permaneci\'o por encima de $3.840\,\text{V}$. En contraste, durante la semana h\'umeda \texttt{R2} de \texttt{UNIMAG} ($99.4\%$ medida, junio de 2024), el $47.9\%$ de las horas super\'o el $85\%$ de humedad relativa; aunque el $\text{PM}_{2.5}$ real rondaba entre $10$ y $15\,\mu\text{g/m}^3$, la deriva higrosc\'opica elev\'o la lectura \'optica por encima de $60\,\mu\text{g/m}^3$, disparando transmisiones el $15.5\%$ de la semana y reduciendo el voltaje hasta $3.775\,\text{V}$. En la ventana externa \texttt{R3} de \texttt{TAYRONA} ($86.4\%$ medida), un arranque con carga baja ($3.408\,\text{V}$) mantuvo el nodo protegido en sue\~no profundo durante el $1.9\%$ inicial hasta superar $3.65\,\text{V}$ con la radiaci\'on matutina.
+
+\begin{figure}[H]
+    \raggedright
+    \textbf{Figura 6}\\
+    \textit{Galer\'ia de reg\'imenes en Simulink para tres semanas reales de Santa Marta (L\'amina A5)}
+    \centering
+    \vspace{0.2cm}
+    \includegraphics[width=0.94\textwidth]{A5_galeria_regimenes_simulink.png}
+    \begin{flushleft}
+    \small\textit{Nota.} De arriba hacia abajo: ventana seca UNIMAG (R1), ventana h\'umeda UNIMAG (R2) y ventana externa TAYRONA (R3).
+    \end{flushleft}
+\end{figure}
+
+Al explorar los par\'ametros de dise\~no en codimensi\'on uno y dos (Figuras~7 a~10), el mapa discreto energ\'ia--varianza muestra que por debajo de una cosecha solar cr\'itica de $H_{\min}=0.0500\,\text{Wh/ciclo}$ el nodo carece de energ\'ia para muestrear y su varianza queda estancada en $70.6\,(\mu\text{g/m}^3)^2$, mientras que entre $H_{\min}$ y $H_{\text{sat}}=0.1433\,\text{Wh/ciclo}$ la incertidumbre desciende hasta $47.6\,(\mu\text{g/m}^3)^2$ al saturarse la bater\'ia en $3.5\,\text{Wh}$. Por su parte, el barrido no suave confirma que fijar $\theta_{\text{alerta}}<35\,\mu\text{g/m}^3$ en noches h\'umedas dispara conmutaciones repetidas en el radio, y que suavizar artificialmente el corte de humedad en $85\%$ subestima el voltaje m\'inimo de operaci\'on. Las pruebas de artefacto num\'erico arrojaron diferencias de $2.01\times 10^{-3}$ al duplicar el transitorio y $1.30\times 10^{-3}\,\text{V}$ al reducir el paso a la mitad.
+
+\begin{figure}[H]
+    \raggedright
+    \textbf{Figura 7}\\
+    \textit{Diagrama de bifurcaci\'on suave codimensi\'on uno en cosecha solar H (L\'amina A1)}
+    \centering
+    \vspace{0.2cm}
+    \includegraphics[width=0.86\textwidth]{A1_codim1_suave.png}
+    \begin{flushleft}
+    \small\textit{Nota.} Barrido de ida y vuelta junto con el exponente de Lyapunov m\'aximo $\lambda_{\max}$ para el mapa calibrado.
+    \end{flushleft}
+\end{figure}
+
+\begin{figure}[H]
+    \raggedright
+    \textbf{Figura 8}\\
+    \textit{Bifurcaci\'on no suave codimensi\'on uno seg\'un el umbral de alerta LoRaWAN (L\'amina A2)}
+    \centering
+    \vspace{0.2cm}
+    \includegraphics[width=0.86\textwidth]{A2_codim1_nosuave.png}
+    \begin{flushleft}
+    \small\textit{Nota.} Comparaci\'on entre el modelo a trozos en $\text{RH}=85\%$ y su versi\'on suavizada sobre voltaje m\'inimo y conmutaciones diarias.
+    \end{flushleft}
+\end{figure}
+
+\begin{figure}[H]
+    \raggedright
+    \textbf{Figura 9}\\
+    \textit{Mapa codimensi\'on dos suave de varianza estacionaria y estabilidad (L\'amina A3)}
+    \centering
+    \vspace{0.2cm}
+    \includegraphics[width=0.90\textwidth]{A3_codim2_suave.png}
+    \begin{flushleft}
+    \small\textit{Nota.} Malla de $150\times 150$ puntos en cosecha solar $H$ frente a esfuerzo m\'aximo de muestreo $d_{\max}$.
+    \end{flushleft}
+\end{figure}
+
+\begin{figure}[H]
+    \raggedright
+    \textbf{Figura 10}\\
+    \textit{Mapa codimensi\'on dos no suave de voltaje m\'inimo y conmutaciones diarias (L\'amina A4)}
+    \centering
+    \vspace{0.2cm}
+    \includegraphics[width=0.90\textwidth]{A4_codim2_nosuave.png}
+    \begin{flushleft}
+    \small\textit{Nota.} Malla de $120\times 120$ puntos al variar la humedad relativa m\'axima y el umbral de disparo LoRaWAN.
+    \end{flushleft}
+\end{figure}
+
+\section{Puente Energ\'etico con ESP32-S3 y Decisiones Pr\'acticas}
+
+Al cruzar los tiempos de inferencia reales medidos sobre el microcontrolador ESP32-S3 \citep{espressif2023esp32s3} con el costo energ\'etico de una transmisi\'on LoRaWAN ($49.50\,\text{mJ}$ para un paquete de $150\,\text{ms}$ a $100\,\text{mA}$), la ventaja del procesamiento local resulta contundente (Tabla~5 y Figura~11). Ejecutar modelos cuantizados en \texttt{int8} como \texttt{DLinear} ($6.40\,\mu\text{J}$) o \texttt{MLP} ($20.18\,\mu\text{J}$) consume entre $2{,}454$ y $7{,}738$ veces menos energ\'ia que encender el radio, mientras que un modelo secuencial como \texttt{TinyGRU} ($131.29\,\mu\text{J}$) sigue siendo $377$ veces m\'as econ\'omico que transmitir \citep{heffernan2023dynamic}.
+
+\begin{table}[H]
+\raggedright
+\textbf{Tabla 5}\\
+\textit{Costo energ\'etico de inferencia real en ESP32-S3 (int8) frente a una transmisi\'on LoRaWAN ($49.50\,\text{mJ}$)}
+\vspace{0.2cm}
+\centering
+\begin{tabular}{lcccc}
+\toprule
+Modelo (int8) & MAE HIL ($\mu\text{g/m}^3$) & Latencia ($\mu\text{s}$) & $E_{\text{inf}}$ ($\mu\text{J}$) & Raz\'on $E_{\text{tx}} / E_{\text{inf}}$ \\
+\midrule
+DLinear & 0.4520 & 43.08 & 6.40 & 7,738$\times$ \\
+MLP & 0.4292 & 135.86 & 20.18 & 2,454$\times$ \\
+TinyGRU & 0.4634 & 884.12 & 131.29 & 377$\times$ \\
+TinyLSTM & 0.5142 & 1050.91 & 156.06 & 317$\times$ \\
+\bottomrule
+\end{tabular}
+\begin{flushleft}
+\small\textit{Nota.} Latencias medidas en hardware real a $3.3\,\text{V}$ y $45\,\text{mA}$ activos durante la inferencia.
+\end{flushleft}
+\end{table}
+
+\begin{figure}[H]
+    \raggedright
+    \textbf{Figura 11}\\
+    \textit{Frontera exactitud--energ\'ia en ESP32-S3 frente al costo de transmisi\'on LoRaWAN}
+    \centering
+    \vspace{0.2cm}
+    \includegraphics[width=0.90\textwidth]{V2_puente_esp32_energia.png}
+    \begin{flushleft}
+    \small\textit{Nota.} Comparaci\'on logar\'itmica de modelos en precisiones fp32, int16 e int8 respecto a la l\'inea de $49.5\,\text{mJ}$.
+    \end{flushleft}
+\end{figure}
+
+\subsection{Cat\'alogo de Hip\'otesis (L\'amina A6) y Lectura Faro (L\'amina A7)}
+
+Antes de ejecutar los barridos num\'ericos se formul\'o el cat\'alogo de comportamientos esperados y se contrast\'o contra las simulaciones obtenidas (Tabla~3). Complementariamente, la Tabla~4 resume las decisiones propias tomadas durante la codirecci\'on con herramientas de inteligencia artificial entre el 4 y el 9 de diciembre de 2026.
+
+\begin{table}[H]
+\raggedright
+\textbf{Tabla 3}\\
+\textit{Cat\'alogo de hip\'otesis del Atlas V0: comportamientos esperados frente a evidencia simulada (L\'amina A6)}
+\vspace{0.15cm}
+\centering
+\small
+\begin{tabular}{llccc}
+\toprule
+Comportamiento & Tipo & \textquestiondown Esperado? & \textquestiondown Encontrado? & Evidencia \\
+\midrule
+Inanici\'on energ\'etica ($H < 0.05\,\text{Wh}$) & Suave / codim 1 & S\'i (anal\'itico) & S\'i & Figuras 7 y 9 \\
+Colisi\'on con saturaci\'on ($E = E_{\max}$) & No suave / borde & S\'i & S\'i & Figura 7 ($H_{\text{sat}}=0.143$) \\
+Biestabilidad / hist\'eresis en $(E_n, v_n)$ & Suave / codim 1 & \textquestiondown ? & No (mon\'otono) & Figura 7 (ida = vuelta) \\
+Conmutaci\'on repetida (\textit{chattering}) & No suave / rel\'e & S\'i & S\'i & Figuras 8 y 10 ($\text{RH}\ge 85\%$) \\
+Corte y rearme BMS con hist\'eresis & H\'ibrido / memoria & S\'i & S\'i & Figura 6 (R3 TAYRONA) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\raggedright
+\textbf{Tabla 4}\\
+\textit{Bit\'acora de codirecci\'on con herramientas de IA: decisiones propias y correcciones aplicadas}
+\vspace{0.15cm}
+\centering
+\small
+\begin{tabularx}{\textwidth}{l l X}
+\toprule
+Fecha & Decisi\'on & Qu\'e se detect\'o y c\'omo se resolvi\'o \\
+\midrule
+6 dic 2026 & Descartar & Se rechazaron las series clim\'aticas sint\'eticas iniciales y se impusieron los CSV reales de UNIMAG y TAYRONA. \\
+7 dic 2026 & Modificar & Se corrigi\'o el fallo del \texttt{.slx} sin \textit{Base Workspace} y el error de ruta \texttt{/tmp} en el Live Script. \\
+8 dic 2026 & Modificar & Se reescribi\'o la Pregunta Faro y la Ficha T0 para eliminar ambig\"uedades y anacronismos (\texttt{3/3/3}). \\
+9 dic 2026 & Aceptar & Se verificaron las referencias APA 7 con DOI real contra la b\'oveda Obsidian antes de compilar. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Como lectura faro (L\'amina A7), conviene mantener el umbral de alerta en $\theta_{\text{alerta}}\ge 35\,\mu\text{g/m}^3$, proteger la celda con corte BMS en $3.30\,\text{V}$ y ejecutar localmente \texttt{DLinear} o \texttt{MLP} en \texttt{int8} para filtrar la deriva higrosc\'opica antes de transmitir. En cuanto a los l\'imites de validez, la correcci\'on $\kappa$-K\"ohler se trunc\'o en $\text{RH}=97\%$ y no cubre condensaci\'on directa sobre el lente; KiBaM asume capacidad constante sin degradaci\'on t\'ermica, y durante la Semana 2 se profundizar\'a el an\'alisis de estabilidad de equilibrios y el enlace directo con la tr\'iada T5.
+
+\newpage
+\bibliographystyle{apalike-doi}
+\bibliography{referencias_MS26_S16}
+
+\newpage
+\appendix
+\section{Ap\'endice A: C\'odigo Integrado de Simulaci\'on en MATLAB y Simulink}
+
+A continuaci\'on se presenta el c\'odigo principal del Live Script \texttt{01\_Modelo\_Integrado\_LiveScript.mlx}, el cual integra la carga robusta de datos reales de SISAIRE, el modelo de deriva \'optica por humedad, la simulaci\'on en MATLAB puro, la ejecuci\'on de ambos modelos Simulink autocontenidos y el cruce con la tabla energ\'etica real del ESP32-S3.
+
+\lstinputlisting{../matlab/01_Modelo_Integrado_LiveScript.m}
+
+\end{document}
