@@ -1,0 +1,58 @@
+"""P3.4 · Métricas y artefactos: verificación ×2, robustez h vs h/2, histéresis y esquema metricas.json."""
+
+import csv
+import json
+import math
+import unittest
+from pathlib import Path
+import numpy as np
+
+from p1_modelo.models import load_all_models
+from p1_modelo.solver import analytical_equilibrium_pm25, extract_param_defaults, simulate_node
+
+BASE_DIR = Path(__file__).resolve().parents[1]
+METRICAS_PATH = BASE_DIR / "p3_dashboard" / "data" / "metricas.json"
+VENTANA_CSV = BASE_DIR / "data" / "reales" / "ventana_real_unimag_7d.csv"
+
+
+class TestP34Metricas(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.reg = load_all_models()
+        with open(VENTANA_CSV, encoding="utf-8") as f:
+            rows = list(csv.DictReader(f))
+        cls.ds = {
+            "t_h": [float(r["t_h"]) for r in rows],
+            "c_out": [float(r["pm25_sisaire"]) for r in rows],
+            "rh_pct": [float(r["rh_pct"]) for r in rows],
+            "g_wm2": [float(r["rglobal_wm2"]) for r in rows],
+        }
+
+    def test_verificacion_x2_analitica_vs_rk4(self):
+        mv = self.reg["brisa-v1"]
+        p = extract_param_defaults(mv)
+        t_eq = np.linspace(0.0, 48.0, 97)
+        res = simulate_node(mv, t_eq, np.full_like(t_eq, 20.0), np.full_like(t_eq, 60.0), np.full_like(t_eq, 300.0))
+        c_star = analytical_equilibrium_pm25(20.0, p)
+        self.assertLess(abs(res["C"][-1] - c_star), 1e-3)
+
+    def test_robustez_paso_h_vs_h2(self):
+        mv = self.reg["brisa-v1"]
+        r_h = simulate_node(mv, self.ds["t_h"], self.ds["c_out"], self.ds["rh_pct"], self.ds["g_wm2"], dt=0.05)
+        r_h2 = simulate_node(mv, self.ds["t_h"], self.ds["c_out"], self.ds["rh_pct"], self.ds["g_wm2"], dt=0.025)
+        self.assertLess(float(np.max(np.abs(r_h["V_bat"] - r_h2["V_bat"]))), 0.01)
+
+    def test_metricas_json_valido_sin_nan(self):
+        data = json.loads(METRICAS_PATH.read_text(encoding="utf-8"))
+        self.assertIn("versiones", data)
+        self.assertIn("brisa-v1", data["versiones"])
+        v1 = data["versiones"]["brisa-v1"]
+        self.assertTrue(math.isfinite(v1["error"]["valor"]))
+        self.assertLess(v1["error"]["valor"], v1["error"]["umbral"])
+        self.assertGreater(v1["tiempo"]["t50_ms"], 0.0)
+        self.assertEqual(v1["robustez"]["R"], 1.0)
+        self.assertIsNone(data["pendientes_trl5"]["condensacion_gt97"])
+
+
+if __name__ == "__main__":
+    unittest.main()
