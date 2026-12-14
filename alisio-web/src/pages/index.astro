@@ -29,14 +29,21 @@ const rh85Pct = (
 
       <div class="card" style="margin:0">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
-          <strong style="color:var(--navy)">Lectura en vivo · UNIMAG</strong>
+          <strong style="color:var(--navy)">Semáforo del aire · UNIMAG</strong>
           <span class="pill ok" id="hero_live_badge">Cargando SISAIRE…</span>
+        </div>
+        <div class="semaphore" id="hero_semaforo">
+          <span class="emoji" id="hero_emoji">🟢</span>
+          <div>
+            <strong id="hero_semaforo_title" style="display:block;font-size:1.05rem">Consultando calidad del aire…</strong>
+            <span id="hero_semaforo_sub" style="font-size:.86rem">Conectando con SISAIRE Santa Marta</span>
+          </div>
         </div>
         <div class="grid2" style="gap:10px">
           <div class="kpi"><small>Último PM<sub>2.5</sub> real</small><strong id="hero_pm">–</strong></div>
           <div class="kpi"><small>Humedad relativa</small><strong id="hero_rh">–</strong></div>
         </div>
-        <div class="kpi" style="margin-top:10px">
+        <div class="kpi only-science" style="margin-top:10px">
           <small>Predicción continua t+1h (Ridge-ARX · MAE {modeloContinuo.metricas.UNIMAG_Test.mae} µg/m³)</small>
           <strong id="hero_pred">–</strong>
         </div>
@@ -128,6 +135,28 @@ const rh85Pct = (
           document.getElementById('hero_rh')!.textContent = `${last.rh_pct!.toFixed(1)} %`;
           document.getElementById('hero_ts')!.textContent = `Último registro oficial SISAIRE: ${last.timestamp}`;
           document.getElementById('hero_live_badge')!.textContent = 'En línea · datos.gov.co';
+
+          const sem = document.getElementById('hero_semaforo')!;
+          const em = document.getElementById('hero_emoji')!;
+          const st = document.getElementById('hero_semaforo_title')!;
+          const sb = document.getElementById('hero_semaforo_sub')!;
+          const yOpt = last.pm25! * gFactor(last.rh_pct!);
+          if (last.pm25! >= 35) {
+            sem.className = 'semaphore bad';
+            em.textContent = '🔴';
+            st.textContent = 'Aire con humo o polvo alto';
+            sb.textContent = 'Conviene reducir actividad intensa al aire libre.';
+          } else if (yOpt >= 35) {
+            sem.className = 'semaphore warn';
+            em.textContent = '🟡';
+            st.textContent = 'Niebla húmeda · aire real bueno';
+            sb.textContent = 'Un sensor sin filtro daría falsa alerta; Brisa confirma aire limpio.';
+          } else {
+            sem.className = 'semaphore';
+            em.textContent = '🟢';
+            st.textContent = 'Aire bueno para disfrutar el campus';
+            sb.textContent = 'PM2.5 real bajo el umbral de 35 µg/m³.';
+          }
         }
         const res = trainRidgeArxLive(pts);
         if (res.nextPredPm25 !== null) {

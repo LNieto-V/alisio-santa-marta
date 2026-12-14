@@ -103,6 +103,33 @@ code { color: var(--accent); }
 .bat-bar { height: 14px; border-radius: 999px; background: var(--line); overflow: hidden; margin-top: 6px; }
 .bat-fill { height: 100%; background: var(--accent); transition: width .25s ease; }
 
+/* Modo Dual: Ciudadano vs Científico */
+:root[data-audience="citizen"] .only-science { display: none !important; }
+:root[data-audience="science"] .only-citizen { display: none !important; }
+
+.aud-switch {
+  display: inline-flex; border: 1px solid var(--line); border-radius: 10px;
+  background: var(--kpi); padding: 2px; gap: 2px;
+}
+.aud-switch button {
+  border: 0; background: transparent; color: var(--muted); font-weight: 700;
+  font-size: .78rem; padding: 6px 10px; border-radius: 8px; cursor: pointer;
+}
+.aud-switch button.active { background: var(--accent); color: var(--ai); }
+
+.semaphore {
+  display: flex; align-items: center; gap: 14px; padding: 16px 18px;
+  border-radius: 14px; border: 2px solid var(--accent); background: var(--soft);
+  margin: 14px 0;
+}
+.semaphore.warn { border-color: var(--amber); background: #fef3c7; color: #451a03; }
+.semaphore.bad { border-color: var(--red); background: #fee2e2; color: #450a0a; }
+.semaphore .emoji { font-size: 2rem; line-height: 1; }
+.sim-banner {
+  padding: 10px 14px; border-radius: 10px; background: #fef3c7; color: #92400e;
+  border: 1px dashed #b45309; font-weight: 700; font-size: .88rem; margin-bottom: 12px;
+}
+
 .trl { display: grid; grid-template-columns: repeat(9, 1fr); gap: 6px; margin: 14px 0; }
 .trl div { text-align: center; padding: 10px 2px; border-radius: 8px; background: var(--kpi); color: var(--muted); font-weight: 800; }
 .trl div.done { background: #0f766e; color: #fff; }

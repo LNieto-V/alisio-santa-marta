@@ -18,6 +18,8 @@ const jsonFiles = [
   'simulaciones.json',
   'modelo_continuo.json',
   'pipeline_status.json',
+  'validacion_campo_trl5.json',
+  'gemelo_trl6.json',
 ];
 
 for (const file of jsonFiles) {

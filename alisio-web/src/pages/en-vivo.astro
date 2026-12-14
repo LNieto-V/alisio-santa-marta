@@ -3,8 +3,9 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import simulaciones from '../data/simulaciones.json';
 import modeloContinuo from '../data/modelo_continuo.json';
 import pipelineStatus from '../data/pipeline_status.json';
+import gemeloTrl6 from '../data/gemelo_trl6.json';
 ---
-<BaseLayout title="En vivo (SISAIRE)" active="en-vivo">
+<BaseLayout title="Sombra Digital (TRL 6)" active="en-vivo">
   <main class="container">
     <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:18px">
       <div>
@@ -69,19 +70,106 @@ import pipelineStatus from '../data/pipeline_status.json';
         </div>
       </div>
     </div>
+
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px">
+        <div>
+          <h2 style="margin:0">Sombra Digital Nivel 2 (TRL 6 · Nodo <code>{gemeloTrl6.device_id}</code>)</h2>
+          <p class="tip" style="margin:2px 0 0">Ingesta horaria continua de PM<sub>2.5</sub>, RH y voltaje del nodo real + registro automático de alertas.</p>
+        </div>
+        <span id="twin_link_badge" class="pill warn">{gemeloTrl6.estado_enlace}</span>
+      </div>
+      <div class="grid4" style="margin-bottom:14px">
+        <div class="kpi"><small>Paquetes recibidos</small><strong id="twin_count">{gemeloTrl6.total_paquetes}</strong></div>
+        <div class="kpi"><small>Alertas reales enviadas</small><strong id="twin_real">{gemeloTrl6.resumen_alertas.alertas_reales}</strong></div>
+        <div class="kpi"><small>Falsas alertas bloqueadas</small><strong id="twin_blocked">{gemeloTrl6.resumen_alertas.falsas_bloqueadas}</strong></div>
+        <div class="kpi"><small>Cortes BMS</small><strong id="twin_bms">{gemeloTrl6.resumen_alertas.cortes_bms}</strong></div>
+      </div>
+
+      <div class="grid2">
+        <div class="kpi">
+          <h3>Simular paquete LoRaWAN de campo [ENSAYO]</h3>
+          <div class="grid3" style="margin-bottom:10px">
+            <div class="ctrl"><label for="tw_pm">PM crudo</label><input id="tw_pm" type="number" value="42" step="1" style="width:100%;padding:6px;border-radius:6px;border:1px solid var(--line);background:var(--card);color:var(--ink)" /></div>
+            <div class="ctrl"><label for="tw_rh">RH (%)</label><input id="tw_rh" type="number" value="93" step="1" style="width:100%;padding:6px;border-radius:6px;border:1px solid var(--line);background:var(--card);color:var(--ink)" /></div>
+            <div class="ctrl"><label for="tw_vb">V_bat (V)</label><input id="tw_vb" type="number" value="3.78" step="0.05" style="width:100%;padding:6px;border-radius:6px;border:1px solid var(--line);background:var(--card);color:var(--ink)" /></div>
+          </div>
+          <button id="btn_send_pkt" class="btn pri">📡 Enviar paquete de ensayo</button>
+          <details class="only-science" style="margin-top:10px">
+            <summary style="cursor:pointer;font-weight:700;font-size:.85rem">Webhook ESP32-S3 / TTN (POST /api/telemetry)</summary>
+            <pre style="font-size:.76rem;overflow:auto;margin:6px 0 0"><code>curl -X POST http://127.0.0.1:8000/api/telemetry -H "Content-Type: application/json" -d '&#123;"device_id":"alisio-unimag-01","pm25_raw":42.0,"rh_pct":93.0,"v_bat":3.78&#125;'</code></pre>
+          </details>
+        </div>
+
+        <div>
+          <h3>Registro de alertas de la Sombra Digital</h3>
+          <table>
+            <thead><tr><th>Hora</th><th>Crudo</th><th>RH</th><th>Brisa</th><th>Decisión</th></tr></thead>
+            <tbody id="tbl_twin_log"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
   </main>
 
-  <script define:vars={{ initVentana: simulaciones.ventana, initStatus: pipelineStatus }}>
-    window.__ALISIO_INIT__ = { initVentana, initStatus };
+  <script define:vars={{ initVentana: simulaciones.ventana, initStatus: pipelineStatus, initTwin: gemeloTrl6 }}>
+    window.__ALISIO_INIT__ = { initVentana, initStatus, initTwin };
   </script>
 
   <script>
     import { fetchLiveSisaire, gFactor, type HourlyPoint, type StationId } from '../lib/sisaire';
     import { trainRidgeArxLive } from '../lib/ridgeArx';
 
-    const { initVentana } = (window as any).__ALISIO_INIT__;
+    const { initVentana, initTwin } = (window as any).__ALISIO_INIT__;
     let currentSeries: HourlyPoint[] = [];
     let bestMae: number | null = null;
+    let twinState = initTwin;
+
+    function renderTwin(st: any) {
+      twinState = st;
+      const badge = document.getElementById('twin_link_badge')!;
+      badge.className = 'pill ' + (st.estado_enlace === 'en_linea' ? 'ok' : 'warn');
+      badge.textContent = st.estado_enlace;
+      document.getElementById('twin_count')!.textContent = String(st.total_paquetes);
+      document.getElementById('twin_real')!.textContent = String(st.resumen_alertas.alertas_reales);
+      document.getElementById('twin_blocked')!.textContent = String(st.resumen_alertas.falsas_bloqueadas);
+      document.getElementById('twin_bms')!.textContent = String(st.resumen_alertas.cortes_bms);
+      const rows = [...(st.recientes || [])].slice(-6).reverse();
+      document.getElementById('tbl_twin_log')!.innerHTML = rows.length
+        ? rows.map((r: any) => `<tr><td>${String(r.timestamp).slice(11, 16) || r.timestamp}</td><td>${r.pm25_raw}</td><td>${r.rh_pct}%</td><td>${r.pm25_corregido}</td><td><span class="pill ${r.decision === 'alerta_real' ? 'bad' : r.decision === 'falsa_bloqueada' ? 'warn' : 'ok'}">${r.decision}${r.simulado ? ' [SIM]' : ''}</span></td></tr>`).join('')
+        : '<tr><td colspan="5" class="tip">Sin paquetes recibidos aún; envía un paquete de ensayo o conecta el ESP32-S3.</td></tr>';
+    }
+
+    document.getElementById('btn_send_pkt')?.addEventListener('click', () => {
+      const pmRaw = Number((document.getElementById('tw_pm') as HTMLInputElement).value);
+      const rh = Number((document.getElementById('tw_rh') as HTMLInputElement).value);
+      const vBat = Number((document.getElementById('tw_vb') as HTMLInputElement).value);
+      const g = gFactor(rh);
+      const pmCorr = Math.round((pmRaw / Math.max(g, 1e-6)) * 100) / 100;
+      const decision = pmCorr >= 35 ? 'alerta_real' : pmRaw >= 35 ? 'falsa_bloqueada' : 'reposo';
+      const entry = {
+        timestamp: new Date().toISOString(),
+        pm25_raw: pmRaw,
+        rh_pct: rh,
+        pm25_corregido: pmCorr,
+        v_bat: vBat,
+        decision,
+        simulado: true,
+      };
+      const next = {
+        ...twinState,
+        estado_enlace: 'en_linea',
+        total_paquetes: (twinState.total_paquetes || 0) + 1,
+        resumen_alertas: {
+          alertas_reales: (twinState.resumen_alertas?.alertas_reales || 0) + (decision === 'alerta_real' ? 1 : 0),
+          falsas_bloqueadas: (twinState.resumen_alertas?.falsas_bloqueadas || 0) + (decision === 'falsa_bloqueada' ? 1 : 0),
+          cortes_bms: (twinState.resumen_alertas?.cortes_bms || 0) + (vBat <= 3.3 ? 1 : 0),
+        },
+        recientes: [...(twinState.recientes || []), entry],
+      };
+      renderTwin(next);
+    });
+    renderTwin(twinState);
 
     function renderChart(pts: HourlyPoint[]) {
       const valid = pts.filter((p) => p.pm25 !== null);

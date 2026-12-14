@@ -1,0 +1,15 @@
+{
+  "fecha": "2026-12-14T03:40:23+00:00",
+  "trl_objetivo": 5,
+  "fecha_meta": "2026-12-19",
+  "estado": "pendiente_datos_campo",
+  "archivo_campo": "plantilla_campo_trl5.csv",
+  "n_horas_campo": 0,
+  "n_horas_gt97": 0,
+  "mae_normal": null,
+  "rmse_normal": null,
+  "mae_gt97": null,
+  "rmse_gt97": null,
+  "tasa_falsas_alertas_humedas": null,
+  "nota": "Sin mediciones reales en plantilla_campo_trl5.csv todavía; métricas permanecen en null (por calcular)."
+}

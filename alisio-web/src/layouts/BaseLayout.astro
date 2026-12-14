@@ -5,20 +5,21 @@ import identidad from '../data/identidad.json';
 
 interface Props {
   title: string;
-  active: 'inicio' | 'en-vivo' | 'laboratorio' | 'metricas' | 'roadmap';
+  active: 'inicio' | 'en-vivo' | 'campo-trl5' | 'laboratorio' | 'metricas' | 'roadmap';
 }
 
 const { title, active } = Astro.props;
 const navItems = [
   { id: 'inicio', href: '/', label: 'Inicio' },
-  { id: 'en-vivo', href: '/en-vivo/', label: '⚡ En vivo (SISAIRE)' },
-  { id: 'laboratorio', href: '/laboratorio/', label: 'Laboratorio & M5/M6' },
-  { id: 'metricas', href: '/metricas/', label: 'Métricas (M7) & ESP32' },
-  { id: 'roadmap', href: '/roadmap/', label: 'Roadmap TRL (M8)' },
+  { id: 'en-vivo', href: '/en-vivo/', label: '⚡ Sombra Digital (TRL 6)' },
+  { id: 'campo-trl5', href: '/campo-trl5/', label: '🌧️ Campo (TRL 5)' },
+  { id: 'laboratorio', href: '/laboratorio/', label: 'Laboratorio' },
+  { id: 'metricas', href: '/metricas/', label: 'Métricas' },
+  { id: 'roadmap', href: '/roadmap/', label: 'Roadmap' },
 ] as const;
 ---
 <!doctype html>
-<html lang="es">
+<html lang="es" data-audience="citizen">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -36,7 +37,10 @@ const navItems = [
           ))}
         </nav>
         <div class="tools">
-          <span class="live-pill" title="Conectado a datos.gov.co (g4t8-zkc3)"><span class="dot"></span>SISAIRE LIVE</span>
+          <div class="aud-switch" role="group" aria-label="Modo de lectura">
+            <button id="aud_citizen" class="active" title="Explicación clara para cualquier persona">👤 Claro</button>
+            <button id="aud_science" title="Ecuaciones, residuales y parámetros">🔬 Científico</button>
+          </div>
           <button class="ic" id="btn_sz_up" aria-label="Aumentar letra">A+</button>
           <button class="ic" id="btn_sz_dn" aria-label="Reducir letra">A−</button>
           <button class="ic" id="btn_theme" aria-label="Cambiar tema">◐</button>
@@ -56,6 +60,17 @@ const navItems = [
       root.style.fontSize = fsz + '%';
       const savedTheme = localStorage.getItem('alisio_theme');
       if (savedTheme) root.setAttribute('data-theme', savedTheme);
+
+      const savedAud = localStorage.getItem('alisio_aud') || 'citizen';
+      const applyAud = (aud: string) => {
+        root.setAttribute('data-audience', aud);
+        localStorage.setItem('alisio_aud', aud);
+        document.getElementById('aud_citizen')?.classList.toggle('active', aud === 'citizen');
+        document.getElementById('aud_science')?.classList.toggle('active', aud === 'science');
+      };
+      applyAud(savedAud);
+      document.getElementById('aud_citizen')?.addEventListener('click', () => applyAud('citizen'));
+      document.getElementById('aud_science')?.addEventListener('click', () => applyAud('science'));
 
       document.getElementById('btn_sz_up')?.addEventListener('click', () => {
         fsz = Math.min(130, fsz + 8);
