@@ -54,6 +54,17 @@ ms_maestria/
 
 ---
 
+## Aplicación Web Desplegable (`alisio-web/` · Astro 5)
+
+Proyecto independiente en Astro listo para desplegar en Vercel o Netlify (`Root Directory = alisio-web`), conectado en vivo a SISAIRE (`datos.gov.co`, `g4t8-zkc3`) desde el navegador:
+
+```bash
+cd alisio-web
+npm install
+npm run dev      # http://localhost:4321
+npm run build    # Genera sitio estático en alisio-web/dist/
+```
+
 ## Entorno Python y Automatización (`Alisio by VeltSystem`)
 
 ```bash
