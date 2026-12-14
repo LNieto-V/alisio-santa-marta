@@ -56,9 +56,7 @@ ms_maestria/
 
 ## Aplicación Web Desplegable (`alisio-web/` · Astro 5)
 
-- **URL en producción (Vercel):** <https://alisio-santa-marta.vercel.app>
-
-Proyecto independiente en Astro listo para desplegar en Vercel o Netlify (`Root Directory = alisio-web`), conectado en vivo a SISAIRE (`datos.gov.co`, `g4t8-zkc3`) desde el navegador:
+Proyecto independiente en Astro listo para desplegar en Netlify (o cualquier hosting estático mediante `alisio-web/dist/`), conectado en vivo a SISAIRE (`datos.gov.co`, `g4t8-zkc3`) desde el navegador:
 
 ```bash
 cd alisio-web
