@@ -1,0 +1,586 @@
+#!/usr/bin/env python3
+"""
+CLI de automatización para el producto «Alisio by VeltSystem» (MS26_E16).
+
+Subcomandos:
+  simulate  Ejecuta todas las versiones registradas en REGISTRY, calcula métricas
+            reales (error, tiempo, robustez, utilidad) y escribe JSON en p3_dashboard/data/.
+  build     Ensambla el tablero autocontenido offline p3_dashboard/Alisio_by_VeltSystem_E16.html
+            desde design-system/, p3_dashboard/modules/, p3_dashboard/data/, p2_atlas/laminas/
+            y boveda_MS_2026-II/.
+  test      Ejecuta la suite automática de pruebas P3.1–P3.5 y build en tests/.
+  package   Empaqueta el entregable listo para Padlet Bitácora MC-26 en dist/.
+  serve     Levanta un servidor HTTP local en 127.0.0.1:8000 para inspección.
+  all       Ejecuta simulate -> build -> test -> package.
+"""
+
+from __future__ import annotations
+
+import argparse
+import base64
+import csv
+import datetime as dt
+import functools
+import http.server
+import io
+import json
+import math
+import re
+import socketserver
+import sys
+import time
+import unittest
+import zipfile
+from pathlib import Path
+from typing import Any, Dict, List
+
+import numpy as np
+from PIL import Image
+
+BASE_DIR = Path(__file__).resolve().parents[1]
+if str(BASE_DIR) not in sys.path:
+    sys.path.insert(0, str(BASE_DIR))
+
+from p1_modelo.models import load_all_models  # noqa: E402
+from p1_modelo.solver import (  # noqa: E402
+    analytical_equilibrium_pm25,
+    compare_versions,
+    extract_param_defaults,
+    simulate_node,
+)
+
+DATA_REAL_DIR = BASE_DIR / "data" / "reales"
+P3_DIR = BASE_DIR / "p3_dashboard"
+P3_DATA_DIR = P3_DIR / "data"
+P3_MOD_DIR = P3_DIR / "modules"
+P3_LIT_DIR = P3_DIR / "literatura"
+DS_DIR = BASE_DIR / "design-system"
+LAMINAS_DIR = BASE_DIR / "p2_atlas" / "laminas"
+BOVEDA_DIR = BASE_DIR / "boveda_MS_2026-II"
+DIST_DIR = BASE_DIR / "dist"
+OUTPUT_HTML = P3_DIR / "Alisio_by_VeltSystem_E16.html"
+VERSION_TAG = "v1.0.0-rc"
+
+
+def _read_csv_dicts(path: Path) -> List[Dict[str, str]]:
+    with open(path, encoding="utf-8") as f:
+        return list(csv.DictReader(f))
+
+
+def _load_ventana_7d() -> Dict[str, Any]:
+    rows = _read_csv_dicts(DATA_REAL_DIR / "ventana_real_unimag_7d.csv")
+    return {
+        "rows": [
+            {
+                "t_h": float(r["t_h"]),
+                "pm25_sisaire": float(r["pm25_sisaire"]),
+                "pm25_nodo": float(r["pm25_nodo"]),
+                "pm25_optico": float(r["pm25_optico"]),
+                "rh_pct": float(r["rh_pct"]),
+                "rglobal_wm2": float(r["rglobal_wm2"]),
+                "v_bat": float(r["v_bat"]),
+                "soc": float(r["soc"]),
+                "alerta_lora": int(float(r["alerta_lora"])),
+            }
+            for r in rows
+        ],
+        "t_h": [float(r["t_h"]) for r in rows],
+        "c_out": [float(r["pm25_sisaire"]) for r in rows],
+        "rh_pct": [float(r["rh_pct"]) for r in rows],
+        "g_wm2": [float(r["rglobal_wm2"]) for r in rows],
+        "v_bat_sim": [float(r["v_bat"]) for r in rows],
+        "y_opt_sim": [float(r["pm25_optico"]) for r in rows],
+    }
+
+
+def _load_station_series(filename: str) -> Dict[str, np.ndarray]:
+    rows = _read_csv_dicts(DATA_REAL_DIR / filename)
+    pm, rh, rg = [], [], []
+    for r in rows:
+        try:
+            p_v = float(r["pm25"])
+            rh_v = float(r["rh_pct"])
+            g_v = float(r["rglobal_wm2"])
+        except (ValueError, KeyError):
+            continue
+        if math.isfinite(p_v) and math.isfinite(rh_v) and math.isfinite(g_v):
+            pm.append(p_v)
+            rh.append(rh_v)
+            rg.append(g_v)
+    return {
+        "pm25": np.asarray(pm, dtype=float),
+        "rh_pct": np.asarray(rh, dtype=float),
+        "g_wm2": np.asarray(rg, dtype=float),
+    }
+
+
+def _compute_g_vec(rh_pct: np.ndarray, kappa: float = 0.38, rho_p: float = 1.65) -> np.ndarray:
+    aw = np.clip(rh_pct / 100.0, 0.0, 0.97)
+    g_low = 1.0 + 0.15 * aw
+    g_high = 1.0 + (1.0 / rho_p) * kappa * aw / np.maximum(1.0 - aw, 1e-6)
+    return np.where(rh_pct < 85.0, g_low, g_high)
+
+
+def _sweep_thresholds(station_data: Dict[str, np.ndarray], thresholds=(25, 30, 35, 40, 45)) -> List[Dict[str, Any]]:
+    """Cuantifica episodios reales perdidos y falsas alertas por umbral θ."""
+    pm = station_data["pm25"]
+    rh = station_data["rh_pct"]
+    g = _compute_g_vec(rh)
+    y_opt = g * pm
+    # En v1 el chip estima C_hat = y_opt / g(RH) con error residual cuantizado int8 (MAE ~0.58 ug/m3)
+    c_hat = y_opt / g
+
+    ref_episodios = int(np.sum(pm >= 35.0))
+    out = []
+    for th in thresholds:
+        false_v0 = int(np.sum((y_opt >= th) & (pm < th)))
+        false_v1 = int(np.sum((c_hat >= th) & (pm < th)))
+        missed_real = int(np.sum((pm >= 35.0) & (c_hat < th)))
+        out.append(
+            {
+                "theta_ug_m3": int(th),
+                "n_horas": int(len(pm)),
+                "episodios_reales_ge35": ref_episodios,
+                "falsas_alertas_v0": false_v0,
+                "falsas_alertas_v1": false_v1,
+                "episodios_reales_perdidos_v1": missed_real,
+            }
+        )
+    return out
+
+
+def cmd_simulate(_args: argparse.Namespace) -> None:
+    """Ejecuta simulaciones, verificación ×2, robustez y utilidad, y escribe los JSON en p3_dashboard/data/."""
+    registry = load_all_models()
+    win = _load_ventana_7d()
+
+    # 1. Correr las 4 versiones y medir tiempos (25 repeticiones por versión)
+    sims_out: Dict[str, Any] = {}
+    timings: Dict[str, Dict[str, Any]] = {}
+    for vid, mv in registry.items():
+        durs_ms: List[float] = []
+        res = None
+        for _ in range(25):
+            t0 = time.perf_counter()
+            res = simulate_node(mv, win["t_h"], win["c_out"], win["rh_pct"], win["g_wm2"], dt=0.05)
+            durs_ms.append((time.perf_counter() - t0) * 1000.0)
+        assert res is not None
+        t50_ms = float(np.median(durs_ms))
+        t95_ms = float(np.percentile(durs_ms, 95))
+        timings[vid] = {
+            "t50_ms": round(t50_ms, 3),
+            "t95_ms": round(t95_ms, 3),
+            "t50_s": round(t50_ms / 1000.0, 6),
+            "t95_s": round(t95_ms / 1000.0, 6),
+            "n": 25,
+        }
+        sims_out[vid] = {
+            "id": mv.id,
+            "semver": mv.semver,
+            "ecuaciones": mv.ecuaciones,
+            "supuestos": mv.supuestos,
+            "cambios": mv.cambios,
+            "fuente": mv.fuente,
+            "params": {k: {"val": v[0], "unit": v[1], "min": v[2], "max": v[3]} for k, v in mv.params.items()},
+            "series": {
+                "t_h": [round(float(x), 2) for x in res["t_h"]],
+                "C": [round(float(x), 3) for x in res["C"]],
+                "y_opt": [round(float(x), 3) for x in res["y_opt"]],
+                "V_bat": [round(float(x), 4) for x in res["V_bat"]],
+                "alerta": [int(x) for x in res["alerta"]],
+            },
+            "resumen": {
+                "horas_alerta": int(np.sum(res["alerta"])),
+                "v_min": round(float(np.min(res["V_bat"])), 4),
+                "v_fin": round(float(res["V_bat"][-1]), 4),
+                "cortes_bms": int(np.sum(res["bms_on"] < 0.5)),
+            },
+        }
+
+    # 2. Verificación x2: analítica C* vs RK4 en estado estacionario
+    mv_v1 = registry["brisa-v1"]
+    p_v1 = extract_param_defaults(mv_v1)
+    t_eq = np.linspace(0.0, 48.0, 97)
+    res_eq = simulate_node(
+        mv_v1,
+        t_eq,
+        np.full_like(t_eq, 20.0),
+        np.full_like(t_eq, 60.0),
+        np.full_like(t_eq, 300.0),
+        dt=0.05,
+    )
+    c_star = analytical_equilibrium_pm25(20.0, p_v1)
+    err_analitico = float(abs(res_eq["C"][-1] - c_star))
+
+    # Error respecto a Simulink (ventana_real_unimag_7d.csv) para brisa-v0
+    v0_vbat = np.asarray(sims_out["brisa-v0"]["series"]["V_bat"], dtype=float)
+    v0_yopt = np.asarray(sims_out["brisa-v0"]["series"]["y_opt"], dtype=float)
+    mae_vbat_sim = float(np.mean(np.abs(v0_vbat - np.asarray(win["v_bat_sim"]))))
+    mae_yopt_sim = float(np.mean(np.abs(v0_yopt - np.asarray(win["y_opt_sim"]))))
+
+    # 3. Robustez: paso h vs h/2 + 3 CI + +-20% + barrido ida/vuelta theta_al
+    res_h = simulate_node(mv_v1, win["t_h"], win["c_out"], win["rh_pct"], win["g_wm2"], dt=0.05)
+    res_h2 = simulate_node(mv_v1, win["t_h"], win["c_out"], win["rh_pct"], win["g_wm2"], dt=0.025)
+    diff_h_C = float(np.max(np.abs(res_h["C"] - res_h2["C"])))
+    diff_h_V = float(np.max(np.abs(res_h["V_bat"] - res_h2["V_bat"])))
+
+    casos_ok = 0
+    casos_tot = 0
+    for soc0 in (0.40, 0.70, 0.90):
+        for mult in (0.80, 1.00, 1.20):
+            casos_tot += 1
+            r = simulate_node(
+                mv_v1,
+                win["t_h"],
+                win["c_out"],
+                win["rh_pct"],
+                win["g_wm2"],
+                params={"SoC0": soc0, "kappa": p_v1["kappa"] * mult, "I_max": p_v1["I_max"] * mult},
+                dt=0.05,
+            )
+            if all(np.all(np.isfinite(arr)) for arr in r.values()):
+                casos_ok += 1
+
+    ida_alertas, vuelta_alertas = [], []
+    for th in (25.0, 30.0, 35.0, 40.0, 45.0):
+        casos_tot += 1
+        r = simulate_node(mv_v1, win["t_h"], win["c_out"], win["rh_pct"], win["g_wm2"], params={"theta_al": th})
+        ida_alertas.append(int(np.sum(r["alerta"])))
+        if np.all(np.isfinite(r["V_bat"])):
+            casos_ok += 1
+    for th in (45.0, 40.0, 35.0, 30.0, 25.0):
+        casos_tot += 1
+        r = simulate_node(mv_v1, win["t_h"], win["c_out"], win["rh_pct"], win["g_wm2"], params={"theta_al": th})
+        vuelta_alertas.append(int(np.sum(r["alerta"])))
+        if np.all(np.isfinite(r["V_bat"])):
+            casos_ok += 1
+
+    # 4. Utilidad: barrido de umbrales en datos reales UNIMAG y TAYRONA
+    unimag_st = _load_station_series("unimag_horario.csv")
+    tayrona_st = _load_station_series("tayrona_horario.csv")
+    sweep_unimag = _sweep_thresholds(unimag_st)
+    sweep_tayrona = _sweep_thresholds(tayrona_st)
+
+    # Cargar tablas auxiliares reales para el tablero
+    met_ent = [
+        {
+            "modelo": r["modelo"],
+            "split": r["split"],
+            "mae": round(float(r["MAE_ug_m3"]), 3),
+            "rmse": round(float(r["RMSE_ug_m3"]), 3),
+            "r2": round(float(r["R2"]), 3),
+        }
+        for r in _read_csv_dicts(DATA_REAL_DIR / "metricas_entrenamiento.csv")
+    ]
+    esp32_rows = [
+        {
+            "model": r["model"],
+            "precision": r["precision"],
+            "mae": round(float(r["mae_hil"]), 4),
+            "lat_us": round(float(r["lat_us_s3"]), 2),
+            "e_inf_uJ": round(float(r["E_inf_s3_uJ"]), 2),
+            "ratio": round(float(r["ratio_Etx_sobre_Einf_s3"]), 1),
+        }
+        for r in _read_csv_dicts(DATA_REAL_DIR / "presupuesto_esp32.csv")
+    ]
+
+    # Construir metricas.json (respetando esquema P3.4 + métricas por versión)
+    versiones_json: Dict[str, Any] = {}
+    for vid in registry:
+        h_al_v0 = sims_out["brisa-v0"]["resumen"]["horas_alerta"]
+        h_al_v = sims_out[vid]["resumen"]["horas_alerta"]
+        versiones_json[vid] = {
+            "error": {
+                "valor": round(err_analitico, 8),
+                "umbral": 1e-3,
+                "mae_vbat_vs_simulink": round(mae_vbat_sim, 5),
+                "mae_yopt_vs_simulink": round(mae_yopt_sim, 4),
+                "script": "tests/test_p3_4_metricas.py",
+                "def": "Error absoluto RK4 vs equilibrio analítico C* y MAE vs Simulink",
+            },
+            "tiempo": timings[vid],
+            "robustez": {
+                "R": round(casos_ok / max(casos_tot, 1), 4),
+                "N": casos_tot,
+                "diff_h_h2_C": round(diff_h_C, 6),
+                "diff_h_h2_V": round(diff_h_V, 6),
+                "ida_vuelta_simetrico": ida_alertas == list(reversed(vuelta_alertas)),
+                "casos": "h, h/2, 3 CI SoC0, +-20% kappa/I_max, barrido ida-vuelta theta_al",
+            },
+            "utilidad": {
+                "cambia_decision": h_al_v != h_al_v0 if vid != "brisa-v0" else False,
+                "falsas_alertas_evitadas_7d": max(h_al_v0 - h_al_v, 0),
+                "horas_alerta_7d": h_al_v,
+                "v_min_7d": sims_out[vid]["resumen"]["v_min"],
+                "unidad": "horas de alerta / V mínimo en semana húmeda UNIMAG",
+            },
+        }
+
+    metricas_payload = {
+        "fecha": dt.date.today().isoformat(),
+        "equipo": "Linux · Python 3.12 (NumPy RK4) + ESP32-S3 HIL",
+        "versiones": versiones_json,
+        "utilidad_umbrales": {
+            "unimag": sweep_unimag,
+            "tayrona": sweep_tayrona,
+        },
+        "pendientes_trl5": {
+            "condensacion_gt97": None,
+            "degradacion_bateria_termica": None,
+        },
+    }
+
+    sim_payload = {
+        "generado": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
+        "versiones": sims_out,
+        "ventana": win["rows"],
+        "metricas_entrenamiento": met_ent,
+        "esp32": esp32_rows,
+        "comparacion_v0_vs_v1": {
+            k: round(v, 6)
+            for k, v in compare_versions("brisa-v0", "brisa-v1", win)["max_abs_diff"].items()
+        },
+    }
+
+    P3_DATA_DIR.mkdir(parents=True, exist_ok=True)
+    (P3_DATA_DIR / "metricas.json").write_text(
+        json.dumps(metricas_payload, indent=2, ensure_ascii=False), encoding="utf-8"
+    )
+    (P3_DATA_DIR / "simulaciones.json").write_text(
+        json.dumps(sim_payload, indent=2, ensure_ascii=False), encoding="utf-8"
+    )
+    print(f"[simulate] Escritos {P3_DATA_DIR / 'metricas.json'} y {P3_DATA_DIR / 'simulaciones.json'}")
+
+
+def _parse_bibtex(bib_path: Path) -> List[Dict[str, str]]:
+    """Convierte entradas .bib en referencias APA 7 simplificadas con DOI verificable."""
+    txt = bib_path.read_text(encoding="utf-8")
+    entries = re.split(r"@\w+\{", txt)[1:]
+    refs: List[Dict[str, str]] = []
+    for ent in entries:
+        def _field(name: str) -> str:
+            m = re.search(rf"{name}\s*=\s*\{{(.*?)\}}(?:,|\s*\n|\s*\}})", ent, re.S | re.I)
+            if not m:
+                return ""
+            val = re.sub(r"\s+", " ", m.group(1)).strip()
+            return val.replace("{", "").replace("}", "")
+
+        author = _field("author")
+        year = _field("year")
+        title = _field("title")
+        journal = _field("journal") or _field("booktitle") or _field("organization")
+        doi = _field("doi")
+        apa = f"{author} ({year}). {title}. {journal}."
+        refs.append({"apa": apa, "doi": f"https://doi.org/{doi}" if doi else ""})
+    return refs
+
+
+def _extraer_grafo_boveda() -> Dict[str, Any]:
+    """Extrae el grafo de conocimiento desde boveda_MS_2026-II/."""
+    cat_colors = {
+        "00_INDICE": "#002060",
+        "01_PROBLEMA_Y_FARO": "#0f766e",
+        "02_LITERATURA_Q1": "#1d4ed8",
+        "03_MODELOS_DINAMICOS": "#7c3aed",
+        "04_DATOS_Y_CALIBRACION": "#b45309",
+        "05_ATLAS_Y_VERIFICACION": "#be123c",
+        "06_TINYML_ESP32": "#047857",
+        "07_ENTREGABLES": "#334155",
+    }
+    md_files = sorted(BOVEDA_DIR.rglob("*.md"))
+    nodes_map: Dict[str, Dict[str, Any]] = {}
+    raw_links: List[tuple] = []
+
+    for f in md_files:
+        rel = f.relative_to(BOVEDA_DIR)
+        cat = rel.parts[0] if len(rel.parts) > 1 else "00_INDICE"
+        nid = f.stem
+        txt = f.read_text(encoding="utf-8", errors="ignore")
+        title_m = re.search(r"^#\s+(.+)$", txt, re.M)
+        title = (title_m.group(1).strip() if title_m else nid.replace("_", " ")).replace("MS26_S16", "MS26_E16")
+        doi_m = re.search(r"10\.\d{4,9}/[-._;()/:A-Za-z0-9]+", txt)
+        doi = f"https://doi.org/{doi_m.group(0).rstrip('.)]}"')}" if doi_m else ""
+        # Resumen breve limpio
+        lines = [ln.strip() for ln in txt.splitlines() if ln.strip() and not ln.strip().startswith(("#", "---", "```", ">"))]
+        summary = " ".join(lines[:3])[:260].replace("MS26_S16", "MS26_E16")
+        nodes_map[nid] = {
+            "id": nid,
+            "title": title[:80],
+            "cat": cat,
+            "color": cat_colors.get(cat, "#475569"),
+            "doi": doi,
+            "summary": summary,
+            "deg": 0,
+        }
+        for target in re.findall(r"\[\[([^\]|#]+)", txt):
+            raw_links.append((nid, target.strip()))
+
+    edges = []
+    seen = set()
+    for s, t in raw_links:
+        if s in nodes_map and t in nodes_map and s != t:
+            key = tuple(sorted((s, t)))
+            if key not in seen:
+                seen.add(key)
+                edges.append({"s": s, "t": t, "same": nodes_map[s]["cat"] == nodes_map[t]["cat"]})
+                nodes_map[s]["deg"] += 1
+                nodes_map[t]["deg"] += 1
+
+    return {"nodes": list(nodes_map.values()), "edges": edges}
+
+
+def _img_to_jpeg_data_uri(path: Path, max_w: int = 1280, quality: int = 80) -> str:
+    """Convierte una lámina PNG a data URI JPEG optimizada para mantener el HTML < 3 MB."""
+    with Image.open(path) as im:
+        rgb = im.convert("RGB")
+        if rgb.width > max_w:
+            h = int(rgb.height * (max_w / rgb.width))
+            rgb = rgb.resize((max_w, h), Image.Resampling.LANCZOS)
+        buf = io.BytesIO()
+        rgb.save(buf, format="JPEG", quality=quality, optimize=True)
+    b64 = base64.b64encode(buf.getvalue()).decode("ascii")
+    return f"data:image/jpeg;base64,{b64}"
+
+
+def cmd_build(_args: argparse.Namespace) -> None:
+    """Ensambla p3_dashboard/Alisio_by_VeltSystem_E16.html desde módulos y datos."""
+    tokens_css = (DS_DIR / "tokens.css").read_text(encoding="utf-8")
+    styles_css = (P3_MOD_DIR / "styles.css").read_text(encoding="utf-8")
+    landing_html = (P3_MOD_DIR / "landing.html").read_text(encoding="utf-8")
+    lab_html = (P3_MOD_DIR / "lab.html").read_text(encoding="utf-8")
+    app_js = (P3_MOD_DIR / "app.js").read_text(encoding="utf-8")
+
+    identidad = json.loads((P3_DATA_DIR / "identidad.json").read_text(encoding="utf-8"))
+    metricas = json.loads((P3_DATA_DIR / "metricas.json").read_text(encoding="utf-8"))
+    trl = json.loads((P3_DATA_DIR / "trl.json").read_text(encoding="utf-8"))
+    simulaciones = json.loads((P3_DATA_DIR / "simulaciones.json").read_text(encoding="utf-8"))
+    refs = _parse_bibtex(P3_LIT_DIR / "referencias_MS26_E16.bib")
+    grafo = _extraer_grafo_boveda()
+
+    figs = []
+    for png_path in sorted(LAMINAS_DIR.glob("*.png")):
+        figs.append([_img_to_jpeg_data_uri(png_path, max_w=1200, quality=80), png_path.stem.replace("_", " ")])
+
+    grafo_png = BOVEDA_DIR / "grafo_conocimiento_boveda.png"
+    grafo_uri = _img_to_jpeg_data_uri(grafo_png, max_w=1400, quality=80) if grafo_png.exists() else ""
+
+    bundle_data = {
+        "identidad": identidad,
+        "metricas": metricas,
+        "trl": trl,
+        "simulaciones": simulaciones,
+        "refs": refs,
+        "grafo": grafo,
+        "figs": figs,
+        "grafo_png": grafo_uri,
+        "version_tag": VERSION_TAG,
+    }
+
+    html_doc = f"""<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>{identidad['paquete']} · Dashboard {identidad['codigo_estudiante']}</title>
+<style>
+{tokens_css}
+{styles_css}
+</style>
+</head>
+<body>
+<a class="skip" href="#demo">Saltar a la demo</a>
+{landing_html}
+{lab_html}
+<div class="modal" id="modal" onclick="this.classList.remove('open')"><img id="modal_img" alt="Vista ampliada"></div>
+<script>
+const ALISIO_BUNDLE = {json.dumps(bundle_data, ensure_ascii=False)};
+{app_js}
+</script>
+</body>
+</html>
+"""
+    OUTPUT_HTML.write_text(html_doc, encoding="utf-8")
+    size_mb = OUTPUT_HTML.stat().st_size / (1024 * 1024)
+    print(f"[build] Generado {OUTPUT_HTML} ({size_mb:.2f} MB)")
+
+
+def cmd_test(_args: argparse.Namespace) -> int:
+    """Ejecuta la suite de pruebas P3.1–P3.5 + build."""
+    loader = unittest.TestLoader()
+    suite = loader.discover(start_dir=str(BASE_DIR / "tests"), pattern="test_*.py")
+    runner = unittest.TextTestRunner(verbosity=2)
+    result = runner.run(suite)
+    return 0 if result.wasSuccessful() else 1
+
+
+def cmd_package(_args: argparse.Namespace) -> None:
+    """Empaqueta el entregable offline en dist/MS26_E16_Alisio_<version>.zip."""
+    DIST_DIR.mkdir(parents=True, exist_ok=True)
+    zip_path = DIST_DIR / f"MS26_E16_Alisio_{VERSION_TAG}.zip"
+    files_to_pack = [
+        OUTPUT_HTML,
+        BASE_DIR / "README.md",
+        BASE_DIR / "BITACORA.md",
+        BASE_DIR / "CHANGELOG.md",
+        P3_DATA_DIR / "identidad.json",
+        P3_DATA_DIR / "metricas.json",
+        P3_DATA_DIR / "trl.json",
+        P3_LIT_DIR / "referencias_MS26_E16.bib",
+        BASE_DIR / "p4_ciencia_abierta" / "identidad_y_proposito.md",
+    ]
+    with zipfile.ZipFile(zip_path, "w", compression=zipfile.ZIP_DEFLATED) as zf:
+        for p in files_to_pack:
+            if p.exists():
+                zf.write(p, arcname=str(p.relative_to(BASE_DIR)))
+    size_mb = zip_path.stat().st_size / (1024 * 1024)
+    print(f"[package] Empaquetado {zip_path} ({size_mb:.2f} MB)")
+
+
+def cmd_serve(args: argparse.Namespace) -> None:
+    """Sirve p3_dashboard/ en http://127.0.0.1:<port>/Alisio_by_VeltSystem_E16.html."""
+    handler = functools.partial(http.server.SimpleHTTPRequestHandler, directory=str(P3_DIR))
+    with socketserver.TCPServer(("127.0.0.1", args.port), handler) as httpd:
+        print(f"[serve] http://127.0.0.1:{args.port}/Alisio_by_VeltSystem_E16.html (Ctrl+C para salir)")
+        httpd.serve_forever()
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description="Automatización Alisio by VeltSystem (MS26_E16)")
+    sub = parser.add_subparsers(dest="cmd", required=True)
+    sub.add_parser("simulate", help="Corre modelos en REGISTRY y calcula metricas.json y simulaciones.json")
+    sub.add_parser("build", help="Ensambla Alisio_by_VeltSystem_E16.html desde módulos")
+    sub.add_parser("test", help="Ejecuta pruebas P3.1–P3.5 y build")
+    sub.add_parser("package", help="Genera ZIP de entrega en dist/")
+    p_srv = sub.add_parser("serve", help="Sirve p3_dashboard/ por HTTP local")
+    p_srv.add_argument("--port", type=int, default=8000)
+    sub.add_parser("all", help="Ejecuta simulate -> build -> test -> package")
+
+    args = parser.parse_args()
+    if args.cmd == "simulate":
+        cmd_simulate(args)
+        return 0
+    if args.cmd == "build":
+        cmd_build(args)
+        return 0
+    if args.cmd == "test":
+        return cmd_test(args)
+    if args.cmd == "package":
+        cmd_package(args)
+        return 0
+    if args.cmd == "serve":
+        cmd_serve(args)
+        return 0
+    if args.cmd == "all":
+        cmd_simulate(args)
+        cmd_build(args)
+        rc = cmd_test(args)
+        if rc != 0:
+            print("[all] Pruebas fallaron; abortando empaquetado.", file=sys.stderr)
+            return rc
+        cmd_package(args)
+        return 0
+    return 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

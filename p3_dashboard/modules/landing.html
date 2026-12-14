@@ -1,0 +1,140 @@
+<nav class="top" aria-label="Principal">
+  <a class="logo" href="#inicio">ALISIO<small>by VELTSYSTEM</small></a>
+  <div class="links">
+    <a href="#como">Cómo funciona</a>
+    <a href="#demo">Demo</a>
+    <a href="#paraquien">Para quién</a>
+    <a href="#evidencia">Evidencia</a>
+    <a href="#roadmap">TRL</a>
+    <a href="#lab">Laboratorio</a>
+  </div>
+  <div class="tools">
+    <button class="ic" aria-label="Letra más grande" onclick="sz(1)">A+</button>
+    <button class="ic" aria-label="Letra más pequeña" onclick="sz(-1)">A−</button>
+    <button class="ic" aria-label="Cambiar claro u oscuro" onclick="th()">◐</button>
+  </div>
+</nav>
+
+<main class="labmain">
+  <div class="land" id="inicio">
+    <section class="hero">
+      <div class="wrap hg">
+        <div>
+          <span class="eyebrow">Nodo de calidad del aire · Santa Marta · <span id="id_version">v1.0.0-rc</span></span>
+          <h1>Mide el aire.<br><em>No la humedad.</em></h1>
+          <p class="lead">Alisio es un guardián con panel solar que mide el polvo fino (PM<sub>2.5</sub>) del aire de noche. Dentro lleva a <b class="mname">Brisa</b>, un modelo en un chip ESP32-S3 que descuenta la humedad de la lectura para alertar solo cuando hay humo o polvo real.</p>
+          <div class="proposito-box" id="id_proposito"></div>
+          <span class="protopia-badge" id="id_respaldo">un paquete M&amp;S 2026-II · PROTOPIA</span>
+          <div class="cta">
+            <a class="btn pri" href="#demo">Probar con mis manos</a>
+            <a class="btn" href="#lab">Abrir laboratorio</a>
+          </div>
+        </div>
+        <svg class="scene" viewBox="0 0 400 300" role="img" aria-label="Alisio, un nodo con panel solar, bajo el sol y con gotas de humedad cayendo">
+          <defs><linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7dd3fc"/><stop offset="1" stop-color="#e0f2fe"/></linearGradient></defs>
+          <rect width="400" height="300" rx="22" fill="url(#sk)"/><circle class="sun" cx="318" cy="64" r="30" fill="#fbbf24"/>
+          <path d="M0 250 Q100 225 200 245 T400 240 V300 H0Z" fill="#34d399"/><rect x="194" y="150" width="12" height="100" fill="#64748b"/>
+          <polygon points="140,150 260,150 248,118 152,118" fill="#1e3a8a" stroke="#93c5fd" stroke-width="3"/><rect x="170" y="176" width="60" height="40" rx="10" fill="#f8fafc" stroke="#475569" stroke-width="3"/>
+          <circle class="eye" cx="187" cy="194" r="5" fill="#0f766e"/><circle class="eye" cx="213" cy="194" r="5" fill="#0f766e"/><path d="M188 205q12 8 24 0" stroke="#0f766e" stroke-width="3" fill="none" stroke-linecap="round"/>
+          <g fill="#38bdf8"><circle class="dr" cx="60" cy="40" r="6" style="--x:0s"/><circle class="dr" cx="110" cy="20" r="5" style="--x:.9s"/><circle class="dr" cx="290" cy="30" r="6" style="--x:1.6s"/><circle class="dr" cx="350" cy="10" r="5" style="--x:2.2s"/><circle class="dr" cx="30" cy="10" r="4" style="--x:1.2s"/></g>
+          <g fill="#94a3b8"><circle class="dt" cx="70" cy="200" r="4"/><circle class="dt" cx="320" cy="180" r="3" style="--x:1.4s"/><circle class="dt" cx="100" cy="150" r="3" style="--x:.7s"/></g>
+        </svg>
+      </div>
+      <div class="wrap stats" id="kpi_stats"></div>
+    </section>
+
+    <section class="wrap" id="como">
+      <h2 class="st">¿Cómo funciona?</h2>
+      <div class="g4 steps">
+        <div class="pc"><svg class="gi" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 32Q32 6 59 32Q32 58 5 32Z"/><circle class="pupil" cx="32" cy="32" r="8" fill="currentColor"/></svg><h3>1 · Mira</h3><p>Cuenta las partículas de polvo del aire con un sensor óptico de PM<sub>2.5</sub> de bajo costo.</p></div>
+        <div class="pc"><svg class="gi" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="18" y="18" width="28" height="28" rx="5"/><path d="M26 10v8M38 10v8M26 46v8M38 46v8M10 26h8M10 38h8M46 26h8M46 38h8"/><circle class="pulse" cx="32" cy="32" r="6" fill="currentColor"/></svg><h3>2 · Piensa</h3><p>Un modelo int8 en el ESP32-S3 corrige el factor g(RH) de κ-Köhler para distinguir polvo real de niebla.</p></div>
+        <div class="pc"><svg class="gi" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="32" cy="32" r="4" fill="currentColor"/><path class="wv" d="M23 23a13 13 0 0 0 0 18M41 23a13 13 0 0 1 0 18"/><path class="wv" style="--x:.5s" d="M15 15a24 24 0 0 0 0 34M49 15a24 24 0 0 1 0 34"/></svg><h3>3 · Decide</h3><p>Solo transmite por LoRaWAN si supera 35 µg/m³ y vuelve a reposo bajo 32 µg/m³ (histéresis).</p></div>
+        <div class="pc"><svg class="gi" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="22" width="42" height="22" rx="4"/><path d="M54 29v8"/><rect class="bat" x="12" y="26" width="34" height="14" rx="2" fill="currentColor" stroke="none"/><circle cx="48" cy="10" r="4"/><path d="M48 2v2M56 10h-2M40 10h2"/></svg><h3>4 · Se cuida</h3><p>Batería KiBaM con panel solar y protección BMS (corte en 3.30 V, rearme en 3.65 V), inspirada en el torpor del colibrí.</p></div>
+      </div>
+    </section>
+
+    <section class="wrap" id="demo">
+      <h2 class="st">Pruébalo tú mismo</h2>
+      <p class="sub">Mueve las barras. Los puntos azules son polvo real; los amarillos, agua que engaña al sensor óptico y<sub>opt</sub> = g(RH)·PM<sub>2.5</sub>.</p>
+      <div class="frame">
+        <div class="fbar"><span></span><span></span><span></span><em>alisio.veltsystem.com</em></div>
+        <div class="fbody">
+          <div>
+            <div class="air" id="air" aria-hidden="true">
+              <svg class="face" id="face" viewBox="0 0 64 64" aria-hidden="true">
+                <circle id="fc" cx="32" cy="32" r="28" fill="#fde68a" stroke="#b45309" stroke-width="3"/>
+                <path id="fb" d="" fill="none" stroke="#451a03" stroke-width="2.6" stroke-linecap="round"/>
+                <g class="fe"><circle id="fe1" cx="22" cy="28" r="3.5" fill="#451a03"/><circle id="fe2" cx="42" cy="28" r="3.5" fill="#451a03"/></g>
+                <path id="fm" d="M20 40q12 10 24 0" fill="none" stroke="#451a03" stroke-width="3" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <svg class="strip" viewBox="0 0 360 132" role="img" aria-label="Con humedad la partícula crece y el sensor la cuenta como más polvo">
+              <circle cx="40" cy="36" r="8" fill="#475569"/><text x="40" y="66" text-anchor="middle">Polvo seco</text>
+              <path d="M78 36h40m-8-7 8 7-8 7" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+              <circle id="w_o" cx="190" cy="36" r="8" fill="#38bdf8" opacity=".45" style="transform-box:fill-box;transform-origin:center;transition:transform .5s"/>
+              <circle cx="190" cy="36" r="8" fill="#475569"/><text x="190" y="72" text-anchor="middle">Con humedad crece</text>
+              <text x="12" y="96">Real</text><rect id="b_r" x="62" y="87" width="10" height="10" rx="4" fill="#2563eb"/><text id="t_r" x="70" y="96"></text>
+              <text x="12" y="118">Sensor</text><rect id="b_s" x="62" y="109" width="10" height="10" rx="4" fill="#f59e0b"/><text id="t_s" x="70" y="118"></text>
+            </svg>
+          </div>
+          <div class="ctl">
+            <div class="ctrl"><label for="s_rh"><span>Humedad de la noche</span><span id="l_rh"></span></label><input id="s_rh" type="range" min="50" max="97" value="92" oninput="demo()"></div>
+            <div class="ctrl"><label for="s_pm"><span>Polvo o humo de verdad</span><span id="l_pm"></span></label><input id="s_pm" type="range" min="2" max="60" value="12" oninput="demo()"></div>
+            <div class="ctrl"><label for="s_th"><span>¿A partir de cuánto avisar?</span><span id="l_th"></span></label><input id="s_th" type="range" min="20" max="60" value="35" oninput="demo()"></div>
+            <div id="verdict" class="verdict" aria-live="polite"><div class="vh"><span id="v_i" aria-hidden="true"></span><b id="v_t"></b></div><p id="v_e"></p></div>
+          </div>
+        </div>
+      </div>
+      <div class="frame" style="margin-top:16px">
+        <div class="fbar"><span></span><span></span><span></span><em>¿desde qué humedad aparece la falsa alarma?</em></div>
+        <div style="padding:18px 20px">
+          <svg id="curve" class="crv" viewBox="0 0 420 200" role="img" aria-label="Curva del factor g de humedad contra humedad relativa"></svg>
+          <p id="curve_t" class="tip" aria-live="polite"></p>
+          <button class="btn" onclick="toLab()">Llevar estos valores al laboratorio</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="wrap" id="paraquien">
+      <h2 class="st">Para quién es</h2>
+      <p class="sub" id="sub_paraquien"></p>
+      <div class="g4">
+        <div class="pc"><svg class="gi" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 54h48"/><rect class="b4" x="14" y="30" width="8" height="24" fill="currentColor" stroke="none"/><rect class="b4" style="--x:.4s" x="28" y="16" width="8" height="38" fill="currentColor" stroke="none"/><rect class="b4" style="--x:.8s" x="42" y="38" width="8" height="16" fill="currentColor" stroke="none"/></svg><h3>Equipos de monitoreo</h3><p>Deciden la regla de envío del ESP32-S3 con balance autonomía vs. alertas perdidas.</p><span class="tag on">Validado en v1</span></div>
+        <div class="pc"><svg class="gi" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 30L32 10l26 20M12 28v26h40V28M26 54V40h12v14"/><path d="M32 10V3h9v5h-9"/></svg><h3>Colegios y campus</h3><p>Semáforo del aire claro para toda la comunidad universitaria.</p><span class="tag">Próximo</span></div>
+        <div class="pc"><svg class="gi" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g class="bell"><path d="M32 8c-10 0-14 8-14 16 0 10-6 12-6 16h40c0-4-6-6-6-16 0-8-4-16-14-16z"/></g><path d="M27 48a5 5 0 0 0 10 0"/></svg><h3>Personas mayores</h3><p>Aviso grande y simple para prevenir exposición en días críticos.</p><span class="tag">Próximo</span></div>
+        <div class="pc"><svg class="gi" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="22" y="6" width="20" height="46" rx="8"/><circle class="tl" cx="32" cy="16" r="5" fill="#dc2626" stroke="none"/><circle class="tl" style="--x:1s" cx="32" cy="29" r="5" fill="#f59e0b" stroke="none"/><circle class="tl" style="--x:2s" cx="32" cy="42" r="5" fill="#16a34a" stroke="none"/><path d="M32 52v8"/></svg><h3>Niñas y niños</h3><p>Guardián educativo que conecta ciencia ciudadana y aire limpio.</p><span class="tag">Próximo</span></div>
+      </div>
+    </section>
+
+    <section class="wrap" id="evidencia">
+      <h2 class="st">Evidencia</h2>
+      <p class="sub">Cada cifra proviene directamente de <code>metricas.json</code>, <code>simulaciones.json</code> y <code>tests/</code>.</p>
+      <div class="sc" id="evf" role="group" aria-label="Filtrar por estado">
+        <button aria-pressed="true" data-f="all">Todas</button>
+        <button aria-pressed="false" data-f="ok">Verificadas</button>
+        <button aria-pressed="false" data-f="pend">Pendientes</button>
+      </div>
+      <div class="evg"><ul class="evl" id="evl"></ul><div class="evd" id="evd" aria-live="polite"></div></div>
+    </section>
+
+    <section class="wrap" id="roadmap">
+      <h2 class="st">¿Qué tan listo está? (Roadmap TRL · M8)</h2>
+      <div class="trl" id="trl_bar"></div>
+      <div class="g3" id="trl_cards"></div>
+      <div class="card" style="margin-top:14px">
+        <h3>Evidencia verificable en el repositorio</h3>
+        <ul id="trl_evidencia"></ul>
+      </div>
+    </section>
+
+    <section class="wrap">
+      <div class="cta2">
+        <div>
+          <h2>Un producto de VELTSYSTEM</h2>
+          <p id="cta_meta">Maestría en Ingeniería · Universidad del Magdalena (M&amp;S 2026-II).</p>
+        </div>
+        <a class="btn pri" href="#lab">Ir al Laboratorio de Brisa</a>
+      </div>
+      <p class="tip" style="text-align:center">Alisio: como el viento alisio que barre el Caribe y limpia el aire.</p>
+    </section>
+  </div>

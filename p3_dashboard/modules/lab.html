@@ -1,0 +1,221 @@
+  <section class="wrap" id="lab">
+    <h2 class="st">Laboratorio de <span class="mname">Brisa</span></h2>
+    <p class="sub">Cumplimiento modular del P3: selector de versiones (M5), contraste con literatura (M6), métricas calculadas (M7), datos reales, MATLAB/Simulink, ESP32-S3, grafo y arquitectura.</p>
+    <div class="card mcard">
+      <div class="mhead"><b class="mname">Brisa</b><span class="pill ok" id="lab_badge">v1 · TRL 4</span></div>
+      <p id="lab_desc"></p>
+      <div class="parts">
+        <span>Corrección de humedad (κ-Köhler)</span>
+        <span>Modelo TinyML int8 (DLinear)</span>
+        <span>Alerta con histéresis 35/32 µg/m³</span>
+        <span>Batería KiBaM + BMS</span>
+      </div>
+    </div>
+
+    <nav class="tabs" role="tablist">
+      <button class="active" onclick="openTab('sim', this)">Simulador</button>
+      <button onclick="openTab('m5', this)">Versiones (M5)</button>
+      <button onclick="openTab('m6', this)">Literatura (M6)</button>
+      <button onclick="openTab('m7', this)">Métricas (M7)</button>
+      <button onclick="openTab('datos', this)">Datos SISAIRE</button>
+      <button onclick="openTab('matlab', this)">MATLAB y Simulink</button>
+      <button onclick="openTab('esp32', this)">ESP32-S3</button>
+      <button onclick="openTab('grafo', this)">Grafo y referencias</button>
+      <button onclick="openTab('arq', this)">Arquitectura</button>
+    </nav>
+
+    <!-- TAB 1: SIMULADOR -->
+    <section id="sim" class="tab active">
+      <div class="goal"><p><b>Pregunta:</b> ¿Por qué una noche húmeda puede disparar alertas sin que haya más polvo?</p><p><b>Qué hacer:</b> Prueba los 3 escenarios o mueve los deslizadores.</p></div>
+      <div class="grid2">
+        <div class="card">
+          <h2>Mueve las perillas del nodo</h2>
+          <div class="sc" role="group" aria-label="Casos para probar">
+            <button aria-pressed="false" onclick="setSim(92,12,35,this)">Noche húmeda, aire limpio</button>
+            <button aria-pressed="false" onclick="setSim(70,45,35,this)">Humo de verdad</button>
+            <button aria-pressed="false" onclick="setSim(55,8,35,this)">Noche seca, aire limpio</button>
+          </div>
+          <div class="ctrl"><label><span>Humedad relativa (RH)</span><span id="lbl_rh">88 %</span></label><input id="sl_rh" type="range" min="40" max="97" step="1" value="88" oninput="updateSim()"></div>
+          <div class="ctrl"><label><span>PM<sub>2.5</sub> real en el aire</span><span id="lbl_pm">14 µg/m³</span></label><input id="sl_pm" type="range" min="2" max="55" step="1" value="14" oninput="updateSim()"></div>
+          <div class="ctrl"><label><span>Umbral de alerta LoRaWAN (θ<sub>alerta</sub>)</span><span id="lbl_th">35 µg/m³</span></label><input id="sl_th" type="range" min="20" max="60" step="1" value="35" oninput="updateSim()"></div>
+          <div class="ctrl"><label><span>Modelo TinyML en ESP32-S3 (int8)</span></label><select id="sel_mdl" onchange="updateSim()"></select></div>
+        </div>
+        <div class="card">
+          <h2>Qué responde <span class="mname">Brisa</span></h2>
+          <div id="sim_story"></div>
+          <div class="verdict-box"><span id="out_estado" class="pill warn">Falsa alerta por humedad</span><p id="out_explica" class="tip"></p></div>
+          <div class="grid2" style="margin-top:12px">
+            <div class="kpi"><small>Cuánto infla la humedad, g(RH)</small><strong id="out_g">–</strong></div>
+            <div class="kpi"><small>Lectura óptica, y<sub>opt</sub></small><strong id="out_y">–</strong></div>
+            <div class="kpi"><small>Costo de inferencia</small><strong id="out_einf">–</strong></div>
+            <div class="kpi"><small>Ahorro frente a LoRaWAN (49.5 mJ)</small><strong id="out_rat">–</strong></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: M5 SELECTOR Y COMPARADOR DE VERSIONES -->
+    <section id="m5" class="tab">
+      <div class="goal"><p><b>M5 · Selector de versiones:</b> Compara dos versiones registradas en <code>p1_modelo/registry.py</code> sobre la semana real UNIMAG (168 h).</p><p><b>Regla de sanidad:</b> Si eliges A = B, la diferencia máxima <code>max|A − B|</code> es exactamente <code>0.00e+00</code>.</p></div>
+      <div class="card">
+        <h2>Comparador A vs. B (<code>REGISTRY</code>)</h2>
+        <div class="grid2">
+          <div class="ctrl"><label for="sel_va"><span>Versión A</span></label><select id="sel_va" onchange="renderM5()"></select></div>
+          <div class="ctrl"><label for="sel_vb"><span>Versión B</span></label><select id="sel_vb" onchange="renderM5()"></select></div>
+        </div>
+        <div class="grid3" id="m5_kpis" style="margin-bottom:14px"></div>
+        <svg id="svg_m5" class="chart" viewBox="0 0 900 280" role="img" aria-label="Comparación temporal entre versión A y versión B"></svg>
+        <div class="grid2" style="margin-top:16px" id="m5_meta"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: M6 CONTRASTE CON LITERATURA -->
+    <section id="m6" class="tab">
+      <div class="goal"><p><b>M6 · Contraste con la literatura:</b> Comparación cuantitativa de <code>brisa-v1</code> frente a <code>lit-Petters2007</code> y <code>lit-Manwell1993</code> con DOI verificados en <code>referencias_MS26_E16.bib</code>.</p></div>
+      <div class="card">
+        <h2>Tabla de contraste con referentes externos</h2>
+        <table id="tbl_m6">
+          <thead><tr><th>Versión</th><th>Semver</th><th>Fuente verificada (DOI)</th><th>Horas alerta (7d)</th><th>V<sub>min</sub> (V)</th><th>Diferencia clave</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- TAB 4: M7 MÉTRICAS DE DESEMPEÑO -->
+    <section id="m7" class="tab">
+      <div class="goal"><p><b>M7 · Métricas de desempeño:</b> Todo valor proviene de <code>p3_dashboard/data/metricas.json</code>. Lo no medido en campo se muestra en ámbar como «por calcular».</p></div>
+      <div class="card">
+        <h2>Verificación, tiempo de cómputo y robustez por versión</h2>
+        <table id="tbl_m7_ver">
+          <thead><tr><th>Versión</th><th>Error analítico RK4</th><th>MAE V<sub>bat</sub> vs Simulink</th><th>t<sub>50</sub> / t<sub>95</sub> (ms)</th><th>Robustez R (N)</th><th>Ida/Vuelta</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <div class="card">
+        <h2>Utilidad para la decisión: episodios reales perdidos vs. falsas alertas por umbral θ</h2>
+        <p class="tip">Barrido sobre datos horarios reales SISAIRE (UNIMAG y TAYRONA) para elegir la regla de envío del ESP32-S3.</p>
+        <div class="ctrl" style="max-width:260px">
+          <label for="sel_st_m7"><span>Estación SISAIRE</span></label>
+          <select id="sel_st_m7" onchange="renderM7()">
+            <option value="unimag" selected>UNIMAG (Campus)</option>
+            <option value="tayrona">TAYRONA (0-shot)</option>
+          </select>
+        </div>
+        <table id="tbl_m7_util">
+          <thead><tr><th>Umbral θ (µg/m³)</th><th>Horas válidas</th><th>Episodios reales ≥35</th><th>Falsas alertas v0 (sin filtro)</th><th>Falsas alertas v1 (Brisa)</th><th>Episodios reales perdidos (v1)</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <div class="card">
+        <h2>Métricas pendientes para TRL 5 (honestidad científica)</h2>
+        <div class="grid2" id="m7_pend"></div>
+      </div>
+    </section>
+
+    <!-- TAB 5: DATOS REALES -->
+    <section id="datos" class="tab">
+      <div class="goal"><p><b>Pregunta:</b> ¿Pasa esto en el mundo real o solo en el simulador?</p><p><b>Qué hacer:</b> Pasa el cursor por la gráfica y observa las horas donde la lectura óptica amarilla cruza 35 µg/m³ y el aire real azul no.</p></div>
+      <div class="card">
+        <h2>Semana real húmeda en UNIMAG (05–12 jun 2024)</h2>
+        <svg id="svg_win" class="chart" viewBox="0 0 900 280"></svg>
+        <p id="win_hover" class="tip">Pasa el cursor por la gráfica para inspeccionar un punto horario.</p>
+        <p id="win_insight" class="insight"></p>
+      </div>
+      <div class="card">
+        <h2>Entrenamiento predictivo t+1h sin fuga cronológica (UNIMAG 70/30 + TAYRONA 0-shot)</h2>
+        <table id="tbl_met"><thead><tr><th>Modelo</th><th>Conjunto</th><th>MAE (µg/m³)</th><th>RMSE (µg/m³)</th><th>R²</th></tr></thead><tbody></tbody></table>
+      </div>
+    </section>
+
+    <!-- TAB 6: MATLAB & SIMULINK -->
+    <section id="matlab" class="tab">
+      <div class="goal"><p><b>Pregunta:</b> ¿Cómo se construyó y verificó el modelo físico en MATLAB/Simulink?</p></div>
+      <div class="card">
+        <h2>Pipeline reproducible en <code>p1_modelo/matlab/</code> y <code>p2_atlas/scripts/</code></h2>
+        <table>
+          <tr><th>Script</th><th>Propósito</th></tr>
+          <tr><td><code>MS26_E16_00_datos_y_entrenamiento.m</code></td><td>Lee CSV SISAIRE (UNIMAG y TAYRONA), entrena Ridge/Tree-ARX a 1 h y extrae 3 ventanas reales.</td></tr>
+          <tr><td><code>MS26_E16_01_analisis_simbolico.m</code></td><td>Calcula equilibrios analíticos, sensibilidad higroscópica y puntos de conmutación KiBaM.</td></tr>
+          <tr><td><code>MS26_E16_02_build_simulink.m</code></td><td>Construye <code>MS26_E16_Nodo_PM25_Semilla.slx</code> autocontenido y verifica contra <code>ode45</code>.</td></tr>
+          <tr><td><code>MS26_E16_03_Atlas_codim1.m</code></td><td>Barrido de bifurcaciones codim-1 (cosecha solar y umbral LoRaWAN).</td></tr>
+          <tr><td><code>MS26_E16_04_Atlas_codim2.m</code></td><td>Mapas de calor 2D combinando cosecha solar vs. carga y humedad vs. umbral.</td></tr>
+          <tr><td><code>MS26_E16_05_puente_esp32.m</code></td><td>Exporta semana real y presupuesto energético TinyML vs. LoRaWAN.</td></tr>
+        </table>
+      </div>
+      <div class="card">
+        <h2>Galería de láminas generadas (clic para ampliar)</h2>
+        <div class="gallery" id="gal"></div>
+      </div>
+    </section>
+
+    <!-- TAB 7: ESP32-S3 -->
+    <section id="esp32" class="tab">
+      <div class="goal"><p><b>Pregunta:</b> ¿Cuánto cuesta pensar en el chip comparado con transmitir por LoRaWAN?</p></div>
+      <div class="card">
+        <h2>Comparativa real en ESP32-S3 (de <code>data/reales/presupuesto_esp32.csv</code>)</h2>
+        <div class="ctrl" style="max-width:260px">
+          <label for="sel_prec"><span>Filtrar por precisión</span></label>
+          <select id="sel_prec" onchange="renderEsp32()">
+            <option value="int8" selected>int8 (cuantizado 8 bits)</option>
+            <option value="int16">int16 (16 bits)</option>
+            <option value="fp32">fp32 (punto flotante)</option>
+          </select>
+        </div>
+        <table id="tbl_esp"><thead><tr><th>Modelo</th><th>MAE HIL (µg/m³)</th><th>Latencia (µs)</th><th>Energía (µJ)</th><th>Ahorro vs. LoRaWAN</th></tr></thead><tbody></tbody></table>
+        <p id="esp_insight" class="insight"></p>
+      </div>
+    </section>
+
+    <!-- TAB 8: GRAFO Y REFERENCIAS -->
+    <section id="grafo" class="tab">
+      <div class="goal"><p><b>Pregunta:</b> ¿En qué conceptos y fuentes Q1 se apoya <span class="mname">Brisa</span>?</p></div>
+      <div class="card">
+        <h2>Grafo de Conocimiento Interactivo (<code>boveda_MS_2026-II/</code>)</h2>
+        <div class="heb-toolbar">
+          <input id="dash_q" type="search" placeholder="Buscar nota, autor o concepto (ej: KiBaM, Crilley, ESP32)..." oninput="hebFilter('dash')">
+          <button class="heb-btn" onclick="hebZoom('dash', 1.25)">+ Zoom</button>
+          <button class="heb-btn" onclick="hebZoom('dash', 0.8)">- Zoom</button>
+          <button class="heb-btn" onclick="hebReset('dash')">Reiniciar vista</button>
+          <button class="heb-btn" onclick="hebTogglePng('dash')">Ver PNG HD</button>
+        </div>
+        <div id="dash_cats" class="heb-cats"></div>
+        <div class="heb-wrap">
+          <div class="heb-stage"><svg id="dash_svg" viewBox="-560 -560 1120 1120"></svg></div>
+          <div class="heb-panel" id="dash_panel">
+            <span class="tip" id="dash_stats">Cargando grafo...</span>
+            <h3 id="dash_title">Pasa el cursor o haz clic en un nodo</h3>
+            <div class="tip" id="dash_cat"></div>
+            <p id="dash_sum" style="font-size:.88rem"></p>
+            <div id="dash_doi"></div>
+            <div class="tip" style="font-weight:700;margin-top:10px">Conexiones directas:</div>
+            <div class="heb-neigh" id="dash_neigh"></div>
+          </div>
+        </div>
+        <div id="dash_pngbox" style="display:none;margin-top:14px;text-align:center"></div>
+      </div>
+      <div class="card">
+        <h2>Referencias bibliográficas verificadas (APA 7 + DOI)</h2>
+        <ul id="ul_refs"></ul>
+      </div>
+    </section>
+
+    <!-- TAB 9: ARQUITECTURA MODULAR -->
+    <section id="arq" class="tab">
+      <div class="goal"><p><b>Pregunta:</b> ¿Cómo evoluciona Alisio módulo a módulo sin rehacer el sistema?</p></div>
+      <div class="card">
+        <h2>Arquitectura modular de Alisio</h2>
+        <div class="archain">
+          <details class="arqmod" open><summary>1 · Sensado</summary><dl class="ab"><dt>Entrada</dt><dd>Partículas en el aire (óptico)</dd><dt>Salida</dt><dd>y<sub>opt</sub> (µg/m³)</dd><dt>Intercambiable</dt><dd>Sensor físico sin tocar corrección.</dd></dl></details>
+          <div class="arrow-h">→</div>
+          <details class="arqmod"><summary>2 · Corrección</summary><dl class="ab"><dt>Entrada</dt><dd>y<sub>opt</sub>, RH</dd><dt>Salida</dt><dd>C<sub>hat</sub> corregido</dd><dt>Intercambiable</dt><dd>κ-Köhler o modelo TinyML int8.</dd></dl></details>
+          <div class="arrow-h">→</div>
+          <details class="arqmod"><summary>3 · Decisión</summary><dl class="ab"><dt>Entrada</dt><dd>C<sub>hat</sub>, V<sub>bat</sub></dd><dt>Salida</dt><dd>Alerta LoRaWAN (0/1)</dd><dt>Intercambiable</dt><dd>Umbral θ<sub>al</sub> e histéresis.</dd></dl></details>
+          <div class="arrow-h">→</div>
+          <details class="arqmod"><summary>4 · Energía</summary><dl class="ab"><dt>Entrada</dt><dd>Irradiancia G, carga I<sub>load</sub></dd><dt>Salida</dt><dd>V<sub>bat</sub>, estado BMS</dd><dt>Intercambiable</dt><dd>KiBaM v0 → degradación v1.</dd></dl></details>
+          <div class="arrow-h">→</div>
+          <details class="arqmod"><summary>5 · Tablero P3</summary><dl class="ab"><dt>Entrada</dt><dd>JSONs + REGISTRY</dd><dt>Salida</dt><dd>Decisión trazable</dd><dt>Intercambiable</dt><dd>Módulos HTML/JS independientes.</dd></dl></details>
+        </div>
+      </div>
+    </section>
+  </section>
+</main>

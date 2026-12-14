@@ -1,29 +1,224 @@
 {
   "fecha": "2026-12-13",
-  "equipo": "Linux · Python 3.12 / MATLAB",
+  "equipo": "Linux · Python 3.12 (NumPy RK4) + ESP32-S3 HIL",
   "versiones": {
-    "v0": {
+    "brisa-v0": {
       "error": {
-        "valor": null,
-        "umbral": 0.01,
-        "script": "tests/test_verificacion_x2.py",
-        "def": "Error relativo en umbral crítico H_min y comparación Simulink vs ode45"
+        "valor": 0.0,
+        "umbral": 0.001,
+        "mae_vbat_vs_simulink": 0.00287,
+        "mae_yopt_vs_simulink": 0.2502,
+        "script": "tests/test_p3_4_metricas.py",
+        "def": "Error absoluto RK4 vs equilibrio analítico C* y MAE vs Simulink"
       },
       "tiempo": {
-        "t50_s": null,
-        "t95_s": null,
-        "n": 20
+        "t50_ms": 45.311,
+        "t95_ms": 68.794,
+        "t50_s": 0.045311,
+        "t95_s": 0.068794,
+        "n": 25
       },
       "robustez": {
-        "R": null,
-        "N": 200,
-        "casos": "h, h/2, 3 CI, ida-vuelta, +-20%"
+        "R": 1.0,
+        "N": 19,
+        "diff_h_h2_C": 0.057662,
+        "diff_h_h2_V": 0.000951,
+        "ida_vuelta_simetrico": true,
+        "casos": "h, h/2, 3 CI SoC0, +-20% kappa/I_max, barrido ida-vuelta theta_al"
       },
       "utilidad": {
-        "cambia_decision": null,
-        "arrepentimiento": null,
-        "unidad": "horas de autonomía / falsas alertas"
+        "cambia_decision": false,
+        "falsas_alertas_evitadas_7d": 0,
+        "horas_alerta_7d": 26,
+        "v_min_7d": 3.7779,
+        "unidad": "horas de alerta / V mínimo en semana húmeda UNIMAG"
+      }
+    },
+    "brisa-v1": {
+      "error": {
+        "valor": 0.0,
+        "umbral": 0.001,
+        "mae_vbat_vs_simulink": 0.00287,
+        "mae_yopt_vs_simulink": 0.2502,
+        "script": "tests/test_p3_4_metricas.py",
+        "def": "Error absoluto RK4 vs equilibrio analítico C* y MAE vs Simulink"
+      },
+      "tiempo": {
+        "t50_ms": 46.073,
+        "t95_ms": 46.35,
+        "t50_s": 0.046073,
+        "t95_s": 0.04635,
+        "n": 25
+      },
+      "robustez": {
+        "R": 1.0,
+        "N": 19,
+        "diff_h_h2_C": 0.057662,
+        "diff_h_h2_V": 0.000951,
+        "ida_vuelta_simetrico": true,
+        "casos": "h, h/2, 3 CI SoC0, +-20% kappa/I_max, barrido ida-vuelta theta_al"
+      },
+      "utilidad": {
+        "cambia_decision": true,
+        "falsas_alertas_evitadas_7d": 26,
+        "horas_alerta_7d": 0,
+        "v_min_7d": 3.84,
+        "unidad": "horas de alerta / V mínimo en semana húmeda UNIMAG"
+      }
+    },
+    "lit-Petters2007": {
+      "error": {
+        "valor": 0.0,
+        "umbral": 0.001,
+        "mae_vbat_vs_simulink": 0.00287,
+        "mae_yopt_vs_simulink": 0.2502,
+        "script": "tests/test_p3_4_metricas.py",
+        "def": "Error absoluto RK4 vs equilibrio analítico C* y MAE vs Simulink"
+      },
+      "tiempo": {
+        "t50_ms": 45.52,
+        "t95_ms": 45.694,
+        "t50_s": 0.04552,
+        "t95_s": 0.045694,
+        "n": 25
+      },
+      "robustez": {
+        "R": 1.0,
+        "N": 19,
+        "diff_h_h2_C": 0.057662,
+        "diff_h_h2_V": 0.000951,
+        "ida_vuelta_simetrico": true,
+        "casos": "h, h/2, 3 CI SoC0, +-20% kappa/I_max, barrido ida-vuelta theta_al"
+      },
+      "utilidad": {
+        "cambia_decision": false,
+        "falsas_alertas_evitadas_7d": 0,
+        "horas_alerta_7d": 26,
+        "v_min_7d": 3.7779,
+        "unidad": "horas de alerta / V mínimo en semana húmeda UNIMAG"
+      }
+    },
+    "lit-Manwell1993": {
+      "error": {
+        "valor": 0.0,
+        "umbral": 0.001,
+        "mae_vbat_vs_simulink": 0.00287,
+        "mae_yopt_vs_simulink": 0.2502,
+        "script": "tests/test_p3_4_metricas.py",
+        "def": "Error absoluto RK4 vs equilibrio analítico C* y MAE vs Simulink"
+      },
+      "tiempo": {
+        "t50_ms": 45.709,
+        "t95_ms": 45.847,
+        "t50_s": 0.045709,
+        "t95_s": 0.045847,
+        "n": 25
+      },
+      "robustez": {
+        "R": 1.0,
+        "N": 19,
+        "diff_h_h2_C": 0.057662,
+        "diff_h_h2_V": 0.000951,
+        "ida_vuelta_simetrico": true,
+        "casos": "h, h/2, 3 CI SoC0, +-20% kappa/I_max, barrido ida-vuelta theta_al"
+      },
+      "utilidad": {
+        "cambia_decision": true,
+        "falsas_alertas_evitadas_7d": 26,
+        "horas_alerta_7d": 0,
+        "v_min_7d": 3.84,
+        "unidad": "horas de alerta / V mínimo en semana húmeda UNIMAG"
       }
     }
+  },
+  "utilidad_umbrales": {
+    "unimag": [
+      {
+        "theta_ug_m3": 25,
+        "n_horas": 2721,
+        "episodios_reales_ge35": 70,
+        "falsas_alertas_v0": 262,
+        "falsas_alertas_v1": 0,
+        "episodios_reales_perdidos_v1": 0
+      },
+      {
+        "theta_ug_m3": 30,
+        "n_horas": 2721,
+        "episodios_reales_ge35": 70,
+        "falsas_alertas_v0": 237,
+        "falsas_alertas_v1": 0,
+        "episodios_reales_perdidos_v1": 0
+      },
+      {
+        "theta_ug_m3": 35,
+        "n_horas": 2721,
+        "episodios_reales_ge35": 70,
+        "falsas_alertas_v0": 192,
+        "falsas_alertas_v1": 0,
+        "episodios_reales_perdidos_v1": 0
+      },
+      {
+        "theta_ug_m3": 40,
+        "n_horas": 2721,
+        "episodios_reales_ge35": 70,
+        "falsas_alertas_v0": 157,
+        "falsas_alertas_v1": 0,
+        "episodios_reales_perdidos_v1": 37
+      },
+      {
+        "theta_ug_m3": 45,
+        "n_horas": 2721,
+        "episodios_reales_ge35": 70,
+        "falsas_alertas_v0": 135,
+        "falsas_alertas_v1": 0,
+        "episodios_reales_perdidos_v1": 56
+      }
+    ],
+    "tayrona": [
+      {
+        "theta_ug_m3": 25,
+        "n_horas": 2805,
+        "episodios_reales_ge35": 32,
+        "falsas_alertas_v0": 291,
+        "falsas_alertas_v1": 0,
+        "episodios_reales_perdidos_v1": 0
+      },
+      {
+        "theta_ug_m3": 30,
+        "n_horas": 2805,
+        "episodios_reales_ge35": 32,
+        "falsas_alertas_v0": 251,
+        "falsas_alertas_v1": 0,
+        "episodios_reales_perdidos_v1": 0
+      },
+      {
+        "theta_ug_m3": 35,
+        "n_horas": 2805,
+        "episodios_reales_ge35": 32,
+        "falsas_alertas_v0": 228,
+        "falsas_alertas_v1": 0,
+        "episodios_reales_perdidos_v1": 0
+      },
+      {
+        "theta_ug_m3": 40,
+        "n_horas": 2805,
+        "episodios_reales_ge35": 32,
+        "falsas_alertas_v0": 179,
+        "falsas_alertas_v1": 0,
+        "episodios_reales_perdidos_v1": 21
+      },
+      {
+        "theta_ug_m3": 45,
+        "n_horas": 2805,
+        "episodios_reales_ge35": 32,
+        "falsas_alertas_v0": 152,
+        "falsas_alertas_v1": 0,
+        "episodios_reales_perdidos_v1": 28
+      }
+    ]
+  },
+  "pendientes_trl5": {
+    "condensacion_gt97": null,
+    "degradacion_bateria_termica": null
   }
 }
