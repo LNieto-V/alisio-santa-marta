@@ -13,7 +13,8 @@
     </div>
 
     <nav class="tabs" role="tablist">
-      <button class="active" onclick="openTab('sim', this)">Simulador</button>
+      <button class="active" onclick="openTab('live', this)">⚡ En vivo · Continuo</button>
+      <button onclick="openTab('sim', this)">Simulador</button>
       <button onclick="openTab('m5', this)">Versiones (M5)</button>
       <button onclick="openTab('m6', this)">Literatura (M6)</button>
       <button onclick="openTab('m7', this)">Métricas (M7)</button>
@@ -24,8 +25,88 @@
       <button onclick="openTab('arq', this)">Arquitectura</button>
     </nav>
 
+    <!-- TAB 0: EN VIVO · FLUJO CONTINUO -->
+    <section id="live" class="tab active">
+      <div class="goal">
+        <p><b>Laboratorio en vivo:</b> Reproduce la semana real hora a hora, mueve parámetros al instante y sincroniza datos reales de SISAIRE (<code>datos.gov.co</code>) para auto-entrenar el modelo continuo.</p>
+      </div>
+
+      <div class="card">
+        <h2>1 · Reproductor del nodo Alisio en tiempo real (168 h UNIMAG)</h2>
+        <div class="live-toolbar">
+          <button id="btn_play" class="live-btn pri" onclick="togglePlay()">▶ Reproducir</button>
+          <button class="live-btn" onclick="resetPlay()">⟲ Reiniciar</button>
+          <select id="sel_speed" style="padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink)">
+            <option value="220">1× (normal)</option>
+            <option value="90" selected>2× (ágil)</option>
+            <option value="35">4× (rápido)</option>
+          </select>
+          <span id="live_clock" class="pill ok">Hora 0 / 168</span>
+        </div>
+        <input id="sl_hour" type="range" min="0" max="168" value="0" style="width:100%;accent-color:var(--accent);margin-bottom:12px" oninput="seekPlay(+this.value)">
+        <div class="live-node">
+          <div>
+            <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px">
+              <span id="live_sky" style="font-size:1.6rem">☀️</span>
+              <div>
+                <b id="live_verdict" style="font-size:1.1rem">Todo tranquilo</b>
+                <div class="tip" id="live_sub">RH 65.5 % · Irradiancia 1009 W/m²</div>
+              </div>
+            </div>
+            <div class="grid2">
+              <div class="kpi"><small>PM<sub>2.5</sub> Real (SISAIRE)</small><strong id="live_pm">–</strong></div>
+              <div class="kpi"><small>Sensor Óptico (y<sub>opt</sub>)</small><strong id="live_opt">–</strong></div>
+            </div>
+          </div>
+          <div>
+            <div class="kpi" style="margin-bottom:10px">
+              <small>Batería KiBaM (V<sub>bat</sub>)</small>
+              <strong id="live_vbat">–</strong>
+              <div class="bat-bar"><div id="live_bat_fill" class="bat-fill" style="width:70%"></div></div>
+            </div>
+            <div class="grid3">
+              <div class="kpi"><small>Falsas evitadas</small><strong id="live_saved">0 h</strong></div>
+              <div class="kpi"><small>Alertas reales</small><strong id="live_sent">0 h</strong></div>
+              <div class="kpi"><small>V<sub>min</sub> visto</small><strong id="live_vmin">–</strong></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>2 · Simulación «¿Qué pasaría si…?» al instante</h2>
+        <div class="grid2">
+          <div class="ctrl"><label for="wf_th"><span>Umbral LoRaWAN θ<sub>alerta</sub></span><span id="wf_th_lbl">35 µg/m³</span></label><input id="wf_th" type="range" min="20" max="60" value="35" oninput="renderWhatIf()"></div>
+          <div class="ctrl"><label for="wf_ka"><span>Higroscopicidad κ</span><span id="wf_ka_lbl">0.38</span></label><input id="wf_ka" type="range" min="10" max="65" value="38" oninput="renderWhatIf()"></div>
+        </div>
+        <div class="grid3" id="wf_kpis" style="margin-bottom:10px"></div>
+        <svg id="svg_whatif" class="chart" viewBox="0 0 900 220" role="img" aria-label="Simulación interactiva de umbral y humedad"></svg>
+      </div>
+
+      <div class="card">
+        <h2>3 · Ingesta SISAIRE en tiempo real (<code>g4t8-zkc3</code>) + Auto-entrenamiento continuo</h2>
+        <div class="live-toolbar">
+          <button id="btn_sync" class="live-btn pri" onclick="syncSisaireLive()">🔄 Sincronizar SISAIRE ahora</button>
+          <button id="btn_retrain" class="live-btn" onclick="retrainLive()">🧠 Auto-entrenar Ridge-ARX</button>
+          <span id="sync_badge" class="pill ok"><span class="pulse-dot"></span>Conectado</span>
+        </div>
+        <p id="sync_msg" class="tip"></p>
+        <div class="grid3" id="cont_kpis" style="margin:12px 0"></div>
+        <div class="grid2">
+          <div>
+            <h3>Últimas lecturas reales SISAIRE (UNIMAG)</h3>
+            <table id="tbl_live_sisaire"><thead><tr><th>Fecha/Hora</th><th>PM<sub>2.5</sub></th><th>RH (%)</th><th>Temp (°C)</th></tr></thead><tbody></tbody></table>
+          </div>
+          <div>
+            <h3>Historial de auto-entrenamiento (Champion/Challenger)</h3>
+            <table id="tbl_hist_train"><thead><tr><th>Fecha</th><th>MAE Test</th><th>MAE Tayrona</th><th>R²</th><th>Decisión</th></tr></thead><tbody></tbody></table>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- TAB 1: SIMULADOR -->
-    <section id="sim" class="tab active">
+    <section id="sim" class="tab">
       <div class="goal"><p><b>Pregunta:</b> ¿Por qué una noche húmeda puede disparar alertas sin que haya más polvo?</p><p><b>Qué hacer:</b> Prueba los 3 escenarios o mueve los deslizadores.</p></div>
       <div class="grid2">
         <div class="card">
@@ -59,6 +140,12 @@
       <div class="goal"><p><b>M5 · Selector de versiones:</b> Compara dos versiones registradas en <code>p1_modelo/registry.py</code> sobre la semana real UNIMAG (168 h).</p><p><b>Regla de sanidad:</b> Si eliges A = B, la diferencia máxima <code>max|A − B|</code> es exactamente <code>0.00e+00</code>.</p></div>
       <div class="card">
         <h2>Comparador A vs. B (<code>REGISTRY</code>)</h2>
+        <div class="sc" role="group" aria-label="Comparaciones rápidas">
+          <button onclick="quickM5('brisa-v0','brisa-v1')">Brisa v0 vs v1</button>
+          <button onclick="quickM5('brisa-v1','lit-Petters2007')">Brisa v1 vs Petters 2007</button>
+          <button onclick="quickM5('brisa-v1','lit-Manwell1993')">Brisa v1 vs Manwell 1993</button>
+          <button onclick="quickM5('brisa-v1','brisa-v1')">Sanidad A = B</button>
+        </div>
         <div class="grid2">
           <div class="ctrl"><label for="sel_va"><span>Versión A</span></label><select id="sel_va" onchange="renderM5()"></select></div>
           <div class="ctrl"><label for="sel_vb"><span>Versión B</span></label><select id="sel_vb" onchange="renderM5()"></select></div>

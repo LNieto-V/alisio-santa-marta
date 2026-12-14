@@ -1,0 +1,97 @@
+{
+  "modelo": "Ridge_ARX_continuo",
+  "horizonte": "t+1h",
+  "lambda": 10.0,
+  "ultima_actualizacion": "2026-12-14T03:12:03+00:00",
+  "decision_ultima": "promovido",
+  "rango_unimag": {
+    "inicio": "2024-03-01T01:00:00",
+    "fin": "2025-12-31T21:00:00",
+    "muestras_validas": 2653
+  },
+  "features": [
+    "pm25_t",
+    "pm25_t_1",
+    "rh_pct_t",
+    "temp_c_t",
+    "rglobal_wm2_t",
+    "sin_hour",
+    "cos_hour"
+  ],
+  "pesos": [
+    14.644814,
+    4.809559,
+    0.4818,
+    1.967952,
+    2.476321,
+    -1.891899,
+    0.263567,
+    -1.13891
+  ],
+  "scaler": {
+    "mean": [
+      14.585633,
+      14.562509,
+      66.226607,
+      26.711023,
+      222.789575,
+      0.008944,
+      0.011528
+    ],
+    "std": [
+      9.015748,
+      9.070968,
+      11.851038,
+      2.59115,
+      306.580577,
+      0.706651,
+      0.707412
+    ]
+  },
+  "metricas": {
+    "UNIMAG_Train": {
+      "mae": 5.3567,
+      "rmse": 6.927,
+      "r2": 0.4156
+    },
+    "UNIMAG_Test": {
+      "mae": 3.9996,
+      "rmse": 4.814,
+      "r2": 0.3626
+    },
+    "TAYRONA_0shot": {
+      "mae": 5.7081,
+      "rmse": 6.5205,
+      "r2": 0.4221
+    }
+  },
+  "metricas_candidato": {
+    "UNIMAG_Train": {
+      "mae": 5.3567,
+      "rmse": 6.927,
+      "r2": 0.4156
+    },
+    "UNIMAG_Test": {
+      "mae": 3.9996,
+      "rmse": 4.814,
+      "r2": 0.3626
+    },
+    "TAYRONA_0shot": {
+      "mae": 5.7081,
+      "rmse": 6.5205,
+      "r2": 0.4221
+    }
+  },
+  "historial": [
+    {
+      "fecha": "2026-12-14T03:12:03+00:00",
+      "n_train": 1857,
+      "n_test": 796,
+      "n_tayrona": 2468,
+      "mae_test": 3.9996,
+      "mae_tayrona": 5.7081,
+      "r2_tayrona": 0.4221,
+      "decision": "promovido"
+    }
+  ]
+}

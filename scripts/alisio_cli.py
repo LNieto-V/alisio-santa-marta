@@ -464,6 +464,18 @@ def cmd_build(_args: argparse.Namespace) -> None:
     metricas = json.loads((P3_DATA_DIR / "metricas.json").read_text(encoding="utf-8"))
     trl = json.loads((P3_DATA_DIR / "trl.json").read_text(encoding="utf-8"))
     simulaciones = json.loads((P3_DATA_DIR / "simulaciones.json").read_text(encoding="utf-8"))
+    status_path = P3_DATA_DIR / "pipeline_status.json"
+    modelo_path = P3_DATA_DIR / "modelo_continuo.json"
+    if not status_path.exists():
+        from p1_modelo.sisaire_sync import sync_sisaire
+        pipeline_status = sync_sisaire(DATA_REAL_DIR, status_path, limit_rows=500)
+    else:
+        pipeline_status = json.loads(status_path.read_text(encoding="utf-8"))
+    if not modelo_path.exists():
+        from p1_modelo.auto_trainer import retrain_ridge_arx
+        modelo_continuo = retrain_ridge_arx(DATA_REAL_DIR, modelo_path)
+    else:
+        modelo_continuo = json.loads(modelo_path.read_text(encoding="utf-8"))
     refs = _parse_bibtex(P3_LIT_DIR / "referencias_MS26_E16.bib")
     grafo = _extraer_grafo_boveda()
 
@@ -479,6 +491,8 @@ def cmd_build(_args: argparse.Namespace) -> None:
         "metricas": metricas,
         "trl": trl,
         "simulaciones": simulaciones,
+        "pipeline_status": pipeline_status,
+        "modelo_continuo": modelo_continuo,
         "refs": refs,
         "grafo": grafo,
         "figs": figs,
@@ -546,10 +560,94 @@ def cmd_package(_args: argparse.Namespace) -> None:
     print(f"[package] Empaquetado {zip_path} ({size_mb:.2f} MB)")
 
 
+def cmd_sync(args: argparse.Namespace) -> Dict[str, Any]:
+    """Sincroniza datos horarios reales desde SISAIRE (datos.gov.co g4t8-zkc3)."""
+    from p1_modelo.sisaire_sync import sync_sisaire
+
+    limit = getattr(args, "limit", 2000)
+    res = sync_sisaire(DATA_REAL_DIR, P3_DATA_DIR / "pipeline_status.json", limit_rows=limit)
+    u = res["estaciones"]["UNIMAG"]
+    t = res["estaciones"]["TAYRONA"]
+    print(
+        f"[sync] estado={res['estado_conexion']} api={res['registros_api_recibidos']} | "
+        f"UNIMAG={u['total_horas']}h (+{u['nuevas_horas']}) ultimo={u['ultimo_timestamp']} | "
+        f"TAYRONA={t['total_horas']}h (+{t['nuevas_horas']})"
+    )
+    return res
+
+
+def cmd_retrain(_args: argparse.Namespace) -> Dict[str, Any]:
+    """Reentrena el modelo continuo Ridge-ARX (t+1h) y aplica compuerta Champion/Challenger."""
+    from p1_modelo.auto_trainer import retrain_ridge_arx
+
+    res = retrain_ridge_arx(DATA_REAL_DIR, P3_DATA_DIR / "modelo_continuo.json")
+    mt = res["metricas"]["UNIMAG_Test"]
+    mtay = res["metricas"]["TAYRONA_0shot"]
+    print(
+        f"[retrain] decision={res['decision_ultima']} | "
+        f"UNIMAG_Test MAE={mt['mae']} R2={mt['r2']} | TAYRONA_0shot MAE={mtay['mae']} R2={mtay['r2']}"
+    )
+    return res
+
+
+def cmd_watch(args: argparse.Namespace) -> None:
+    """Ejecuta ciclo continuo sync -> retrain -> simulate -> build cada --interval segundos."""
+    interval = max(int(getattr(args, "interval", 3600)), 10)
+    print(f"[watch] Iniciando ciclo continuo cada {interval}s (Ctrl+C para detener)")
+    while True:
+        cmd_sync(args)
+        cmd_retrain(args)
+        cmd_simulate(args)
+        cmd_build(args)
+        time.sleep(interval)
+
+
 def cmd_serve(args: argparse.Namespace) -> None:
-    """Sirve p3_dashboard/ en http://127.0.0.1:<port>/Alisio_by_VeltSystem_E16.html."""
-    handler = functools.partial(http.server.SimpleHTTPRequestHandler, directory=str(P3_DIR))
-    with socketserver.TCPServer(("127.0.0.1", args.port), handler) as httpd:
+    """Sirve p3_dashboard/ y expone /api/status, /api/sync-sisaire y /api/retrain."""
+
+    class AlisioHTTPHandler(http.server.SimpleHTTPRequestHandler):
+        def _send_json(self, payload: Any, status: int = 200) -> None:
+            body = json.dumps(payload, ensure_ascii=False).encode("utf-8")
+            self.send_response(status)
+            self.send_header("Content-Type", "application/json; charset=utf-8")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+
+        def do_GET(self) -> None:
+            if self.path == "/api/status":
+                status_p = P3_DATA_DIR / "pipeline_status.json"
+                model_p = P3_DATA_DIR / "modelo_continuo.json"
+                self._send_json(
+                    {
+                        "pipeline_status": json.loads(status_p.read_text(encoding="utf-8")) if status_p.exists() else {},
+                        "modelo_continuo": json.loads(model_p.read_text(encoding="utf-8")) if model_p.exists() else {},
+                    }
+                )
+                return
+            super().do_GET()
+
+        def do_POST(self) -> None:
+            if self.path == "/api/sync-sisaire":
+                res = cmd_sync(argparse.Namespace(limit=2000))
+                self._send_json(res)
+                return
+            if self.path == "/api/retrain":
+                try:
+                    res = cmd_retrain(argparse.Namespace())
+                    cmd_simulate(argparse.Namespace())
+                    cmd_build(argparse.Namespace())
+                    self._send_json({"ok": True, "modelo_continuo": res})
+                except Exception as exc:
+                    self._send_json({"ok": False, "error": str(exc)}, status=500)
+                return
+            self._send_json({"error": "Endpoint no encontrado"}, status=404)
+
+    class ReusableTCPServer(socketserver.TCPServer):
+        allow_reuse_address = True
+
+    handler = functools.partial(AlisioHTTPHandler, directory=str(P3_DIR))
+    with ReusableTCPServer(("127.0.0.1", args.port), handler) as httpd:
         print(f"[serve] http://127.0.0.1:{args.port}/Alisio_by_VeltSystem_E16.html (Ctrl+C para salir)")
         httpd.serve_forever()
 
@@ -557,15 +655,29 @@ def cmd_serve(args: argparse.Namespace) -> None:
 def main() -> int:
     parser = argparse.ArgumentParser(description="Automatización Alisio by VeltSystem (MS26_E16)")
     sub = parser.add_subparsers(dest="cmd", required=True)
+    p_sync = sub.add_parser("sync", help="Sincroniza datos reales desde SISAIRE (datos.gov.co)")
+    p_sync.add_argument("--limit", type=int, default=2000)
+    sub.add_parser("retrain", help="Reentrena Ridge-ARX continuo (t+1h) y evalúa Champion/Challenger")
+    p_watch = sub.add_parser("watch", help="Ciclo continuo sync -> retrain -> simulate -> build")
+    p_watch.add_argument("--interval", type=int, default=3600)
     sub.add_parser("simulate", help="Corre modelos en REGISTRY y calcula metricas.json y simulaciones.json")
     sub.add_parser("build", help="Ensambla Alisio_by_VeltSystem_E16.html desde módulos")
-    sub.add_parser("test", help="Ejecuta pruebas P3.1–P3.5 y build")
+    sub.add_parser("test", help="Ejecuta pruebas P3.1–P3.6 y build")
     sub.add_parser("package", help="Genera ZIP de entrega en dist/")
-    p_srv = sub.add_parser("serve", help="Sirve p3_dashboard/ por HTTP local")
+    p_srv = sub.add_parser("serve", help="Sirve p3_dashboard/ y API REST local")
     p_srv.add_argument("--port", type=int, default=8000)
     sub.add_parser("all", help="Ejecuta simulate -> build -> test -> package")
 
     args = parser.parse_args()
+    if args.cmd == "sync":
+        cmd_sync(args)
+        return 0
+    if args.cmd == "retrain":
+        cmd_retrain(args)
+        return 0
+    if args.cmd == "watch":
+        cmd_watch(args)
+        return 0
     if args.cmd == "simulate":
         cmd_simulate(args)
         return 0

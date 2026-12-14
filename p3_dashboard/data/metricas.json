@@ -12,10 +12,10 @@
         "def": "Error absoluto RK4 vs equilibrio analítico C* y MAE vs Simulink"
       },
       "tiempo": {
-        "t50_ms": 45.276,
-        "t95_ms": 49.647,
-        "t50_s": 0.045276,
-        "t95_s": 0.049647,
+        "t50_ms": 45.029,
+        "t95_ms": 45.792,
+        "t50_s": 0.045029,
+        "t95_s": 0.045792,
         "n": 25
       },
       "robustez": {
@@ -44,10 +44,10 @@
         "def": "Error absoluto RK4 vs equilibrio analítico C* y MAE vs Simulink"
       },
       "tiempo": {
-        "t50_ms": 46.347,
-        "t95_ms": 46.755,
-        "t50_s": 0.046347,
-        "t95_s": 0.046755,
+        "t50_ms": 45.781,
+        "t95_ms": 47.466,
+        "t50_s": 0.045781,
+        "t95_s": 0.047466,
         "n": 25
       },
       "robustez": {
@@ -76,10 +76,10 @@
         "def": "Error absoluto RK4 vs equilibrio analítico C* y MAE vs Simulink"
       },
       "tiempo": {
-        "t50_ms": 45.264,
-        "t95_ms": 46.101,
-        "t50_s": 0.045264,
-        "t95_s": 0.046101,
+        "t50_ms": 45.099,
+        "t95_ms": 46.607,
+        "t50_s": 0.045099,
+        "t95_s": 0.046607,
         "n": 25
       },
       "robustez": {
@@ -108,10 +108,10 @@
         "def": "Error absoluto RK4 vs equilibrio analítico C* y MAE vs Simulink"
       },
       "tiempo": {
-        "t50_ms": 45.739,
-        "t95_ms": 45.939,
-        "t50_s": 0.045739,
-        "t95_s": 0.045939,
+        "t50_ms": 45.627,
+        "t95_ms": 49.045,
+        "t50_s": 0.045627,
+        "t95_s": 0.049045,
         "n": 25
       },
       "robustez": {
@@ -135,15 +135,15 @@
     "unimag": [
       {
         "theta_ug_m3": 25,
-        "n_horas": 2721,
+        "n_horas": 2764,
         "episodios_reales_ge35": 70,
-        "falsas_alertas_v0": 262,
+        "falsas_alertas_v0": 263,
         "falsas_alertas_v1": 0,
         "episodios_reales_perdidos_v1": 0
       },
       {
         "theta_ug_m3": 30,
-        "n_horas": 2721,
+        "n_horas": 2764,
         "episodios_reales_ge35": 70,
         "falsas_alertas_v0": 237,
         "falsas_alertas_v1": 0,
@@ -151,7 +151,7 @@
       },
       {
         "theta_ug_m3": 35,
-        "n_horas": 2721,
+        "n_horas": 2764,
         "episodios_reales_ge35": 70,
         "falsas_alertas_v0": 192,
         "falsas_alertas_v1": 0,
@@ -159,7 +159,7 @@
       },
       {
         "theta_ug_m3": 40,
-        "n_horas": 2721,
+        "n_horas": 2764,
         "episodios_reales_ge35": 70,
         "falsas_alertas_v0": 157,
         "falsas_alertas_v1": 0,
@@ -167,7 +167,7 @@
       },
       {
         "theta_ug_m3": 45,
-        "n_horas": 2721,
+        "n_horas": 2764,
         "episodios_reales_ge35": 70,
         "falsas_alertas_v0": 135,
         "falsas_alertas_v1": 0,
@@ -177,7 +177,7 @@
     "tayrona": [
       {
         "theta_ug_m3": 25,
-        "n_horas": 2805,
+        "n_horas": 2835,
         "episodios_reales_ge35": 32,
         "falsas_alertas_v0": 291,
         "falsas_alertas_v1": 0,
@@ -185,7 +185,7 @@
       },
       {
         "theta_ug_m3": 30,
-        "n_horas": 2805,
+        "n_horas": 2835,
         "episodios_reales_ge35": 32,
         "falsas_alertas_v0": 251,
         "falsas_alertas_v1": 0,
@@ -193,25 +193,25 @@
       },
       {
         "theta_ug_m3": 35,
-        "n_horas": 2805,
+        "n_horas": 2835,
         "episodios_reales_ge35": 32,
-        "falsas_alertas_v0": 228,
+        "falsas_alertas_v0": 230,
         "falsas_alertas_v1": 0,
         "episodios_reales_perdidos_v1": 0
       },
       {
         "theta_ug_m3": 40,
-        "n_horas": 2805,
+        "n_horas": 2835,
         "episodios_reales_ge35": 32,
-        "falsas_alertas_v0": 179,
+        "falsas_alertas_v0": 180,
         "falsas_alertas_v1": 0,
         "episodios_reales_perdidos_v1": 21
       },
       {
         "theta_ug_m3": 45,
-        "n_horas": 2805,
+        "n_horas": 2835,
         "episodios_reales_ge35": 32,
-        "falsas_alertas_v0": 152,
+        "falsas_alertas_v0": 153,
         "falsas_alertas_v1": 0,
         "episodios_reales_perdidos_v1": 28
       }

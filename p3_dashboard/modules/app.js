@@ -353,6 +353,12 @@ function updateSim() {
   selB.value = 'brisa-v1';
 })();
 
+function quickM5(a, b) {
+  document.getElementById('sel_va').value = a;
+  document.getElementById('sel_vb').value = b;
+  renderM5();
+}
+
 function renderM5() {
   const idA = document.getElementById('sel_va').value;
   const idB = document.getElementById('sel_vb').value;
@@ -388,9 +394,9 @@ function renderM5() {
   const cardMeta = (v, label) => `
     <div class="kpi">
       <h3>${label}: ${v.id} (${v.semver})</h3>
-      <p class="tip"><b>Ecuaciones:</b> <code>${v.ecuaciones}</code></p>
       <p class="tip"><b>Cambios:</b> ${v.cambios}</p>
       <p class="tip"><b>Fuente:</b> ${v.fuente}</p>
+      <details class="how"><summary>Ver ecuaciones</summary><p><code>${v.ecuaciones}</code></p></details>
     </div>`;
   document.getElementById('m5_meta').innerHTML = cardMeta(vA, 'Versión A') + cardMeta(vB, 'Versión B');
 }
@@ -688,9 +694,230 @@ function hebTogglePng(p) {
   b.style.display = (b.style.display === 'none') ? 'block' : 'none';
 }
 
+// ==============================================================================
+// TAB 0: EN VIVO · REPRODUCTOR, WHAT-IF Y PIPELINE CONTINUO SISAIRE
+// ==============================================================================
+let liveIdx = 0;
+let liveTimer = null;
+
+function renderLiveFrame(idx) {
+  const rows = DATA.ventana;
+  const i = Math.max(0, Math.min(idx, rows.length - 1));
+  liveIdx = i;
+  const r = rows[i];
+  document.getElementById('sl_hour').value = i;
+  document.getElementById('live_clock').textContent = `Hora ${r.t_h} / 168`;
+  document.getElementById('live_sky').textContent = r.rglobal_wm2 > 40 ? '☀️' : (r.rh_pct >= 85 ? '🌫️' : '🌙');
+  document.getElementById('live_sub').textContent = `RH ${r.rh_pct.toFixed(1)} % · Irradiancia ${r.rglobal_wm2.toFixed(0)} W/m²`;
+  document.getElementById('live_pm').textContent = `${r.pm25_sisaire.toFixed(1)} µg/m³`;
+  document.getElementById('live_opt').textContent = `${r.pm25_optico.toFixed(1)} µg/m³`;
+  document.getElementById('live_vbat').textContent = `${r.v_bat.toFixed(2)} V`;
+
+  const pct = Math.max(0, Math.min(100, ((r.v_bat - 3.0) / 1.2) * 100));
+  const fill = document.getElementById('live_bat_fill');
+  fill.style.width = `${pct.toFixed(0)}%`;
+  fill.style.background = r.v_bat < 3.4 ? '#b91c1c' : (r.v_bat < 3.65 ? '#b45309' : 'var(--accent)');
+
+  const vEl = document.getElementById('live_verdict');
+  if (r.pm25_sisaire >= 35) {
+    vEl.textContent = 'Alerta real · Transmitiendo LoRaWAN';
+    vEl.style.color = 'var(--red)';
+  } else if (r.pm25_optico >= 35) {
+    vEl.textContent = 'Falsa alerta por niebla bloqueada por Brisa';
+    vEl.style.color = 'var(--amber)';
+  } else {
+    vEl.textContent = 'Aire limpio · Radio en reposo';
+    vEl.style.color = 'var(--accent)';
+  }
+
+  let saved = 0, sent = 0, vmin = 5.0;
+  for (let k = 0; k <= i; k++) {
+    const row = rows[k];
+    if (row.pm25_sisaire >= 35) sent++;
+    else if (row.pm25_optico >= 35) saved++;
+    if (row.v_bat < vmin) vmin = row.v_bat;
+  }
+  document.getElementById('live_saved').textContent = `${saved} h`;
+  document.getElementById('live_sent').textContent = `${sent} h`;
+  document.getElementById('live_vmin').textContent = `${vmin.toFixed(2)} V`;
+}
+
+function togglePlay() {
+  const btn = document.getElementById('btn_play');
+  if (liveTimer) {
+    clearInterval(liveTimer);
+    liveTimer = null;
+    btn.textContent = '▶ Reproducir';
+    return;
+  }
+  btn.textContent = '⏸ Pausar';
+  const stepMs = +document.getElementById('sel_speed').value;
+  liveTimer = setInterval(() => {
+    const next = (liveIdx + 1) % DATA.ventana.length;
+    renderLiveFrame(next);
+  }, stepMs);
+}
+
+function resetPlay() {
+  if (liveTimer) togglePlay();
+  renderLiveFrame(0);
+}
+
+function seekPlay(val) {
+  renderLiveFrame(val);
+}
+
+function renderWhatIf() {
+  const th = +document.getElementById('wf_th').value;
+  const kappa = +document.getElementById('wf_ka').value / 100.0;
+  document.getElementById('wf_th_lbl').textContent = `${th} µg/m³`;
+  document.getElementById('wf_ka_lbl').textContent = kappa.toFixed(2);
+
+  const rows = DATA.ventana;
+  let falsasV0 = 0, perdidosV1 = 0, alertasReales = 0;
+  const yOptNew = rows.map(r => {
+    const aw = Math.min(Math.max(r.rh_pct / 100, 0), 0.97);
+    const g = r.rh_pct < 85 ? (1 + 0.15 * aw) : (1 + (1 / 1.65) * kappa * aw / (1 - aw));
+    const y = g * r.pm25_sisaire;
+    if (y >= th && r.pm25_sisaire < th) falsasV0++;
+    if (r.pm25_sisaire >= 35 && r.pm25_sisaire < th) perdidosV1++;
+    if (r.pm25_sisaire >= th) alertasReales++;
+    return y;
+  });
+
+  document.getElementById('wf_kpis').innerHTML = `
+    <div class="kpi"><small>Falsas alertas sin filtro (v0)</small><strong>${falsasV0} h</strong></div>
+    <div class="kpi"><small>Alertas reales confirmadas</small><strong>${alertasReales} h</strong></div>
+    <div class="kpi"><small>Episodios ≥35 perdidos (Brisa v1)</small><strong>${perdidosV1} h</strong></div>
+  `;
+
+  const svg = document.getElementById('svg_whatif');
+  const W = 900, H = 220, L = 44, R = 16, T = 16, Bpad = 26, maxY = 90;
+  const x = t => L + (t / 168) * (W - L - R);
+  const y = v => H - Bpad - (Math.min(v, maxY) / maxY) * (H - T - Bpad);
+  const pOpt = rows.map((r, i) => (i ? 'L' : 'M') + x(r.t_h).toFixed(1) + ',' + y(yOptNew[i]).toFixed(1)).join(' ');
+  const pReal = rows.map((r, i) => (i ? 'L' : 'M') + x(r.t_h).toFixed(1) + ',' + y(r.pm25_sisaire).toFixed(1)).join(' ');
+  svg.innerHTML = `
+    <line x1="${L}" y1="${y(th).toFixed(1)}" x2="${W - R}" y2="${y(th).toFixed(1)}" stroke="#b91c1c" stroke-dasharray="5,4" stroke-width="1.8"/>
+    <path d="${pOpt}" fill="none" stroke="#d97706" stroke-width="1.8"/>
+    <path d="${pReal}" fill="none" stroke="#2A7DB8" stroke-width="2.2"/>
+    <text x="${L + 6}" y="18" font-size="11" fill="#2A7DB8" font-weight="700">― PM2.5 Real</text>
+    <text x="${L + 110}" y="18" font-size="11" fill="#d97706" font-weight="700">― Óptico (κ=${kappa.toFixed(2)})</text>
+    <text x="${W - R - 4}" y="${y(th) - 5}" font-size="11" fill="#b91c1c" text-anchor="end">Umbral θ=${th}</text>
+  `;
+}
+
+function renderPipelinePanel(statusData, modelData) {
+  const st = statusData || B.pipeline_status || {};
+  const mc = modelData || B.modelo_continuo || {};
+  const u = (st.estaciones && st.estaciones.UNIMAG) || {};
+  const badge = document.getElementById('sync_badge');
+  const online = st.estado_conexion === 'online_sisaire';
+  badge.className = 'pill ' + (online ? 'ok' : 'warn');
+  badge.innerHTML = `<span class="pulse-dot" style="background:${online ? '#16a34a' : '#b45309'}"></span>${online ? 'SISAIRE en línea' : 'Caché local'}`;
+  document.getElementById('sync_msg').textContent =
+    `Última sincronización: ${st.ultima_sincronizacion || '–'} · UNIMAG: ${u.total_horas || '–'} h (último dato: ${u.ultimo_timestamp || '–'}) · Modelo: ${mc.ultima_actualizacion || '–'}`;
+
+  const mt = (mc.metricas && mc.metricas.UNIMAG_Test) || {};
+  const mtay = (mc.metricas && mc.metricas.TAYRONA_0shot) || {};
+  document.getElementById('cont_kpis').innerHTML = `
+    <div class="kpi"><small>MAE UNIMAG Test (t+1h)</small><strong>${mt.mae !== undefined ? mt.mae.toFixed(3) + ' µg/m³' : '–'}</strong></div>
+    <div class="kpi"><small>MAE TAYRONA 0-shot</small><strong>${mtay.mae !== undefined ? mtay.mae.toFixed(3) + ' µg/m³' : '–'}</strong></div>
+    <div class="kpi"><small>Decisión Champion/Challenger</small><strong>${mc.decision_ultima || '–'}</strong></div>
+  `;
+
+  const rec = (u.recientes_48h || []).slice(-8).reverse();
+  document.querySelector('#tbl_live_sisaire tbody').innerHTML = rec.map(r => `
+    <tr>
+      <td>${r.timestamp}</td>
+      <td>${r.pm25 !== null ? r.pm25.toFixed(2) : '–'}</td>
+      <td>${r.rh_pct !== null ? r.rh_pct.toFixed(1) : '–'}</td>
+      <td>${r.temp_c !== null ? r.temp_c.toFixed(1) : '–'}</td>
+    </tr>`).join('');
+
+  const hist = (mc.historial || []).slice(-6).reverse();
+  document.querySelector('#tbl_hist_train tbody').innerHTML = hist.map(h => `
+    <tr>
+      <td>${(h.fecha || '').slice(0, 19).replace('T', ' ')}</td>
+      <td>${h.mae_test}</td>
+      <td>${h.mae_tayrona}</td>
+      <td>${h.r2_tayrona}</td>
+      <td><span class="pill ${h.decision === 'promovido' ? 'ok' : 'warn'}">${h.decision}</span></td>
+    </tr>`).join('');
+}
+
+async function syncSisaireLive() {
+  const btn = document.getElementById('btn_sync');
+  btn.disabled = true;
+  btn.textContent = 'Sincronizando...';
+  try {
+    if (location.protocol.startsWith('http')) {
+      const r = await fetch('/api/sync-sisaire', { method: 'POST' });
+      if (r.ok) {
+        const data = await r.json();
+        B.pipeline_status = data;
+        renderPipelinePanel(data, B.modelo_continuo);
+        return;
+      }
+    }
+    // Fallback directo en navegador a datos.gov.co (Socrata JSON)
+    const url = 'https://www.datos.gov.co/resource/g4t8-zkc3.json?' + new URLSearchParams({
+      '$select': 'nombre_est,msfl_code,med_concentracion_estandar,med_fecha_inicio',
+      '$where': "codigo_municipio='47001' AND nombre_est='UNIMAG' AND msfl_code in('PM2.5','HAire2','TAire2')",
+      '$order': 'med_fecha_inicio DESC',
+      '$limit': '24'
+    });
+    const resp = await fetch(url);
+    const rows = await resp.json();
+    const byTs = {};
+    rows.forEach(x => {
+      const t = x.med_fecha_inicio;
+      byTs[t] = byTs[t] || { timestamp: t, pm25: null, rh_pct: null, temp_c: null };
+      if (x.msfl_code === 'PM2.5') byTs[t].pm25 = +x.med_concentracion_estandar;
+      if (x.msfl_code === 'HAire2') byTs[t].rh_pct = +x.med_concentracion_estandar;
+      if (x.msfl_code === 'TAire2') byTs[t].temp_c = +x.med_concentracion_estandar;
+    });
+    const rec = Object.values(byTs).sort((a, b) => a.timestamp.localeCompare(b.timestamp));
+    B.pipeline_status.estado_conexion = 'online_sisaire';
+    B.pipeline_status.ultima_sincronizacion = new Date().toISOString().slice(0, 19) + 'Z';
+    B.pipeline_status.estaciones.UNIMAG.recientes_48h = rec;
+    renderPipelinePanel(B.pipeline_status, B.modelo_continuo);
+  } catch (e) {
+    document.getElementById('sync_msg').textContent = 'Sin conexión a datos.gov.co; mostrando caché local.';
+  } finally {
+    btn.disabled = false;
+    btn.textContent = '🔄 Sincronizar SISAIRE ahora';
+  }
+}
+
+async function retrainLive() {
+  const btn = document.getElementById('btn_retrain');
+  if (!location.protocol.startsWith('http')) {
+    document.getElementById('sync_msg').textContent =
+      'Para auto-entrenar en Python inicia el servidor con: python3 scripts/alisio_cli.py serve --port 8000';
+    return;
+  }
+  btn.disabled = true;
+  btn.textContent = 'Entrenando...';
+  try {
+    const r = await fetch('/api/retrain', { method: 'POST' });
+    const data = await r.json();
+    if (data.ok) {
+      B.modelo_continuo = data.modelo_continuo;
+      renderPipelinePanel(B.pipeline_status, data.modelo_continuo);
+    }
+  } finally {
+    btn.disabled = false;
+    btn.textContent = '🧠 Auto-entrenar Ridge-ARX';
+  }
+}
+
 // Inicialización completa
 demo();
 evDraw();
+renderLiveFrame(0);
+renderWhatIf();
+renderPipelinePanel(B.pipeline_status, B.modelo_continuo);
 updateSim();
 renderM5();
 renderM7();
