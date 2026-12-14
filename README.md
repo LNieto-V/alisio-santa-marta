@@ -64,6 +64,11 @@ pip install -r requirements.txt
 # Flujo completo: simular modelos (REGISTRY) -> ensamblar tablero -> pruebas P3.1-P3.5 -> ZIP Padlet
 python scripts/alisio_cli.py all
 
+# Flujo continuo en tiempo real (SISAIRE g4t8-zkc3 -> auto-entrenamiento Ridge-ARX)
+python3 scripts/alisio_cli.py sync
+python scripts/alisio_cli.py retrain
+python scripts/alisio_cli.py watch --interval 3600
+
 # Subcomandos individuales
 python scripts/alisio_cli.py simulate
 python scripts/alisio_cli.py build
