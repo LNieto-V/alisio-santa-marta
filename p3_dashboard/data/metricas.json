@@ -12,10 +12,10 @@
         "def": "Error absoluto RK4 vs equilibrio analítico C* y MAE vs Simulink"
       },
       "tiempo": {
-        "t50_ms": 45.891,
-        "t95_ms": 46.575,
-        "t50_s": 0.045891,
-        "t95_s": 0.046575,
+        "t50_ms": 44.282,
+        "t95_ms": 68.585,
+        "t50_s": 0.044282,
+        "t95_s": 0.068585,
         "n": 25
       },
       "robustez": {
@@ -44,10 +44,10 @@
         "def": "Error absoluto RK4 vs equilibrio analítico C* y MAE vs Simulink"
       },
       "tiempo": {
-        "t50_ms": 46.466,
-        "t95_ms": 46.816,
-        "t50_s": 0.046466,
-        "t95_s": 0.046816,
+        "t50_ms": 45.046,
+        "t95_ms": 45.545,
+        "t50_s": 0.045046,
+        "t95_s": 0.045545,
         "n": 25
       },
       "robustez": {
@@ -76,10 +76,10 @@
         "def": "Error absoluto RK4 vs equilibrio analítico C* y MAE vs Simulink"
       },
       "tiempo": {
-        "t50_ms": 45.526,
-        "t95_ms": 47.095,
-        "t50_s": 0.045526,
-        "t95_s": 0.047095,
+        "t50_ms": 44.677,
+        "t95_ms": 46.19,
+        "t50_s": 0.044677,
+        "t95_s": 0.04619,
         "n": 25
       },
       "robustez": {
@@ -108,10 +108,10 @@
         "def": "Error absoluto RK4 vs equilibrio analítico C* y MAE vs Simulink"
       },
       "tiempo": {
-        "t50_ms": 45.205,
-        "t95_ms": 46.3,
-        "t50_s": 0.045205,
-        "t95_s": 0.0463,
+        "t50_ms": 44.724,
+        "t95_ms": 45.041,
+        "t50_s": 0.044724,
+        "t95_s": 0.045041,
         "n": 25
       },
       "robustez": {

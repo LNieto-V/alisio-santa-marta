@@ -476,6 +476,14 @@ def cmd_build(_args: argparse.Namespace) -> None:
         modelo_continuo = retrain_ridge_arx(DATA_REAL_DIR, modelo_path)
     else:
         modelo_continuo = json.loads(modelo_path.read_text(encoding="utf-8"))
+    trl5_path = P3_DATA_DIR / "validacion_campo_trl5.json"
+    twin_path = P3_DATA_DIR / "gemelo_trl6.json"
+    if not trl5_path.exists():
+        from p1_modelo.campo_trl5 import analyze_field_csv
+        analyze_field_csv(BASE_DIR / "data" / "campo" / "plantilla_campo_trl5.csv", trl5_path)
+    if not twin_path.exists():
+        from p1_modelo.digital_twin import build_initial_twin_state
+        build_initial_twin_state(BASE_DIR / "data" / "campo" / "telemetria_nodo.jsonl", twin_path)
     refs = _parse_bibtex(P3_LIT_DIR / "referencias_MS26_E16.bib")
     grafo = _extraer_grafo_boveda()
 
@@ -602,17 +610,49 @@ def cmd_watch(args: argparse.Namespace) -> None:
         time.sleep(interval)
 
 
+def cmd_trl5_eval(_args: argparse.Namespace) -> Dict[str, Any]:
+    """Evalúa mediciones de campo y condensación (RH > 97 %) para TRL 5."""
+    from p1_modelo.campo_trl5 import analyze_field_csv
+
+    res = analyze_field_csv(
+        BASE_DIR / "data" / "campo" / "plantilla_campo_trl5.csv",
+        P3_DATA_DIR / "validacion_campo_trl5.json",
+    )
+    print(f"[trl5-eval] estado={res['estado']} n_campo={res['n_horas_campo']} n_gt97={res['n_horas_gt97']}")
+    return res
+
+
+def cmd_twin_status(_args: argparse.Namespace) -> Dict[str, Any]:
+    """Construye o consulta el estado de la Sombra Digital Nivel 2 (TRL 6)."""
+    from p1_modelo.digital_twin import build_initial_twin_state
+
+    res = build_initial_twin_state(
+        BASE_DIR / "data" / "campo" / "telemetria_nodo.jsonl",
+        P3_DATA_DIR / "gemelo_trl6.json",
+    )
+    print(f"[twin-status] enlace={res['estado_enlace']} paquetes={res['total_paquetes']}")
+    return res
+
+
 def cmd_serve(args: argparse.Namespace) -> None:
-    """Sirve p3_dashboard/ y expone /api/status, /api/sync-sisaire y /api/retrain."""
+    """Sirve p3_dashboard/ y expone /api/status, /api/sync-sisaire, /api/retrain, /api/telemetry, /api/twin."""
 
     class AlisioHTTPHandler(http.server.SimpleHTTPRequestHandler):
         def _send_json(self, payload: Any, status: int = 200) -> None:
             body = json.dumps(payload, ensure_ascii=False).encode("utf-8")
             self.send_response(status)
             self.send_header("Content-Type", "application/json; charset=utf-8")
+            self.send_header("Access-Control-Allow-Origin", "*")
             self.send_header("Content-Length", str(len(body)))
             self.end_headers()
             self.wfile.write(body)
+
+        def do_OPTIONS(self) -> None:
+            self.send_response(204)
+            self.send_header("Access-Control-Allow-Origin", "*")
+            self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
+            self.send_header("Access-Control-Allow-Headers", "Content-Type")
+            self.end_headers()
 
         def do_GET(self) -> None:
             if self.path == "/api/status":
@@ -624,6 +664,9 @@ def cmd_serve(args: argparse.Namespace) -> None:
                         "modelo_continuo": json.loads(model_p.read_text(encoding="utf-8")) if model_p.exists() else {},
                     }
                 )
+                return
+            if self.path == "/api/twin":
+                self._send_json(cmd_twin_status(argparse.Namespace()))
                 return
             super().do_GET()
 
@@ -640,6 +683,20 @@ def cmd_serve(args: argparse.Namespace) -> None:
                     self._send_json({"ok": True, "modelo_continuo": res})
                 except Exception as exc:
                     self._send_json({"ok": False, "error": str(exc)}, status=500)
+                return
+            if self.path == "/api/telemetry":
+                try:
+                    length = int(self.headers.get("Content-Length", "0"))
+                    pkt = json.loads(self.rfile.read(length).decode("utf-8")) if length > 0 else {}
+                    from p1_modelo.digital_twin import ingest_telemetry
+                    state = ingest_telemetry(
+                        pkt,
+                        BASE_DIR / "data" / "campo" / "telemetria_nodo.jsonl",
+                        P3_DATA_DIR / "gemelo_trl6.json",
+                    )
+                    self._send_json({"ok": True, "gemelo": state})
+                except Exception as exc:
+                    self._send_json({"ok": False, "error": str(exc)}, status=400)
                 return
             self._send_json({"error": "Endpoint no encontrado"}, status=404)
 
@@ -660,6 +717,8 @@ def main() -> int:
     sub.add_parser("retrain", help="Reentrena Ridge-ARX continuo (t+1h) y evalúa Champion/Challenger")
     p_watch = sub.add_parser("watch", help="Ciclo continuo sync -> retrain -> simulate -> build")
     p_watch.add_argument("--interval", type=int, default=3600)
+    sub.add_parser("trl5-eval", help="Evalúa datos reales de campo y condensación (RH > 97 pct) para TRL 5")
+    sub.add_parser("twin-status", help="Construye o consulta el estado de la Sombra Digital Nivel 2 (TRL 6)")
     sub.add_parser("simulate", help="Corre modelos en REGISTRY y calcula metricas.json y simulaciones.json")
     sub.add_parser("build", help="Ensambla Alisio_by_VeltSystem_E16.html desde módulos")
     sub.add_parser("test", help="Ejecuta pruebas P3.1–P3.6 y build")
@@ -677,6 +736,12 @@ def main() -> int:
         return 0
     if args.cmd == "watch":
         cmd_watch(args)
+        return 0
+    if args.cmd == "trl5-eval":
+        cmd_trl5_eval(args)
+        return 0
+    if args.cmd == "twin-status":
+        cmd_twin_status(args)
         return 0
     if args.cmd == "simulate":
         cmd_simulate(args)

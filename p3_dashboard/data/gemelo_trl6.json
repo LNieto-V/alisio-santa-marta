@@ -1,0 +1,15 @@
+{
+  "trl_objetivo": 6,
+  "fecha_meta": "2026-12-22",
+  "device_id": "alisio-unimag-01",
+  "estado_enlace": "esperando_primer_paquete",
+  "latencia_min": null,
+  "total_paquetes": 0,
+  "ultimo_paquete": null,
+  "resumen_alertas": {
+    "alertas_reales": 0,
+    "falsas_bloqueadas": 0,
+    "cortes_bms": 0
+  },
+  "recientes": []
+}
