@@ -1,0 +1,696 @@
+{
+  "ultima_sincronizacion": "2026-12-14T03:14:17+00:00",
+  "dataset_id": "g4t8-zkc3",
+  "endpoint": "https://www.datos.gov.co/resource/g4t8-zkc3.json",
+  "estado_conexion": "online_sisaire",
+  "error": null,
+  "registros_api_recibidos": 2000,
+  "estaciones": {
+    "UNIMAG": {
+      "total_horas": 9822,
+      "nuevas_horas": 43,
+      "ultimo_timestamp": "31-Dec-2025 22:00:00",
+      "recientes_48h": [
+        {
+          "timestamp": "29-Dec-2025 23:00:00",
+          "pm25": 6.53,
+          "rh_pct": 70.05,
+          "rglobal_wm2": 0.0,
+          "temp_c": 24.0
+        },
+        {
+          "timestamp": "30-Dec-2025 00:00:00",
+          "pm25": 5.08,
+          "rh_pct": 71.93,
+          "rglobal_wm2": 0.0,
+          "temp_c": 23.6
+        },
+        {
+          "timestamp": "30-Dec-2025 01:00:00",
+          "pm25": 5.42,
+          "rh_pct": 74.22,
+          "rglobal_wm2": 0.0,
+          "temp_c": 23.2
+        },
+        {
+          "timestamp": "30-Dec-2025 02:00:00",
+          "pm25": 4.11,
+          "rh_pct": 76.42,
+          "rglobal_wm2": 0.0,
+          "temp_c": 22.9
+        },
+        {
+          "timestamp": "30-Dec-2025 03:00:00",
+          "pm25": 9.29,
+          "rh_pct": 75.64,
+          "rglobal_wm2": 0.0,
+          "temp_c": 22.95
+        },
+        {
+          "timestamp": "30-Dec-2025 04:00:00",
+          "pm25": 5.03,
+          "rh_pct": 75.67,
+          "rglobal_wm2": 0.0,
+          "temp_c": 22.95
+        },
+        {
+          "timestamp": "30-Dec-2025 05:00:00",
+          "pm25": 5.68,
+          "rh_pct": 73.28,
+          "rglobal_wm2": 0.0,
+          "temp_c": 23.26
+        },
+        {
+          "timestamp": "30-Dec-2025 06:00:00",
+          "pm25": 4.75,
+          "rh_pct": 74.89,
+          "rglobal_wm2": 24.62,
+          "temp_c": 23.16
+        },
+        {
+          "timestamp": "30-Dec-2025 07:00:00",
+          "pm25": 3.43,
+          "rh_pct": 68.94,
+          "rglobal_wm2": 237.77,
+          "temp_c": 24.51
+        },
+        {
+          "timestamp": "30-Dec-2025 08:00:00",
+          "pm25": 9.82,
+          "rh_pct": 65.48,
+          "rglobal_wm2": 478.88,
+          "temp_c": 25.53
+        },
+        {
+          "timestamp": "30-Dec-2025 09:00:00",
+          "pm25": 12.56,
+          "rh_pct": 61.67,
+          "rglobal_wm2": 691.2,
+          "temp_c": 26.47
+        },
+        {
+          "timestamp": "30-Dec-2025 10:00:00",
+          "pm25": 13.99,
+          "rh_pct": 57.68,
+          "rglobal_wm2": 833.39,
+          "temp_c": 27.4
+        },
+        {
+          "timestamp": "30-Dec-2025 11:00:00",
+          "pm25": 10.39,
+          "rh_pct": 56.07,
+          "rglobal_wm2": 881.03,
+          "temp_c": 27.95
+        },
+        {
+          "timestamp": "30-Dec-2025 12:00:00",
+          "pm25": 11.48,
+          "rh_pct": 53.01,
+          "rglobal_wm2": 861.04,
+          "temp_c": 28.79
+        },
+        {
+          "timestamp": "30-Dec-2025 13:00:00",
+          "pm25": 7.96,
+          "rh_pct": 51.82,
+          "rglobal_wm2": 778.08,
+          "temp_c": 29.02
+        },
+        {
+          "timestamp": "30-Dec-2025 14:00:00",
+          "pm25": 4.63,
+          "rh_pct": 53.34,
+          "rglobal_wm2": 622.53,
+          "temp_c": 28.73
+        },
+        {
+          "timestamp": "30-Dec-2025 15:00:00",
+          "pm25": 5.7,
+          "rh_pct": 56.51,
+          "rglobal_wm2": 432.65,
+          "temp_c": 28.07
+        },
+        {
+          "timestamp": "30-Dec-2025 16:00:00",
+          "pm25": 9.58,
+          "rh_pct": 59.92,
+          "rglobal_wm2": 202.64,
+          "temp_c": 27.06
+        },
+        {
+          "timestamp": "30-Dec-2025 17:00:00",
+          "pm25": 4.95,
+          "rh_pct": 64.91,
+          "rglobal_wm2": 26.51,
+          "temp_c": 25.65
+        },
+        {
+          "timestamp": "30-Dec-2025 18:00:00",
+          "pm25": 3.1,
+          "rh_pct": 66.36,
+          "rglobal_wm2": 0.0,
+          "temp_c": 25.21
+        },
+        {
+          "timestamp": "30-Dec-2025 19:00:00",
+          "pm25": 3.07,
+          "rh_pct": 66.9,
+          "rglobal_wm2": 0.0,
+          "temp_c": 25.12
+        },
+        {
+          "timestamp": "30-Dec-2025 20:00:00",
+          "pm25": null,
+          "rh_pct": 65.24,
+          "rglobal_wm2": 0.0,
+          "temp_c": 25.4
+        },
+        {
+          "timestamp": "30-Dec-2025 21:00:00",
+          "pm25": null,
+          "rh_pct": 65.85,
+          "rglobal_wm2": 0.0,
+          "temp_c": 25.33
+        },
+        {
+          "timestamp": "30-Dec-2025 22:00:00",
+          "pm25": 2.07,
+          "rh_pct": 66.55,
+          "rglobal_wm2": 0.0,
+          "temp_c": 25.24
+        },
+        {
+          "timestamp": "30-Dec-2025 23:00:00",
+          "pm25": 4.88,
+          "rh_pct": 68.88,
+          "rglobal_wm2": 0.0,
+          "temp_c": 24.78
+        },
+        {
+          "timestamp": "31-Dec-2025 00:00:00",
+          "pm25": 3.57,
+          "rh_pct": 69.34,
+          "rglobal_wm2": 0.0,
+          "temp_c": 24.58
+        },
+        {
+          "timestamp": "31-Dec-2025 01:00:00",
+          "pm25": 6.31,
+          "rh_pct": 73.91,
+          "rglobal_wm2": 0.0,
+          "temp_c": 23.95
+        },
+        {
+          "timestamp": "31-Dec-2025 02:00:00",
+          "pm25": 16.51,
+          "rh_pct": 75.52,
+          "rglobal_wm2": 0.0,
+          "temp_c": 23.69
+        },
+        {
+          "timestamp": "31-Dec-2025 03:00:00",
+          "pm25": 9.66,
+          "rh_pct": 78.01,
+          "rglobal_wm2": 0.0,
+          "temp_c": 22.96
+        },
+        {
+          "timestamp": "31-Dec-2025 04:00:00",
+          "pm25": 8.09,
+          "rh_pct": 79.39,
+          "rglobal_wm2": 0.0,
+          "temp_c": 22.77
+        },
+        {
+          "timestamp": "31-Dec-2025 05:00:00",
+          "pm25": 16.06,
+          "rh_pct": 81.46,
+          "rglobal_wm2": 0.0,
+          "temp_c": 22.28
+        },
+        {
+          "timestamp": "31-Dec-2025 06:00:00",
+          "pm25": 12.55,
+          "rh_pct": 78.95,
+          "rglobal_wm2": 24.57,
+          "temp_c": 22.93
+        },
+        {
+          "timestamp": "31-Dec-2025 07:00:00",
+          "pm25": 9.47,
+          "rh_pct": 71.36,
+          "rglobal_wm2": 232.44,
+          "temp_c": 24.81
+        },
+        {
+          "timestamp": "31-Dec-2025 08:00:00",
+          "pm25": null,
+          "rh_pct": 60.26,
+          "rglobal_wm2": 483.46,
+          "temp_c": 27.05
+        },
+        {
+          "timestamp": "31-Dec-2025 09:00:00",
+          "pm25": 16.73,
+          "rh_pct": 51.95,
+          "rglobal_wm2": 686.2,
+          "temp_c": 29.22
+        },
+        {
+          "timestamp": "31-Dec-2025 10:00:00",
+          "pm25": 9.69,
+          "rh_pct": 59.79,
+          "rglobal_wm2": 814.55,
+          "temp_c": 28.78
+        },
+        {
+          "timestamp": "31-Dec-2025 11:00:00",
+          "pm25": 19.73,
+          "rh_pct": 58.01,
+          "rglobal_wm2": 849.61,
+          "temp_c": 29.12
+        },
+        {
+          "timestamp": "31-Dec-2025 12:00:00",
+          "pm25": 23.39,
+          "rh_pct": 58.01,
+          "rglobal_wm2": 780.88,
+          "temp_c": 28.92
+        },
+        {
+          "timestamp": "31-Dec-2025 13:00:00",
+          "pm25": 18.26,
+          "rh_pct": 55.49,
+          "rglobal_wm2": 701.52,
+          "temp_c": 28.92
+        },
+        {
+          "timestamp": "31-Dec-2025 14:00:00",
+          "pm25": 11.02,
+          "rh_pct": 51.19,
+          "rglobal_wm2": 520.39,
+          "temp_c": 29.01
+        },
+        {
+          "timestamp": "31-Dec-2025 15:00:00",
+          "pm25": 6.7,
+          "rh_pct": 47.46,
+          "rglobal_wm2": 317.12,
+          "temp_c": 29.61
+        },
+        {
+          "timestamp": "31-Dec-2025 16:00:00",
+          "pm25": 5.32,
+          "rh_pct": 66.71,
+          "rglobal_wm2": 111.29,
+          "temp_c": 27.08
+        },
+        {
+          "timestamp": "31-Dec-2025 17:00:00",
+          "pm25": 21.07,
+          "rh_pct": 74.51,
+          "rglobal_wm2": 24.9,
+          "temp_c": 25.48
+        },
+        {
+          "timestamp": "31-Dec-2025 18:00:00",
+          "pm25": 12.65,
+          "rh_pct": 76.63,
+          "rglobal_wm2": 0.0,
+          "temp_c": 24.6
+        },
+        {
+          "timestamp": "31-Dec-2025 19:00:00",
+          "pm25": 8.15,
+          "rh_pct": 78.57,
+          "rglobal_wm2": 0.0,
+          "temp_c": 24.14
+        },
+        {
+          "timestamp": "31-Dec-2025 20:00:00",
+          "pm25": 5.05,
+          "rh_pct": 78.3,
+          "rglobal_wm2": 0.0,
+          "temp_c": 24.13
+        },
+        {
+          "timestamp": "31-Dec-2025 21:00:00",
+          "pm25": 12.98,
+          "rh_pct": 77.69,
+          "rglobal_wm2": 0.0,
+          "temp_c": 24.26
+        },
+        {
+          "timestamp": "31-Dec-2025 22:00:00",
+          "pm25": 12.55,
+          "rh_pct": 77.23,
+          "rglobal_wm2": 0.0,
+          "temp_c": 24.24
+        }
+      ]
+    },
+    "TAYRONA": {
+      "total_horas": 9829,
+      "nuevas_horas": 50,
+      "ultimo_timestamp": "31-Dec-2025 22:00:00",
+      "recientes_48h": [
+        {
+          "timestamp": "29-Dec-2025 23:00:00",
+          "pm25": 3.57,
+          "rh_pct": 66.64,
+          "rglobal_wm2": 0.0,
+          "temp_c": 28.53
+        },
+        {
+          "timestamp": "30-Dec-2025 00:00:00",
+          "pm25": 2.54,
+          "rh_pct": 69.92,
+          "rglobal_wm2": 0.0,
+          "temp_c": 27.83
+        },
+        {
+          "timestamp": "30-Dec-2025 01:00:00",
+          "pm25": 2.41,
+          "rh_pct": 75.58,
+          "rglobal_wm2": 0.0,
+          "temp_c": 26.74
+        },
+        {
+          "timestamp": "30-Dec-2025 02:00:00",
+          "pm25": null,
+          "rh_pct": 76.84,
+          "rglobal_wm2": 0.0,
+          "temp_c": 26.49
+        },
+        {
+          "timestamp": "30-Dec-2025 03:00:00",
+          "pm25": null,
+          "rh_pct": 77.08,
+          "rglobal_wm2": 0.0,
+          "temp_c": 26.38
+        },
+        {
+          "timestamp": "30-Dec-2025 04:00:00",
+          "pm25": 4.79,
+          "rh_pct": 76.2,
+          "rglobal_wm2": 0.0,
+          "temp_c": 26.62
+        },
+        {
+          "timestamp": "30-Dec-2025 05:00:00",
+          "pm25": 4.0,
+          "rh_pct": 75.85,
+          "rglobal_wm2": 0.0,
+          "temp_c": 26.8
+        },
+        {
+          "timestamp": "30-Dec-2025 06:00:00",
+          "pm25": null,
+          "rh_pct": 76.13,
+          "rglobal_wm2": 21.9,
+          "temp_c": 26.83
+        },
+        {
+          "timestamp": "30-Dec-2025 07:00:00",
+          "pm25": 8.37,
+          "rh_pct": 72.92,
+          "rglobal_wm2": 214.96,
+          "temp_c": 27.72
+        },
+        {
+          "timestamp": "30-Dec-2025 08:00:00",
+          "pm25": 5.83,
+          "rh_pct": 68.82,
+          "rglobal_wm2": 433.28,
+          "temp_c": 28.91
+        },
+        {
+          "timestamp": "30-Dec-2025 09:00:00",
+          "pm25": 4.43,
+          "rh_pct": 65.6,
+          "rglobal_wm2": 614.76,
+          "temp_c": 29.82
+        },
+        {
+          "timestamp": "30-Dec-2025 10:00:00",
+          "pm25": 4.15,
+          "rh_pct": 63.98,
+          "rglobal_wm2": 783.58,
+          "temp_c": 30.21
+        },
+        {
+          "timestamp": "30-Dec-2025 11:00:00",
+          "pm25": null,
+          "rh_pct": 60.0,
+          "rglobal_wm2": 861.74,
+          "temp_c": 31.34
+        },
+        {
+          "timestamp": "30-Dec-2025 12:00:00",
+          "pm25": null,
+          "rh_pct": 57.2,
+          "rglobal_wm2": 854.92,
+          "temp_c": 32.12
+        },
+        {
+          "timestamp": "30-Dec-2025 13:00:00",
+          "pm25": null,
+          "rh_pct": 56.15,
+          "rglobal_wm2": 788.62,
+          "temp_c": 32.32
+        },
+        {
+          "timestamp": "30-Dec-2025 14:00:00",
+          "pm25": null,
+          "rh_pct": 58.56,
+          "rglobal_wm2": 633.07,
+          "temp_c": 31.95
+        },
+        {
+          "timestamp": "30-Dec-2025 15:00:00",
+          "pm25": null,
+          "rh_pct": 61.53,
+          "rglobal_wm2": 435.65,
+          "temp_c": 31.24
+        },
+        {
+          "timestamp": "30-Dec-2025 16:00:00",
+          "pm25": 2.74,
+          "rh_pct": 65.64,
+          "rglobal_wm2": 193.63,
+          "temp_c": 30.09
+        },
+        {
+          "timestamp": "30-Dec-2025 17:00:00",
+          "pm25": 3.42,
+          "rh_pct": 70.2,
+          "rglobal_wm2": 25.74,
+          "temp_c": 28.78
+        },
+        {
+          "timestamp": "30-Dec-2025 18:00:00",
+          "pm25": 7.93,
+          "rh_pct": 72.47,
+          "rglobal_wm2": 0.0,
+          "temp_c": 28.15
+        },
+        {
+          "timestamp": "30-Dec-2025 19:00:00",
+          "pm25": 8.01,
+          "rh_pct": 71.04,
+          "rglobal_wm2": 0.0,
+          "temp_c": 28.4
+        },
+        {
+          "timestamp": "30-Dec-2025 20:00:00",
+          "pm25": 8.22,
+          "rh_pct": 72.23,
+          "rglobal_wm2": 0.0,
+          "temp_c": 28.18
+        },
+        {
+          "timestamp": "30-Dec-2025 21:00:00",
+          "pm25": null,
+          "rh_pct": 71.96,
+          "rglobal_wm2": 0.0,
+          "temp_c": 28.28
+        },
+        {
+          "timestamp": "30-Dec-2025 22:00:00",
+          "pm25": 6.53,
+          "rh_pct": 70.91,
+          "rglobal_wm2": 0.0,
+          "temp_c": 28.44
+        },
+        {
+          "timestamp": "30-Dec-2025 23:00:00",
+          "pm25": 7.33,
+          "rh_pct": 65.88,
+          "rglobal_wm2": 0.0,
+          "temp_c": 29.34
+        },
+        {
+          "timestamp": "31-Dec-2025 00:00:00",
+          "pm25": 18.95,
+          "rh_pct": 65.19,
+          "rglobal_wm2": 0.0,
+          "temp_c": 29.41
+        },
+        {
+          "timestamp": "31-Dec-2025 01:00:00",
+          "pm25": 13.37,
+          "rh_pct": 73.22,
+          "rglobal_wm2": 0.0,
+          "temp_c": 27.86
+        },
+        {
+          "timestamp": "31-Dec-2025 02:00:00",
+          "pm25": 8.27,
+          "rh_pct": 77.11,
+          "rglobal_wm2": 0.0,
+          "temp_c": 27.03
+        },
+        {
+          "timestamp": "31-Dec-2025 03:00:00",
+          "pm25": 11.54,
+          "rh_pct": 81.76,
+          "rglobal_wm2": 0.0,
+          "temp_c": 26.05
+        },
+        {
+          "timestamp": "31-Dec-2025 04:00:00",
+          "pm25": null,
+          "rh_pct": 84.86,
+          "rglobal_wm2": 0.0,
+          "temp_c": 25.31
+        },
+        {
+          "timestamp": "31-Dec-2025 05:00:00",
+          "pm25": 32.9,
+          "rh_pct": 85.71,
+          "rglobal_wm2": 0.0,
+          "temp_c": 25.3
+        },
+        {
+          "timestamp": "31-Dec-2025 06:00:00",
+          "pm25": null,
+          "rh_pct": 84.65,
+          "rglobal_wm2": 26.42,
+          "temp_c": 25.56
+        },
+        {
+          "timestamp": "31-Dec-2025 07:00:00",
+          "pm25": 31.83,
+          "rh_pct": 75.21,
+          "rglobal_wm2": 206.88,
+          "temp_c": 27.65
+        },
+        {
+          "timestamp": "31-Dec-2025 08:00:00",
+          "pm25": 16.25,
+          "rh_pct": 63.82,
+          "rglobal_wm2": 433.28,
+          "temp_c": 30.19
+        },
+        {
+          "timestamp": "31-Dec-2025 09:00:00",
+          "pm25": 8.54,
+          "rh_pct": 57.13,
+          "rglobal_wm2": 629.94,
+          "temp_c": 32.18
+        },
+        {
+          "timestamp": "31-Dec-2025 10:00:00",
+          "pm25": 4.77,
+          "rh_pct": 58.41,
+          "rglobal_wm2": 771.96,
+          "temp_c": 32.56
+        },
+        {
+          "timestamp": "31-Dec-2025 11:00:00",
+          "pm25": 2.83,
+          "rh_pct": 59.84,
+          "rglobal_wm2": 832.59,
+          "temp_c": 32.62
+        },
+        {
+          "timestamp": "31-Dec-2025 12:00:00",
+          "pm25": 2.31,
+          "rh_pct": 61.36,
+          "rglobal_wm2": 773.28,
+          "temp_c": 32.53
+        },
+        {
+          "timestamp": "31-Dec-2025 13:00:00",
+          "pm25": null,
+          "rh_pct": 65.97,
+          "rglobal_wm2": 690.16,
+          "temp_c": 31.5
+        },
+        {
+          "timestamp": "31-Dec-2025 14:00:00",
+          "pm25": null,
+          "rh_pct": 72.21,
+          "rglobal_wm2": 534.6,
+          "temp_c": 30.2
+        },
+        {
+          "timestamp": "31-Dec-2025 15:00:00",
+          "pm25": null,
+          "rh_pct": 76.76,
+          "rglobal_wm2": 341.32,
+          "temp_c": 29.28
+        },
+        {
+          "timestamp": "31-Dec-2025 16:00:00",
+          "pm25": null,
+          "rh_pct": 81.79,
+          "rglobal_wm2": 124.45,
+          "temp_c": 28.08
+        },
+        {
+          "timestamp": "31-Dec-2025 17:00:00",
+          "pm25": 5.09,
+          "rh_pct": 83.84,
+          "rglobal_wm2": 24.08,
+          "temp_c": 27.44
+        },
+        {
+          "timestamp": "31-Dec-2025 18:00:00",
+          "pm25": 5.8,
+          "rh_pct": 83.53,
+          "rglobal_wm2": 0.0,
+          "temp_c": 27.11
+        },
+        {
+          "timestamp": "31-Dec-2025 19:00:00",
+          "pm25": null,
+          "rh_pct": 82.67,
+          "rglobal_wm2": 0.0,
+          "temp_c": 27.29
+        },
+        {
+          "timestamp": "31-Dec-2025 20:00:00",
+          "pm25": 18.78,
+          "rh_pct": 81.79,
+          "rglobal_wm2": 0.0,
+          "temp_c": 27.41
+        },
+        {
+          "timestamp": "31-Dec-2025 21:00:00",
+          "pm25": 20.55,
+          "rh_pct": 81.24,
+          "rglobal_wm2": 0.0,
+          "temp_c": 27.54
+        },
+        {
+          "timestamp": "31-Dec-2025 22:00:00",
+          "pm25": 11.13,
+          "rh_pct": 80.99,
+          "rglobal_wm2": 0.0,
+          "temp_c": 27.53
+        }
+      ]
+    }
+  }
+}

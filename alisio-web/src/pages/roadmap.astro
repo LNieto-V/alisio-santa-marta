@@ -1,0 +1,56 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import trl from '../data/trl.json';
+import identidad from '../data/identidad.json';
+
+const nextTrl = trl.hitos[0]?.trl ?? trl.actual + 1;
+const evidencias = Object.entries(trl.evidencia);
+---
+<BaseLayout title="Roadmap TRL (M8)" active="roadmap">
+  <main class="container">
+    <span class="eyebrow">M8 · Madurez Tecnológica · Identidad &amp; Biomimesis</span>
+    <h1 style="font-size:clamp(1.8rem,4vw,2.6rem);margin:4px 0 18px">Roadmap TRL</h1>
+
+    <div class="card">
+      <h2>Progreso TRL 1 → 9</h2>
+      <div class="trl">
+        {[1, 2, 3, 4, 5, 6, 7, 8, 9].map((lvl) => {
+          const cls = lvl < trl.actual ? 'done' : lvl === trl.actual ? 'now' : lvl === nextTrl ? 'next' : '';
+          return <div class={cls}>{lvl}</div>;
+        })}
+      </div>
+      <div class="grid3" style="margin-top:16px">
+        <div class="kpi">
+          <h3>Hoy · TRL {trl.actual}</h3>
+          <p class="tip">{trl.nota}</p>
+        </div>
+        {trl.hitos.map((h) => (
+          <div class="kpi">
+            <h3>Meta · TRL {h.trl} ({h.fecha})</h3>
+            <p class="tip"><b>Entregable:</b> {h.entregable}</p>
+            <p class="tip"><b>Criterio:</b> {h.criterio}</p>
+            <span class="pill warn">Riesgo: {h.riesgo}</span>
+          </div>
+        ))}
+      </div>
+    </div>
+
+    <div class="grid2">
+      <div class="card">
+        <h2>Evidencia enlazada del repositorio</h2>
+        <ul>
+          {evidencias.map(([lvl, path]) => (
+            <li><b>TRL {lvl}:</b> <code>{path}</code></li>
+          ))}
+        </ul>
+      </div>
+
+      <div class="card">
+        <h2>Identidad y Biomimesis</h2>
+        <p><b>Usuario:</b> {identidad.usuario}</p>
+        <p><b>Decisión:</b> {identidad.decision}</p>
+        <p><b>Inspiración biológica:</b> <i>Torpor nocturno de los colibríes</i> — conmutación asimétrica de energía (BMS 3.30/3.65 V) y pensamiento barato (6.40 µJ) antes de transmitir por radio (49.5 mJ).</p>
+      </div>
+    </div>
+  </main>
+</BaseLayout>

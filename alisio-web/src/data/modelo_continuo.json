@@ -1,0 +1,107 @@
+{
+  "modelo": "Ridge_ARX_continuo",
+  "horizonte": "t+1h",
+  "lambda": 10.0,
+  "ultima_actualizacion": "2026-12-14T03:14:27+00:00",
+  "decision_ultima": "promovido",
+  "rango_unimag": {
+    "inicio": "2024-03-01T01:00:00",
+    "fin": "2025-12-31T21:00:00",
+    "muestras_validas": 2685
+  },
+  "features": [
+    "pm25_t",
+    "pm25_t_1",
+    "rh_pct_t",
+    "temp_c_t",
+    "rglobal_wm2_t",
+    "sin_hour",
+    "cos_hour"
+  ],
+  "pesos": [
+    14.66768,
+    4.809586,
+    0.469799,
+    1.995047,
+    2.567885,
+    -2.014976,
+    0.278659,
+    -1.214686
+  ],
+  "scaler": {
+    "mean": [
+      14.600479,
+      14.574731,
+      66.367557,
+      26.696711,
+      222.21728,
+      0.008977,
+      0.012439
+    ],
+    "std": [
+      9.037971,
+      9.093885,
+      11.917991,
+      2.596914,
+      306.206862,
+      0.707006,
+      0.707041
+    ]
+  },
+  "metricas": {
+    "UNIMAG_Train": {
+      "mae": 5.3584,
+      "rmse": 6.9443,
+      "r2": 0.4155
+    },
+    "UNIMAG_Test": {
+      "mae": 3.9081,
+      "rmse": 4.6319,
+      "r2": 0.3146
+    },
+    "TAYRONA_0shot": {
+      "mae": 5.7252,
+      "rmse": 6.5529,
+      "r2": 0.4124
+    }
+  },
+  "metricas_candidato": {
+    "UNIMAG_Train": {
+      "mae": 5.3584,
+      "rmse": 6.9443,
+      "r2": 0.4155
+    },
+    "UNIMAG_Test": {
+      "mae": 3.9081,
+      "rmse": 4.6319,
+      "r2": 0.3146
+    },
+    "TAYRONA_0shot": {
+      "mae": 5.7252,
+      "rmse": 6.5529,
+      "r2": 0.4124
+    }
+  },
+  "historial": [
+    {
+      "fecha": "2026-12-14T03:12:03+00:00",
+      "n_train": 1857,
+      "n_test": 796,
+      "n_tayrona": 2468,
+      "mae_test": 3.9996,
+      "mae_tayrona": 5.7081,
+      "r2_tayrona": 0.4221,
+      "decision": "promovido"
+    },
+    {
+      "fecha": "2026-12-14T03:14:27+00:00",
+      "n_train": 1879,
+      "n_test": 806,
+      "n_tayrona": 2497,
+      "mae_test": 3.9081,
+      "mae_tayrona": 5.7252,
+      "r2_tayrona": 0.4124,
+      "decision": "promovido"
+    }
+  ]
+}

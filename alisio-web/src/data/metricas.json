@@ -1,0 +1,224 @@
+{
+  "fecha": "2026-12-13",
+  "equipo": "Linux · Python 3.12 (NumPy RK4) + ESP32-S3 HIL",
+  "versiones": {
+    "brisa-v0": {
+      "error": {
+        "valor": 0.0,
+        "umbral": 0.001,
+        "mae_vbat_vs_simulink": 0.00287,
+        "mae_yopt_vs_simulink": 0.2502,
+        "script": "tests/test_p3_4_metricas.py",
+        "def": "Error absoluto RK4 vs equilibrio analítico C* y MAE vs Simulink"
+      },
+      "tiempo": {
+        "t50_ms": 45.891,
+        "t95_ms": 46.575,
+        "t50_s": 0.045891,
+        "t95_s": 0.046575,
+        "n": 25
+      },
+      "robustez": {
+        "R": 1.0,
+        "N": 19,
+        "diff_h_h2_C": 0.057662,
+        "diff_h_h2_V": 0.000951,
+        "ida_vuelta_simetrico": true,
+        "casos": "h, h/2, 3 CI SoC0, +-20% kappa/I_max, barrido ida-vuelta theta_al"
+      },
+      "utilidad": {
+        "cambia_decision": false,
+        "falsas_alertas_evitadas_7d": 0,
+        "horas_alerta_7d": 26,
+        "v_min_7d": 3.7779,
+        "unidad": "horas de alerta / V mínimo en semana húmeda UNIMAG"
+      }
+    },
+    "brisa-v1": {
+      "error": {
+        "valor": 0.0,
+        "umbral": 0.001,
+        "mae_vbat_vs_simulink": 0.00287,
+        "mae_yopt_vs_simulink": 0.2502,
+        "script": "tests/test_p3_4_metricas.py",
+        "def": "Error absoluto RK4 vs equilibrio analítico C* y MAE vs Simulink"
+      },
+      "tiempo": {
+        "t50_ms": 46.466,
+        "t95_ms": 46.816,
+        "t50_s": 0.046466,
+        "t95_s": 0.046816,
+        "n": 25
+      },
+      "robustez": {
+        "R": 1.0,
+        "N": 19,
+        "diff_h_h2_C": 0.057662,
+        "diff_h_h2_V": 0.000951,
+        "ida_vuelta_simetrico": true,
+        "casos": "h, h/2, 3 CI SoC0, +-20% kappa/I_max, barrido ida-vuelta theta_al"
+      },
+      "utilidad": {
+        "cambia_decision": true,
+        "falsas_alertas_evitadas_7d": 26,
+        "horas_alerta_7d": 0,
+        "v_min_7d": 3.84,
+        "unidad": "horas de alerta / V mínimo en semana húmeda UNIMAG"
+      }
+    },
+    "lit-Petters2007": {
+      "error": {
+        "valor": 0.0,
+        "umbral": 0.001,
+        "mae_vbat_vs_simulink": 0.00287,
+        "mae_yopt_vs_simulink": 0.2502,
+        "script": "tests/test_p3_4_metricas.py",
+        "def": "Error absoluto RK4 vs equilibrio analítico C* y MAE vs Simulink"
+      },
+      "tiempo": {
+        "t50_ms": 45.526,
+        "t95_ms": 47.095,
+        "t50_s": 0.045526,
+        "t95_s": 0.047095,
+        "n": 25
+      },
+      "robustez": {
+        "R": 1.0,
+        "N": 19,
+        "diff_h_h2_C": 0.057662,
+        "diff_h_h2_V": 0.000951,
+        "ida_vuelta_simetrico": true,
+        "casos": "h, h/2, 3 CI SoC0, +-20% kappa/I_max, barrido ida-vuelta theta_al"
+      },
+      "utilidad": {
+        "cambia_decision": false,
+        "falsas_alertas_evitadas_7d": 0,
+        "horas_alerta_7d": 26,
+        "v_min_7d": 3.7779,
+        "unidad": "horas de alerta / V mínimo en semana húmeda UNIMAG"
+      }
+    },
+    "lit-Manwell1993": {
+      "error": {
+        "valor": 0.0,
+        "umbral": 0.001,
+        "mae_vbat_vs_simulink": 0.00287,
+        "mae_yopt_vs_simulink": 0.2502,
+        "script": "tests/test_p3_4_metricas.py",
+        "def": "Error absoluto RK4 vs equilibrio analítico C* y MAE vs Simulink"
+      },
+      "tiempo": {
+        "t50_ms": 45.205,
+        "t95_ms": 46.3,
+        "t50_s": 0.045205,
+        "t95_s": 0.0463,
+        "n": 25
+      },
+      "robustez": {
+        "R": 1.0,
+        "N": 19,
+        "diff_h_h2_C": 0.057662,
+        "diff_h_h2_V": 0.000951,
+        "ida_vuelta_simetrico": true,
+        "casos": "h, h/2, 3 CI SoC0, +-20% kappa/I_max, barrido ida-vuelta theta_al"
+      },
+      "utilidad": {
+        "cambia_decision": true,
+        "falsas_alertas_evitadas_7d": 26,
+        "horas_alerta_7d": 0,
+        "v_min_7d": 3.84,
+        "unidad": "horas de alerta / V mínimo en semana húmeda UNIMAG"
+      }
+    }
+  },
+  "utilidad_umbrales": {
+    "unimag": [
+      {
+        "theta_ug_m3": 25,
+        "n_horas": 2804,
+        "episodios_reales_ge35": 70,
+        "falsas_alertas_v0": 263,
+        "falsas_alertas_v1": 0,
+        "episodios_reales_perdidos_v1": 0
+      },
+      {
+        "theta_ug_m3": 30,
+        "n_horas": 2804,
+        "episodios_reales_ge35": 70,
+        "falsas_alertas_v0": 237,
+        "falsas_alertas_v1": 0,
+        "episodios_reales_perdidos_v1": 0
+      },
+      {
+        "theta_ug_m3": 35,
+        "n_horas": 2804,
+        "episodios_reales_ge35": 70,
+        "falsas_alertas_v0": 192,
+        "falsas_alertas_v1": 0,
+        "episodios_reales_perdidos_v1": 0
+      },
+      {
+        "theta_ug_m3": 40,
+        "n_horas": 2804,
+        "episodios_reales_ge35": 70,
+        "falsas_alertas_v0": 157,
+        "falsas_alertas_v1": 0,
+        "episodios_reales_perdidos_v1": 37
+      },
+      {
+        "theta_ug_m3": 45,
+        "n_horas": 2804,
+        "episodios_reales_ge35": 70,
+        "falsas_alertas_v0": 135,
+        "falsas_alertas_v1": 0,
+        "episodios_reales_perdidos_v1": 56
+      }
+    ],
+    "tayrona": [
+      {
+        "theta_ug_m3": 25,
+        "n_horas": 2875,
+        "episodios_reales_ge35": 32,
+        "falsas_alertas_v0": 291,
+        "falsas_alertas_v1": 0,
+        "episodios_reales_perdidos_v1": 0
+      },
+      {
+        "theta_ug_m3": 30,
+        "n_horas": 2875,
+        "episodios_reales_ge35": 32,
+        "falsas_alertas_v0": 251,
+        "falsas_alertas_v1": 0,
+        "episodios_reales_perdidos_v1": 0
+      },
+      {
+        "theta_ug_m3": 35,
+        "n_horas": 2875,
+        "episodios_reales_ge35": 32,
+        "falsas_alertas_v0": 230,
+        "falsas_alertas_v1": 0,
+        "episodios_reales_perdidos_v1": 0
+      },
+      {
+        "theta_ug_m3": 40,
+        "n_horas": 2875,
+        "episodios_reales_ge35": 32,
+        "falsas_alertas_v0": 180,
+        "falsas_alertas_v1": 0,
+        "episodios_reales_perdidos_v1": 21
+      },
+      {
+        "theta_ug_m3": 45,
+        "n_horas": 2875,
+        "episodios_reales_ge35": 32,
+        "falsas_alertas_v0": 153,
+        "falsas_alertas_v1": 0,
+        "episodios_reales_perdidos_v1": 28
+      }
+    ]
+  },
+  "pendientes_trl5": {
+    "condensacion_gt97": null,
+    "degradacion_bateria_termica": null
+  }
+}
