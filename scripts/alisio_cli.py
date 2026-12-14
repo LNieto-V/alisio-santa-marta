@@ -27,6 +27,7 @@ import json
 import math
 import re
 import socketserver
+import subprocess
 import sys
 import time
 import unittest
@@ -552,48 +553,42 @@ def cmd_test(_args: argparse.Namespace) -> int:
 
 
 def cmd_package(_args: argparse.Namespace) -> None:
-    """Empaqueta el entregable offline completo en dist/MS26_E16_Alisio_<version>.zip."""
+    """Empaqueta el repositorio completo versionado (incluidas las 3 versiones de dashboard) en dist/."""
     DIST_DIR.mkdir(parents=True, exist_ok=True)
     zip_path = DIST_DIR / f"MS26_E16_Alisio_{VERSION_TAG}.zip"
-    files_to_pack = [
+    excluded_parts = {".git", ".venv", "node_modules", "dist", ".astro", ".netlify", "__pycache__"}
+    files_to_pack: List[Path] = []
+    try:
+        tracked = subprocess.check_output(["git", "ls-files", "-z"], cwd=BASE_DIR)
+        for rel in tracked.decode("utf-8").split("\0"):
+            if not rel:
+                continue
+            p = BASE_DIR / rel
+            if p.is_file() and not any(part in excluded_parts for part in p.parts):
+                files_to_pack.append(p)
+    except (subprocess.SubprocessError, OSError):
+        for p in sorted(BASE_DIR.rglob("*")):
+            if p.is_file() and p.suffix != ".zip" and not any(part in excluded_parts for part in p.parts):
+                files_to_pack.append(p)
+
+    # Asegurar que el HTML compilado más reciente y JSONs clave siempre estén incluidos
+    seen = {p.resolve() for p in files_to_pack}
+    for extra in [
         OUTPUT_HTML,
-        BASE_DIR / "README.md",
-        BASE_DIR / "BITACORA.md",
-        BASE_DIR / "CHANGELOG.md",
-        BASE_DIR / "AGENTS.md",
-        BASE_DIR / "netlify.toml",
-        BASE_DIR / "requirements.txt",
-        P3_DATA_DIR / "identidad.json",
-        P3_DATA_DIR / "metricas.json",
-        P3_DATA_DIR / "trl.json",
         P3_DATA_DIR / "validacion_campo_trl5.json",
         P3_DATA_DIR / "gemelo_trl6.json",
         P3_DATA_DIR / "modelo_continuo.json",
         P3_DATA_DIR / "pipeline_status.json",
-        P3_LIT_DIR / "referencias_MS26_E16.bib",
-        BASE_DIR / "p4_ciencia_abierta" / "identidad_y_proposito.md",
-        BASE_DIR / "p4_ciencia_abierta" / "declaracion_ia.md",
-        BASE_DIR / "p4_ciencia_abierta" / "pitch_20x20" / "Guion_Shark_Tank_PROTOPIA_E16.md",
-        BASE_DIR / "p4_ciencia_abierta" / "divulgacion" / "Alisio_OnePager_Divulgacion_E16.md",
-        BASE_DIR / "design-system" / "tokens.json",
-        BASE_DIR / "design-system" / "tokens.css",
-        BASE_DIR / "design-system" / "logo_alisio.svg",
-        BASE_DIR / "scripts" / "alisio_cli.py",
-    ]
-    files_to_pack.extend(sorted((BASE_DIR / "p1_modelo").glob("*.py")))
-    files_to_pack.extend(sorted((BASE_DIR / "tests").glob("test_*.py")))
-    web_excluded = {"node_modules", "dist", ".astro", ".netlify"}
-    web_dir = BASE_DIR / "alisio-web"
-    if web_dir.exists():
-        for p in sorted(web_dir.rglob("*")):
-            if p.is_file() and not any(part in web_excluded for part in p.parts):
-                files_to_pack.append(p)
+    ]:
+        if extra.exists() and extra.resolve() not in seen:
+            files_to_pack.append(extra)
+            seen.add(extra.resolve())
+
     with zipfile.ZipFile(zip_path, "w", compression=zipfile.ZIP_DEFLATED) as zf:
-        for p in files_to_pack:
-            if p.exists():
-                zf.write(p, arcname=str(p.relative_to(BASE_DIR)))
+        for p in sorted(files_to_pack):
+            zf.write(p, arcname=str(p.relative_to(BASE_DIR)))
     size_mb = zip_path.stat().st_size / (1024 * 1024)
-    print(f"[package] Empaquetado {zip_path} ({size_mb:.2f} MB)")
+    print(f"[package] Empaquetado {zip_path} ({len(files_to_pack)} archivos, {size_mb:.2f} MB)")
 
 
 def cmd_sync(args: argparse.Namespace) -> Dict[str, Any]:
