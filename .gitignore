@@ -48,3 +48,5 @@ dist/
 alisio-web/node_modules/
 alisio-web/dist/
 alisio-web/.astro/
+.netlify/
+alisio-web/.netlify/
