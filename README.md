@@ -1,44 +1,63 @@
-# Modelamiento y Simulación (MS 2026-II) — Maestría en Ingeniería
+# Paquete Técnico-científico M&S v1 · E16
 
-**Programa:** Maestría en Ingeniería — Universidad del Magdalena  
-**Materia:** Modelamiento y Simulación (`MS26-II`)  
-**Autor:** Luis Mateo Nieto Vargas (`lmnieto@unimagdalena.edu.co`)  
+**Curso:** Modelado y Simulación (`M&S 2.0` · `2026-II`) — Maestría en Ingeniería, Universidad del Magdalena  
+**Estudiante:** Luis Mateo Nieto Vargas (`E16` · `lmnieto@unimagdalena.edu.co`)  
+**Tríada:** T6 (`E09` María José Amézquita, `E16` Luis Nieto, `E10` Miguel Villamil) · **Bina:** `E16 + E02` (Camilo Ardila)  
+**Caso:** Nodo AIoT de PM2.5 con panel solar en Santa Marta: batería, humedad y regla de envío LoRaWAN  
 
 ---
 
-## Estructura del Repositorio
+## Pregunta Faro
+
+> ¿Cómo cambia la autonomía de la batería de un nodo de PM2.5 en Santa Marta al variar el umbral de transmisión por evento en noches húmedas (> 85 %), a partir de qué umbral el nodo entra en apagado o emite falsas alertas, para que el equipo de monitoreo del campus decida qué regla de envío programar en el ESP32-S3?
+
+- **Quién decide:** Equipo de monitoreo de calidad del aire del campus (regla de envío del ESP32-S3).
+- **Decisión que apoya:** Regla de envío que maximiza autonomía sin perder episodios reales de PM2.5.
+
+---
+
+## Arquitectura del Paquete Técnico-científico v1
 
 ```text
-~/ms_maestria/
-├── README.md                                  # Documentación general del repositorio
-├── .gitignore                                 # Reglas de exclusión (.venv, slprj, *.slxc, *.zip, LaTeX aux)
-├── requirements.txt                           # Dependencias Python (matplotlib, numpy)
-├── boveda_MS_2026-II/                         # Bóveda de conocimiento Obsidian (notas, grafo y scripts)
-├── modelo_semilla_MS26_S16/                   # Modelo semilla Simulink/MATLAB, análisis simbólico, atlas y reporte
-├── entregas/
-│   ├── MS26_S16_Entrega_V0/                   # Entrega V0 (reporte PDF, ficha, dashboard, LiveScript)
-│   └── ENTREGA_CONCURSO_E16/                  # Material de concurso E16 (Atlas congelado, PechaKucha, Tarjeta PRO)
-└── archivo/
-    └── boveda_MS_2026-II_v2.zip               # Respaldo comprimido de la bóveda (ignorado por Git)
+ms_maestria/
+├── README.md                  # Identidad, Pregunta Faro y mapa ecuación → función
+├── AGENTS.md                  # Arnés de codirección con IA y Capa P3
+├── BITACORA.md                # Registro cronológico de cambios y pruebas (OK/FALLA)
+├── CHANGELOG.md               # Versionado semántico (SemVer) del Paquete y Dashboard
+├── CITATION.cff               # Metadatos de citación (APA 7 / Zenodo)
+├── LICENSE                    # MIT (código) + CC BY 4.0 (textos y figuras)
+├── requirements.txt           # Dependencias Python
+├── data/                      # Fuente única de datos (reales SISAIRE + sintéticos)
+├── design-system/             # Logo, tokens de color/tipografía y plantillas
+├── p1_modelo/                 # P1 · Modelo + Roadmap de Evolución (registry M0, MATLAB, Simulink)
+├── p2_atlas/                  # P2 · Atlas de Simulación Dinámica (scripts y láminas A0–A5, V0–V2)
+├── p3_dashboard/              # P3 · Dashboard con Roadmap TRL (data/*.json, literatura, módulos)
+├── p4_ciencia_abierta/        # P4 · Portafolio de ciencia abierta (pitch 20×20, ponencia, declaración IA)
+├── tests/                     # Pruebas automáticas (registro, verificación ×2, artefactos)
+├── docs/                      # Ficha T0, Reporte V0 y fuentes LaTeX activas
+├── archivo/w1_historico/      # PDFs congelados entregados en Semana 1
+└── boveda_MS_2026-II/         # Bóveda de conocimiento Obsidian (108+ notas)
 ```
 
-> [!NOTE]
-> La carpeta `entregas/ENTREGA_CONCURSO_E16/MS26_E16_W1_Atlas_v0.1_2026-12-09/` es una copia congelada de la entrega oficial y no se modifica (ni se versionan sus archivos ZIP).
+---
+
+## Mapa Ecuación → Función (P1 · Modelo Semilla V0)
+
+| Componente del Modelo | Ecuación / Regla | Implementación |
+|---|---|---|
+| Concentración interior / cámara óptica | $dC/dt = p_a C_{\text{ext}} - \lambda C$ | [`MS26_E16_02_build_simulink.m`](p1_modelo/matlab/MS26_E16_02_build_simulink.m) |
+| Crecimiento higroscópico ($\kappa$-Köhler por tramos) | Factor $f(\text{RH})$ activado para $\text{RH} \ge 85\%$ ($\kappa$-Köhler) | [`MS26_E16_00_datos_y_entrenamiento.m`](p1_modelo/matlab/MS26_E16_00_datos_y_entrenamiento.m) |
+| Batería de dos tanques (KiBaM) | Estados $(q_1, q_2)$: carga disponible y retenida | [`MS26_E16_02_build_simulink.m`](p1_modelo/matlab/MS26_E16_02_build_simulink.m) / [`MS26_E16_Nodo_PM25_Semilla.slx`](p1_modelo/simulink/MS26_E16_Nodo_PM25_Semilla.slx) |
+| Corte y rearme del BMS (histéresis) | Relé de voltaje $3.30\text{ V} / 3.65\text{ V}$ | [`MS26_E16_02_build_simulink.m`](p1_modelo/matlab/MS26_E16_02_build_simulink.m) |
+| Relé de alerta LoRaWAN | Histéresis $35 / 32\ \mu\text{g/m}^3$ (`θ_alerta`) | [`MS26_E16_03_Atlas_codim1.m`](p2_atlas/scripts/MS26_E16_03_Atlas_codim1.m) |
+| Registro modular Python (M0) | `ModelVersion` + `REGISTRY` | [`p1_modelo/registry.py`](p1_modelo/registry.py) |
 
 ---
 
 ## Entorno Python
-
-Para ejecutar los scripts de la bóveda y generación de entregables HTML:
 
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
 ```
-
----
-
-## Procedencia e Historial
-
-El contenido de este repositorio proviene de `~/Proyectos/latex/05_asistencia_magma/` (estado consolidado hasta el commit `d3fffd5` en `~/Proyectos/latex`). El historial de commits previo a la separación se conserva íntegramente en `~/Proyectos/latex`.

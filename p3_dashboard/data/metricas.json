@@ -1,0 +1,29 @@
+{
+  "fecha": "2026-12-13",
+  "equipo": "Linux · Python 3.12 / MATLAB",
+  "versiones": {
+    "v0": {
+      "error": {
+        "valor": null,
+        "umbral": 0.01,
+        "script": "tests/test_verificacion_x2.py",
+        "def": "Error relativo en umbral crítico H_min y comparación Simulink vs ode45"
+      },
+      "tiempo": {
+        "t50_s": null,
+        "t95_s": null,
+        "n": 20
+      },
+      "robustez": {
+        "R": null,
+        "N": 200,
+        "casos": "h, h/2, 3 CI, ida-vuelta, +-20%"
+      },
+      "utilidad": {
+        "cambia_decision": null,
+        "arrepentimiento": null,
+        "unidad": "horas de autonomía / falsas alertas"
+      }
+    }
+  }
+}

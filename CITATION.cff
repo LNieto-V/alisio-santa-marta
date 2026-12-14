@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+message: "Si utilizas este paquete de modelado y simulación, por favor cítalo como se indica a continuación."
+title: "Paquete Técnico-científico M&S v1 (E16): Nodo AIoT de PM2.5 en Santa Marta — batería, humedad y regla de envío LoRaWAN"
+version: 0.1.0
+date-released: 2026-12-13
+authors:
+  - family-names: "Nieto Vargas"
+    given-names: "Luis Mateo"
+    email: "lmnieto@unimagdalena.edu.co"
+    affiliation: "Universidad del Magdalena — Maestría en Ingeniería"
+keywords:
+  - "PM2.5"
+  - "AIoT"
+  - "LoRaWAN"
+  - "KiBaM"
+  - "kappa-Kohler"
+  - "sistemas híbridos"
+  - "ESP32-S3"
+license: "MIT"

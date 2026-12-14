@@ -1,0 +1,28 @@
+{
+  "actual": 4,
+  "nota": "Lectura preliminar de Ficha T2: TRL 4 hoy -> meta Feria TRL 5.",
+  "evidencia": {
+    "1": "README.md#pregunta-faro",
+    "2": "p1_modelo/matlab/MS26_E16_02_build_simulink.m",
+    "3": "p2_atlas/laminas/V1_verificacion_simulink_vs_ode45.png",
+    "4": "data/reales/metricas_entrenamiento.csv"
+  },
+  "hitos": [
+    {
+      "trl": 5,
+      "entregable": "Validación de condensación extrema (RH > 97 %) y calibración con nodo real en entorno relevante",
+      "criterio": "Error de predicción y tasa de falsas alertas en noches húmedas verificados frente a mediciones de campo",
+      "fecha": "2026-12-19",
+      "riesgo": "Lluvias o ausencia de eventos > 97 % RH durante la ventana de prueba",
+      "recurso": "Horas-Mentor PROTOPIA (HMP) + datos de nodo en campus UNIMAG"
+    },
+    {
+      "trl": 6,
+      "entregable": "Sombra digital (Gemelo Digital Nivel 2) alimentada cada hora con PM2.5, RH y voltaje del nodo real",
+      "criterio": "Panel P3 operando con ingesta horaria continua y registro de alertas sin intervención manual",
+      "fecha": "2026-12-22",
+      "riesgo": "Latencia o desconexión LoRaWAN en campo",
+      "recurso": "Infraestructura de monitoreo del campus + enlace LoRaWAN"
+    }
+  ]
+}

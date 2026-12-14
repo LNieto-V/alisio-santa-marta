@@ -1,0 +1,10 @@
+{
+  "paquete": "[POR DEFINIR EN SPRINT 3]",
+  "dashboard": "[POR DEFINIR EN SPRINT 3]",
+  "codigo_estudiante": "E16",
+  "autor": "Luis Mateo Nieto Vargas",
+  "usuario": "Equipo de monitoreo de calidad del aire del campus (regla de envío del ESP32-S3)",
+  "decision": "Regla de envío LoRaWAN que maximiza autonomía sin perder episodios reales de PM2.5",
+  "proposito": "[POR DEFINIR EN SPRINT 2 — máx. 35 palabras]",
+  "respaldo": "un paquete M&S 2026-II · PROTOPIA"
+}
