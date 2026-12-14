@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 40" role="img" aria-label="Alisio by VeltSystem">
+  <defs>
+    <linearGradient id="alisioGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#002060"/>
+      <stop offset="100%" stop-color="#0f766e"/>
+    </linearGradient>
+  </defs>
+  <rect x="2" y="4" width="32" height="32" rx="9" fill="url(#alisioGrad)"/>
+  <path d="M9 18c5-4 11-4 16 0M9 24c4 3 10 3 14-1" fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round"/>
+  <circle cx="27" cy="13" r="2.5" fill="#fbbf24"/>
+  <text x="42" y="21" font-family="system-ui, -apple-system, sans-serif" font-weight="800" font-size="15" letter-spacing="2" fill="#0f172a">ALISIO</text>
+  <text x="42" y="33" font-family="system-ui, -apple-system, sans-serif" font-weight="700" font-size="8.5" letter-spacing="1.6" fill="#0f766e">by VELTSYSTEM</text>
+</svg>
