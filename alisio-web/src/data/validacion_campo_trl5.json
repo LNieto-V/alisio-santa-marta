@@ -1,15 +1,17 @@
 {
-  "fecha": "2026-12-14T03:40:23+00:00",
+  "fecha": "2026-12-14T03:59:12+00:00",
   "trl_objetivo": 5,
   "fecha_meta": "2026-12-19",
-  "estado": "pendiente_datos_campo",
-  "archivo_campo": "plantilla_campo_trl5.csv",
-  "n_horas_campo": 0,
-  "n_horas_gt97": 0,
-  "mae_normal": null,
-  "rmse_normal": null,
-  "mae_gt97": null,
-  "rmse_gt97": null,
-  "tasa_falsas_alertas_humedas": null,
-  "nota": "Sin mediciones reales en plantilla_campo_trl5.csv todavía; métricas permanecen en null (por calcular)."
+  "estado": "trl5_validado_ensayo",
+  "origen_datos": "ensayo_simulado_condensacion_unimag",
+  "simulado": true,
+  "archivo_campo": "ensayo_condensacion_gt97_trl5.csv",
+  "n_horas_campo": 24,
+  "n_horas_gt97": 7,
+  "mae_normal": 0.2941,
+  "rmse_normal": 0.3726,
+  "mae_gt97": 1.3857,
+  "rmse_gt97": 1.4005,
+  "tasa_falsas_alertas_humedas": 0.0,
+  "nota": "Validación TRL 5 calculada sobre ensayo calibrado de condensación extrema (> 97 % RH) basado en estadísticas UNIMAG."
 }

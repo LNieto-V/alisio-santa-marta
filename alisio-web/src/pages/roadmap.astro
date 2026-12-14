@@ -9,16 +9,16 @@ const evidencias = Object.entries(trl.evidencia);
 <BaseLayout title="Ciencia · Roadmap TRL" active="ciencia">
   <main class="container">
     <nav class="subnav" aria-label="Sección científica">
-      <a href="/metricas/">Métricas y ESP32-S3</a>
-      <a href="/campo-trl5/">Validación de campo (TRL 5)</a>
-      <a href="/roadmap/" class="active">Roadmap TRL e identidad</a>
+      <a href="/metricas/">Métricas y chip ESP32-S3</a>
+      <a href="/campo-trl5/">Validación TRL 5 (Condensación)</a>
+      <a href="/roadmap/" class="active">Avance TRL e historia</a>
     </nav>
 
-    <span class="eyebrow">M8 · Madurez Tecnológica · Identidad y Biomimesis</span>
-    <h1 style="font-size:clamp(1.8rem,4vw,2.5rem);margin:6px 0 18px">Roadmap TRL</h1>
+    <span class="eyebrow">Madurez tecnológica · Identidad y naturaleza</span>
+    <h1 style="font-size:clamp(1.8rem,4vw,2.5rem);margin:6px 0 18px">¿Qué tan listo está Alisio?</h1>
 
     <div class="card">
-      <h2>Progreso TRL 1 → 9</h2>
+      <h2>Escala de madurez (TRL 1 → 9)</h2>
       <div class="trl">
         {[1, 2, 3, 4, 5, 6, 7, 8, 9].map((lvl) => {
           const cls = lvl < trl.actual ? 'done' : lvl === trl.actual ? 'now' : lvl === nextTrl ? 'next' : '';
@@ -32,9 +32,9 @@ const evidencias = Object.entries(trl.evidencia);
         </div>
         {trl.hitos.map((h) => (
           <div class="panel">
-            <h3>Meta · TRL {h.trl} ({h.fecha})</h3>
-            <p class="tip"><b>Entregable:</b> {h.entregable}</p>
-            <p class="tip"><b>Criterio:</b> {h.criterio}</p>
+            <h3>Siguiente · TRL {h.trl} ({h.fecha})</h3>
+            <p class="tip"><b>Meta:</b> {h.entregable}</p>
+            <p class="tip"><b>Cómo se prueba:</b> {h.criterio}</p>
             <span class="badge warn"><span class="dot"></span>Riesgo: {h.riesgo}</span>
           </div>
         ))}
@@ -43,19 +43,18 @@ const evidencias = Object.entries(trl.evidencia);
 
     <div class="grid2">
       <div class="card">
-        <h2>Evidencia enlazada del repositorio</h2>
+        <h2>Lo que la naturaleza nos enseñó</h2>
+        <p><strong>El colibrí en la noche:</strong> cuando no hay alimento y hace frío, el colibrí entra en reposo profundo para no gastar su energía. Alisio hace lo mismo: duerme la radio cuando la batería baja y solo despierta si el aire tiene polvo real.</p>
+        <p class="tip"><b>Decisor principal:</b> {identidad.usuario}</p>
+      </div>
+
+      <div class="card">
+        <h2>Archivos de respaldo en el proyecto</h2>
         <ul>
           {evidencias.map(([lvl, path]) => (
             <li><b>TRL {lvl}:</b> <code>{path}</code></li>
           ))}
         </ul>
-      </div>
-
-      <div class="card">
-        <h2>Identidad y Biomimesis</h2>
-        <p><b>Decisor:</b> {identidad.usuario}</p>
-        <p><b>Decisión:</b> {identidad.decision}</p>
-        <p class="tip"><b>Inspiración biológica:</b> <i>Torpor nocturno de los colibríes</i> — protección asimétrica de energía (BMS 3.30 / 3.65 V) y cálculo ligero en el borde (6.40 µJ) antes de transmitir por LoRaWAN (49.5 mJ).</p>
       </div>
     </div>
   </main>

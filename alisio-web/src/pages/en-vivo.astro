@@ -8,9 +8,9 @@ import gemeloTrl6 from '../data/gemelo_trl6.json';
   <main class="container">
     <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:22px">
       <div>
-        <span class="eyebrow">SISAIRE Santa Marta · Tiempo real</span>
-        <h1 style="font-size:clamp(1.8rem,4vw,2.5rem);margin:6px 0">El aire en Santa Marta hoy</h1>
-        <p class="tip" style="margin:0">Lecturas oficiales de CORPAMAG / IDEAM comparadas con lo que marcaría un sensor sin filtro de humedad.</p>
+        <span class="eyebrow">Estaciones de Santa Marta · Tiempo real</span>
+        <h1 style="font-size:clamp(1.8rem,4vw,2.5rem);margin:6px 0">El aire en la bahía hoy</h1>
+        <p class="tip" style="margin:0">Lecturas oficiales de SISAIRE comparadas con lo que marcaría un sensor sin filtro de humedad.</p>
       </div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
         <select id="sel_station" style="padding:9px 14px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-weight:600">
@@ -18,8 +18,8 @@ import gemeloTrl6 from '../data/gemelo_trl6.json';
           <option value="TAYRONA">TAYRONA</option>
         </select>
         <select id="sel_hours" style="padding:9px 14px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-weight:600">
-          <option value="48">48 h</option>
-          <option value="120" selected>120 h</option>
+          <option value="48">48 horas</option>
+          <option value="120" selected>120 horas</option>
           <option value="168">7 días</option>
         </select>
         <button id="btn_fetch_live" class="btn pri">Actualizar</button>
@@ -28,7 +28,7 @@ import gemeloTrl6 from '../data/gemelo_trl6.json';
 
     <div class="card">
       <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px">
-        <h2 style="margin:0">Aire real frente a lectura inflada por humedad</h2>
+        <h2 style="margin:0">Aire real frente a lectura inflada por niebla</h2>
         <span id="live_status_pill" class="badge"><span class="dot pulse"></span>Listo</span>
       </div>
       <svg id="svg_live" class="chart" viewBox="0 0 960 250" role="img" aria-label="Serie horaria SISAIRE en vivo"></svg>
@@ -38,45 +38,49 @@ import gemeloTrl6 from '../data/gemelo_trl6.json';
     <div class="card">
       <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px">
         <div>
-          <span class="eyebrow">Sombra Digital Nivel 2 · Meta TRL 6</span>
+          <span class="eyebrow">Sombra Digital · Meta TRL 6</span>
           <h2 style="margin:2px 0 0">Estado del nodo solar (<code class="mono">{gemeloTrl6.device_id}</code>)</h2>
         </div>
         <span id="twin_link_badge" class="badge warn"><span class="dot"></span>{gemeloTrl6.estado_enlace}</span>
       </div>
       <div class="grid4" style="margin-bottom:16px">
         <div class="kpi"><small>Paquetes recibidos</small><strong id="twin_count">{gemeloTrl6.total_paquetes}</strong></div>
-        <div class="kpi"><small>Alertas reales</small><strong id="twin_real">{gemeloTrl6.resumen_alertas.alertas_reales}</strong></div>
-        <div class="kpi"><small>Falsas bloqueadas</small><strong id="twin_blocked">{gemeloTrl6.resumen_alertas.falsas_bloqueadas}</strong></div>
-        <div class="kpi"><small>Cortes BMS</small><strong id="twin_bms">{gemeloTrl6.resumen_alertas.cortes_bms}</strong></div>
+        <div class="kpi"><small>Alertas reales enviadas</small><strong id="twin_real">{gemeloTrl6.resumen_alertas.alertas_reales}</strong></div>
+        <div class="kpi"><small>Falsas alertas bloqueadas</small><strong id="twin_blocked">{gemeloTrl6.resumen_alertas.falsas_bloqueadas}</strong></div>
+        <div class="kpi"><small>Descansos de batería (BMS)</small><strong id="twin_bms">{gemeloTrl6.resumen_alertas.cortes_bms}</strong></div>
       </div>
-      <table>
-        <thead><tr><th>Hora</th><th>Sensor crudo</th><th>Humedad</th><th>Brisa</th><th>Decisión</th></tr></thead>
-        <tbody id="tbl_twin_log"></tbody>
-      </table>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Hora</th><th>Lectura cruda</th><th>Humedad</th><th>Filtro Brisa</th><th>Decisión del nodo</th></tr></thead>
+          <tbody id="tbl_twin_log"></tbody>
+        </table>
+      </div>
     </div>
 
     <details class="drawer">
-      <summary>Herramientas técnicas: Auto-entrenamiento Ridge-ARX, reproductor 168 h y prueba LoRaWAN</summary>
+      <summary>Para jóvenes investigadores: modelo continuo, reproductor semanal y prueba de nodo</summary>
       <div class="drawer-body">
         <div class="grid2">
           <div>
-            <h3>Auto-entrenamiento continuo en el navegador</h3>
-            <p class="tip">Entrena <code>Ridge-ARX (t+1h)</code> con los datos reales descargados.</p>
+            <h3>Auto-entrenamiento en tu navegador</h3>
+            <p class="tip">Entrena el predictor de la próxima hora con los datos reales recién descargados.</p>
             <button id="btn_train_live" class="btn pri" style="margin-bottom:12px">Auto-entrenar ahora</button>
             <div class="grid3" style="margin-bottom:12px">
-              <div class="kpi"><small>MAE Test</small><strong id="tr_mae">{modeloContinuo.metricas.UNIMAG_Test.mae}</strong></div>
-              <div class="kpi"><small>R² Test</small><strong id="tr_r2">{modeloContinuo.metricas.UNIMAG_Test.r2}</strong></div>
-              <div class="kpi"><small>Siguiente hora</small><strong id="tr_next">–</strong></div>
+              <div class="kpi"><small>Error promedio (MAE)</small><strong id="tr_mae">{modeloContinuo.metricas.UNIMAG_Test.mae}</strong></div>
+              <div class="kpi"><small>Ajuste (R²)</small><strong id="tr_r2">{modeloContinuo.metricas.UNIMAG_Test.r2}</strong></div>
+              <div class="kpi"><small>Próxima hora</small><strong id="tr_next">–</strong></div>
             </div>
             <p id="tr_decision" class="tip"></p>
-            <table>
-              <thead><tr><th>Fecha/Hora</th><th>PM<sub>2.5</sub></th><th>RH (%)</th><th>Óptico</th></tr></thead>
-              <tbody id="tbl_recent_rows"></tbody>
-            </table>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Fecha/Hora</th><th>PM<sub>2.5</sub></th><th>RH (%)</th><th>Óptico</th></tr></thead>
+                <tbody id="tbl_recent_rows"></tbody>
+              </table>
+            </div>
           </div>
 
           <div>
-            <h3>Reproductor semanal (168 h) y envío de paquete [ENSAYO]</h3>
+            <h3>Reproductor semanal (168 h) y envío de prueba</h3>
             <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px">
               <button id="p_play" class="btn">Reproducir</button>
               <button id="p_reset" class="btn">Reiniciar</button>
@@ -84,20 +88,19 @@ import gemeloTrl6 from '../data/gemelo_trl6.json';
             </div>
             <input id="p_slider" type="range" min="0" max="168" value="0" style="width:100%;accent-color:var(--accent);margin-bottom:10px" />
             <div class="grid2" style="margin-bottom:10px">
-              <div class="kpi"><small>Real / Óptico</small><strong id="p_pm">–</strong></div>
-              <div class="kpi"><small>Batería KiBaM</small><strong id="p_vbat">–</strong><div class="bat-bar"><div id="p_bat_fill" class="bat-fill" style="width:70%"></div></div></div>
+              <div class="kpi"><small>Aire real / Óptico</small><strong id="p_pm">–</strong></div>
+              <div class="kpi"><small>Batería solar</small><strong id="p_vbat">–</strong><div class="bat-bar"><div id="p_bat_fill" class="bat-fill" style="width:70%"></div></div></div>
             </div>
             <p id="p_verdict" class="tip"></p>
 
             <div class="panel" style="margin-top:14px">
-              <h3>Simular paquete LoRaWAN [ENSAYO]</h3>
+              <h3>Simular un paquete de campo [ENSAYO]</h3>
               <div class="grid3" style="margin-bottom:10px">
                 <div class="ctrl"><label for="tw_pm">PM crudo</label><input id="tw_pm" type="number" value="42" step="1" /></div>
                 <div class="ctrl"><label for="tw_rh">RH (%)</label><input id="tw_rh" type="number" value="93" step="1" /></div>
-                <div class="ctrl"><label for="tw_vb">V_bat (V)</label><input id="tw_vb" type="number" value="3.78" step="0.05" /></div>
+                <div class="ctrl"><label for="tw_vb">Voltaje (V)</label><input id="tw_vb" type="number" value="3.78" step="0.05" /></div>
               </div>
               <button id="btn_send_pkt" class="btn pri">Enviar paquete de ensayo</button>
-              <p class="tip only-science" style="margin:10px 0 0"><code>POST /api/telemetry</code> · <code>&#123;"device_id":"alisio-unimag-01","pm25_raw":42,"rh_pct":93,"v_bat":3.78&#125;</code></p>
             </div>
           </div>
         </div>
@@ -113,132 +116,143 @@ import gemeloTrl6 from '../data/gemelo_trl6.json';
     import { fetchLiveSisaire, gFactor, type HourlyPoint, type StationId } from '../lib/sisaire';
     import { trainRidgeArxLive } from '../lib/ridgeArx';
 
-    const { initVentana, initTwin } = (window as any).__ALISIO_INIT__;
-    let currentSeries: HourlyPoint[] = [];
-    let bestMae: number | null = null;
-    let twinState = initTwin;
+    let playerTimer: any = null;
+    document.addEventListener('astro:before-swap', () => {
+      if (playerTimer) { clearInterval(playerTimer); playerTimer = null; }
+    });
 
-    function renderTwin(st: any) {
-      twinState = st;
-      const badge = document.getElementById('twin_link_badge')!;
-      badge.className = 'badge ' + (st.estado_enlace === 'en_linea' ? '' : 'warn');
-      badge.innerHTML = `<span class="dot"></span>${st.estado_enlace}`;
-      document.getElementById('twin_count')!.textContent = String(st.total_paquetes);
-      document.getElementById('twin_real')!.textContent = String(st.resumen_alertas.alertas_reales);
-      document.getElementById('twin_blocked')!.textContent = String(st.resumen_alertas.falsas_bloqueadas);
-      document.getElementById('twin_bms')!.textContent = String(st.resumen_alertas.cortes_bms);
-      const rows = [...(st.recientes || [])].slice(-6).reverse();
-      document.getElementById('tbl_twin_log')!.innerHTML = rows.length
-        ? rows.map((r: any) => `<tr><td class="mono">${String(r.timestamp).slice(11, 16) || r.timestamp}</td><td class="mono">${r.pm25_raw}</td><td class="mono">${r.rh_pct}%</td><td class="mono">${r.pm25_corregido}</td><td><span class="badge ${r.decision === 'alerta_real' ? 'bad' : r.decision === 'falsa_bloqueada' ? 'warn' : ''}">${r.decision}${r.simulado ? ' [SIM]' : ''}</span></td></tr>`).join('')
-        : '<tr><td colspan="5" class="tip">Sin paquetes recibidos todavía; abre las herramientas técnicas para enviar un ensayo o conecta el ESP32-S3.</td></tr>';
-    }
+    function initEnVivo() {
+      const svgLive = document.getElementById('svg_live');
+      if (!svgLive) return;
 
-    document.getElementById('btn_send_pkt')?.addEventListener('click', () => {
-      const pmRaw = Number((document.getElementById('tw_pm') as HTMLInputElement).value);
-      const rh = Number((document.getElementById('tw_rh') as HTMLInputElement).value);
-      const vBat = Number((document.getElementById('tw_vb') as HTMLInputElement).value);
-      const pmCorr = Math.round((pmRaw / Math.max(gFactor(rh), 1e-6)) * 100) / 100;
-      const decision = pmCorr >= 35 ? 'alerta_real' : pmRaw >= 35 ? 'falsa_bloqueada' : 'reposo';
-      renderTwin({
-        ...twinState,
-        estado_enlace: 'en_linea',
-        total_paquetes: (twinState.total_paquetes || 0) + 1,
-        resumen_alertas: {
-          alertas_reales: (twinState.resumen_alertas?.alertas_reales || 0) + (decision === 'alerta_real' ? 1 : 0),
-          falsas_bloqueadas: (twinState.resumen_alertas?.falsas_bloqueadas || 0) + (decision === 'falsa_bloqueada' ? 1 : 0),
-          cortes_bms: (twinState.resumen_alertas?.cortes_bms || 0) + (vBat <= 3.3 ? 1 : 0),
-        },
-        recientes: [...(twinState.recientes || []), { timestamp: new Date().toISOString(), pm25_raw: pmRaw, rh_pct: rh, pm25_corregido: pmCorr, v_bat: vBat, decision, simulado: true }],
+      const { initVentana, initTwin } = (window as any).__ALISIO_INIT__;
+      let currentSeries: HourlyPoint[] = [];
+      let bestMae: number | null = null;
+      let twinState = initTwin;
+
+      function renderTwin(st: any) {
+        twinState = st;
+        const badge = document.getElementById('twin_link_badge')!;
+        badge.className = 'badge ' + (st.estado_enlace === 'en_linea' ? '' : 'warn');
+        badge.innerHTML = `<span class="dot"></span>${st.estado_enlace}`;
+        document.getElementById('twin_count')!.textContent = String(st.total_paquetes);
+        document.getElementById('twin_real')!.textContent = String(st.resumen_alertas.alertas_reales);
+        document.getElementById('twin_blocked')!.textContent = String(st.resumen_alertas.falsas_bloqueadas);
+        document.getElementById('twin_bms')!.textContent = String(st.resumen_alertas.cortes_bms);
+        const rows = [...(st.recientes || [])].slice(-6).reverse();
+        document.getElementById('tbl_twin_log')!.innerHTML = rows.length
+          ? rows.map((r: any) => `<tr><td class="mono">${String(r.timestamp).slice(11, 16) || r.timestamp}</td><td class="mono">${r.pm25_raw}</td><td class="mono">${r.rh_pct}%</td><td class="mono">${r.pm25_corregido}</td><td><span class="badge ${r.decision === 'alerta_real' ? 'bad' : r.decision === 'falsa_bloqueada' ? 'warn' : ''}">${r.decision}${r.simulado ? ' [SIM]' : ''}</span></td></tr>`).join('')
+          : '<tr><td colspan="5" class="tip">Sin paquetes recibidos todavía; abre el panel de abajo para enviar un ensayo.</td></tr>';
+      }
+
+      document.getElementById('btn_send_pkt')?.addEventListener('click', () => {
+        const pmRaw = Number((document.getElementById('tw_pm') as HTMLInputElement).value);
+        const rh = Number((document.getElementById('tw_rh') as HTMLInputElement).value);
+        const vBat = Number((document.getElementById('tw_vb') as HTMLInputElement).value);
+        const pmCorr = Math.round((pmRaw / Math.max(gFactor(rh), 1e-6)) * 100) / 100;
+        const decision = pmCorr >= 35 ? 'alerta_real' : pmRaw >= 35 ? 'falsa_bloqueada' : 'reposo';
+        renderTwin({
+          ...twinState,
+          estado_enlace: 'en_linea',
+          total_paquetes: (twinState.total_paquetes || 0) + 1,
+          resumen_alertas: {
+            alertas_reales: (twinState.resumen_alertas?.alertas_reales || 0) + (decision === 'alerta_real' ? 1 : 0),
+            falsas_bloqueadas: (twinState.resumen_alertas?.falsas_bloqueadas || 0) + (decision === 'falsa_bloqueada' ? 1 : 0),
+            cortes_bms: (twinState.resumen_alertas?.cortes_bms || 0) + (vBat <= 3.3 ? 1 : 0),
+          },
+          recientes: [...(twinState.recientes || []), { timestamp: new Date().toISOString(), pm25_raw: pmRaw, rh_pct: rh, pm25_corregido: pmCorr, v_bat: vBat, decision, simulado: true }],
+        });
       });
-    });
-    renderTwin(twinState);
+      renderTwin(twinState);
 
-    function renderChart(pts: HourlyPoint[]) {
-      const valid = pts.filter((p) => p.pm25 !== null);
-      const svg = document.getElementById('svg_live')!;
-      if (!valid.length) return;
-      const W = 960, H = 250, L = 46, R = 18, T = 24, B = 28;
-      const maxY = Math.max(55, ...valid.map((p) => (p.pm25 ?? 0) * gFactor(p.rh_pct ?? 75)));
-      const x = (i: number) => L + (i / Math.max(valid.length - 1, 1)) * (W - L - R);
-      const y = (v: number) => H - B - (Math.min(v, maxY) / maxY) * (H - T - B);
-      const pReal = valid.map((p, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)},${y(p.pm25!).toFixed(1)}`).join(' ');
-      const pOpt = valid.map((p, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)},${y(p.pm25! * gFactor(p.rh_pct ?? 75)).toFixed(1)}`).join(' ');
-      const y35 = y(35).toFixed(1);
-      svg.innerHTML = `
-        <line x1="${L}" y1="${y35}" x2="${W - R}" y2="${y35}" stroke="#C24D2C" stroke-dasharray="5,4"/>
-        <text x="${W - R - 4}" y="${Number(y35) - 5}" font-size="11" fill="#C24D2C" text-anchor="end">Umbral 35 µg/m³</text>
-        <path d="${pOpt}" fill="none" stroke="#B97D1E" stroke-width="1.8"/>
-        <path d="${pReal}" fill="none" stroke="#146C78" stroke-width="2.4"/>
-        <text x="${L + 6}" y="16" font-size="12" fill="#146C78" font-weight="700">― PM2.5 real (SISAIRE)</text>
-        <text x="${L + 170}" y="16" font-size="12" fill="#B97D1E" font-weight="700">― Lectura inflada por humedad</text>
-      `;
-      document.getElementById('tbl_recent_rows')!.innerHTML = [...valid].slice(-6).reverse()
-        .map((r) => `<tr><td class="mono">${r.timestamp.slice(0, 16)}</td><td class="mono">${r.pm25!.toFixed(2)}</td><td class="mono">${r.rh_pct !== null ? r.rh_pct.toFixed(1) : '–'}</td><td class="mono">${(r.pm25! * gFactor(r.rh_pct ?? 75)).toFixed(2)}</td></tr>`)
-        .join('');
-    }
-
-    async function loadLive() {
-      const btn = document.getElementById('btn_fetch_live') as HTMLButtonElement;
-      const pill = document.getElementById('live_status_pill')!;
-      const st = (document.getElementById('sel_station') as HTMLSelectElement).value as StationId;
-      const hrs = Number((document.getElementById('sel_hours') as HTMLSelectElement).value);
-      btn.disabled = true;
-      pill.innerHTML = '<span class="dot pulse"></span>Consultando';
-      try {
-        currentSeries = await fetchLiveSisaire(st, hrs);
-        renderChart(currentSeries);
-        const last = currentSeries[currentSeries.length - 1];
-        document.getElementById('live_meta')!.textContent = `Estación ${st} · ${currentSeries.length} horas · Último dato: ${last?.timestamp ?? '–'}`;
-        pill.className = 'badge';
-        pill.innerHTML = `<span class="dot pulse"></span>En línea · ${st}`;
-      } catch {
-        pill.className = 'badge warn';
-        pill.innerHTML = '<span class="dot"></span>Caché local';
-        currentSeries = initVentana.map((r: any) => ({ timestamp: `Hora ${r.t_h}`, pm25: r.pm25_sisaire, rh_pct: r.rh_pct, temp_c: r.temp_c, rglobal_wm2: r.rglobal_wm2, vviento_ms: r.vviento_ms }));
-        renderChart(currentSeries);
-      } finally {
-        btn.disabled = false;
+      function renderChart(pts: HourlyPoint[]) {
+        const valid = pts.filter((p) => p.pm25 !== null);
+        if (!valid.length) return;
+        const W = 960, H = 250, L = 46, R = 18, T = 24, B = 28;
+        const maxY = Math.max(55, ...valid.map((p) => (p.pm25 ?? 0) * gFactor(p.rh_pct ?? 75)));
+        const x = (i: number) => L + (i / Math.max(valid.length - 1, 1)) * (W - L - R);
+        const y = (v: number) => H - B - (Math.min(v, maxY) / maxY) * (H - T - B);
+        const pReal = valid.map((p, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)},${y(p.pm25!).toFixed(1)}`).join(' ');
+        const pOpt = valid.map((p, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)},${y(p.pm25! * gFactor(p.rh_pct ?? 75)).toFixed(1)}`).join(' ');
+        const y35 = y(35).toFixed(1);
+        svgLive!.innerHTML = `
+          <line x1="${L}" y1="${y35}" x2="${W - R}" y2="${y35}" stroke="#C24D2C" stroke-dasharray="5,4"/>
+          <text x="${W - R - 4}" y="${Number(y35) - 5}" font-size="11" fill="#C24D2C" text-anchor="end">Umbral 35 µg/m³</text>
+          <path d="${pOpt}" fill="none" stroke="#B97D1E" stroke-width="1.8"/>
+          <path d="${pReal}" fill="none" stroke="#146C78" stroke-width="2.4"/>
+          <text x="${L + 6}" y="16" font-size="12" fill="#146C78" font-weight="700">― PM2.5 real (SISAIRE)</text>
+          <text x="${L + 170}" y="16" font-size="12" fill="#B97D1E" font-weight="700">― Lectura inflada por humedad</text>
+        `;
+        document.getElementById('tbl_recent_rows')!.innerHTML = [...valid].slice(-6).reverse()
+          .map((r) => `<tr><td class="mono">${r.timestamp.slice(0, 16)}</td><td class="mono">${r.pm25!.toFixed(2)}</td><td class="mono">${r.rh_pct !== null ? r.rh_pct.toFixed(1) : '–'}</td><td class="mono">${(r.pm25! * gFactor(r.rh_pct ?? 75)).toFixed(2)}</td></tr>`)
+          .join('');
       }
-    }
 
-    document.getElementById('btn_fetch_live')?.addEventListener('click', loadLive);
-    document.getElementById('btn_train_live')?.addEventListener('click', () => {
-      try {
-        const res = trainRidgeArxLive(currentSeries, bestMae);
-        if (res.decision === 'promovido') bestMae = res.maeTest;
-        document.getElementById('tr_mae')!.textContent = `${res.maeTest.toFixed(3)}`;
-        document.getElementById('tr_r2')!.textContent = `${res.r2Test.toFixed(3)}`;
-        document.getElementById('tr_next')!.textContent = res.nextPredPm25 !== null ? `${res.nextPredPm25.toFixed(2)} µg/m³` : '–';
-        document.getElementById('tr_decision')!.textContent = `Entrenado con ${res.nTrain} train / ${res.nTest} test · ${res.decision}`;
-      } catch (e: any) {
-        document.getElementById('tr_decision')!.textContent = e.message;
+      async function loadLive() {
+        const btn = document.getElementById('btn_fetch_live') as HTMLButtonElement;
+        const pill = document.getElementById('live_status_pill')!;
+        const st = (document.getElementById('sel_station') as HTMLSelectElement).value as StationId;
+        const hrs = Number((document.getElementById('sel_hours') as HTMLSelectElement).value);
+        btn.disabled = true;
+        pill.innerHTML = '<span class="dot pulse"></span>Consultando';
+        try {
+          currentSeries = await fetchLiveSisaire(st, hrs);
+          renderChart(currentSeries);
+          const last = currentSeries[currentSeries.length - 1];
+          document.getElementById('live_meta')!.textContent = `Estación ${st} · ${currentSeries.length} horas · Último dato: ${last?.timestamp ?? '–'}`;
+          pill.className = 'badge';
+          pill.innerHTML = `<span class="dot pulse"></span>En línea · ${st}`;
+        } catch {
+          pill.className = 'badge warn';
+          pill.innerHTML = '<span class="dot"></span>Caché local';
+          currentSeries = initVentana.map((r: any) => ({ timestamp: `Hora ${r.t_h}`, pm25: r.pm25_sisaire, rh_pct: r.rh_pct, temp_c: r.temp_c, rglobal_wm2: r.rglobal_wm2, vviento_ms: r.vviento_ms }));
+          renderChart(currentSeries);
+        } finally {
+          btn.disabled = false;
+        }
       }
-    });
-    loadLive();
 
-    let idx = 0, timer: any = null;
-    function drawPlayer(i: number) {
-      idx = Math.max(0, Math.min(i, initVentana.length - 1));
-      const r = initVentana[idx];
-      (document.getElementById('p_slider') as HTMLInputElement).value = String(idx);
-      document.getElementById('p_clock')!.innerHTML = `<span class="dot"></span>Hora ${r.t_h} / 168`;
-      document.getElementById('p_pm')!.textContent = `${r.pm25_sisaire.toFixed(1)} / ${r.pm25_optico.toFixed(1)} µg/m³`;
-      document.getElementById('p_vbat')!.textContent = `${r.v_bat.toFixed(2)} V`;
-      (document.getElementById('p_bat_fill') as HTMLElement).style.width = `${Math.max(0, Math.min(100, ((r.v_bat - 3.0) / 1.2) * 100)).toFixed(0)}%`;
-      document.getElementById('p_verdict')!.textContent =
-        r.pm25_sisaire >= 35 ? 'Alerta real · transmitiendo LoRaWAN' : r.pm25_optico >= 35 ? `Falsa alerta por humedad bloqueada (${r.rh_pct.toFixed(0)} %)` : 'Aire limpio · radio en reposo';
-    }
-    document.getElementById('p_slider')?.addEventListener('input', (e) => drawPlayer(Number((e.target as HTMLInputElement).value)));
-    document.getElementById('p_play')?.addEventListener('click', () => {
-      const b = document.getElementById('p_play')!;
-      if (timer) { clearInterval(timer); timer = null; b.textContent = 'Reproducir'; return; }
-      b.textContent = 'Pausar';
-      timer = setInterval(() => drawPlayer((idx + 1) % initVentana.length), 100);
-    });
-    document.getElementById('p_reset')?.addEventListener('click', () => {
-      if (timer) { clearInterval(timer); timer = null; document.getElementById('p_play')!.textContent = 'Reproducir'; }
+      document.getElementById('btn_fetch_live')?.addEventListener('click', loadLive);
+      document.getElementById('btn_train_live')?.addEventListener('click', () => {
+        try {
+          const res = trainRidgeArxLive(currentSeries, bestMae);
+          if (res.decision === 'promovido') bestMae = res.maeTest;
+          document.getElementById('tr_mae')!.textContent = `${res.maeTest.toFixed(3)}`;
+          document.getElementById('tr_r2')!.textContent = `${res.r2Test.toFixed(3)}`;
+          document.getElementById('tr_next')!.textContent = res.nextPredPm25 !== null ? `${res.nextPredPm25.toFixed(2)} µg/m³` : '–';
+          document.getElementById('tr_decision')!.textContent = `Entrenado con ${res.nTrain} train / ${res.nTest} test · ${res.decision}`;
+        } catch (e: any) {
+          document.getElementById('tr_decision')!.textContent = e.message;
+        }
+      });
+      loadLive();
+
+      let idx = 0;
+      function drawPlayer(i: number) {
+        idx = Math.max(0, Math.min(i, initVentana.length - 1));
+        const r = initVentana[idx];
+        (document.getElementById('p_slider') as HTMLInputElement).value = String(idx);
+        document.getElementById('p_clock')!.innerHTML = `<span class="dot"></span>Hora ${r.t_h} / 168`;
+        document.getElementById('p_pm')!.textContent = `${r.pm25_sisaire.toFixed(1)} / ${r.pm25_optico.toFixed(1)} µg/m³`;
+        document.getElementById('p_vbat')!.textContent = `${r.v_bat.toFixed(2)} V`;
+        (document.getElementById('p_bat_fill') as HTMLElement).style.width = `${Math.max(0, Math.min(100, ((r.v_bat - 3.0) / 1.2) * 100)).toFixed(0)}%`;
+        document.getElementById('p_verdict')!.textContent =
+          r.pm25_sisaire >= 35 ? 'Alerta real · transmitiendo LoRaWAN' : r.pm25_optico >= 35 ? `Falsa alerta por humedad bloqueada (${r.rh_pct.toFixed(0)} %)` : 'Aire limpio · radio en reposo';
+      }
+      document.getElementById('p_slider')?.addEventListener('input', (e) => drawPlayer(Number((e.target as HTMLInputElement).value)));
+      document.getElementById('p_play')?.addEventListener('click', () => {
+        const b = document.getElementById('p_play')!;
+        if (playerTimer) { clearInterval(playerTimer); playerTimer = null; b.textContent = 'Reproducir'; return; }
+        b.textContent = 'Pausar';
+        playerTimer = setInterval(() => drawPlayer((idx + 1) % initVentana.length), 100);
+      });
+      document.getElementById('p_reset')?.addEventListener('click', () => {
+        if (playerTimer) { clearInterval(playerTimer); playerTimer = null; document.getElementById('p_play')!.textContent = 'Reproducir'; }
+        drawPlayer(0);
+      });
       drawPlayer(0);
-    });
-    drawPlayer(0);
+    }
+
+    document.addEventListener('astro:page-load', initEnVivo);
   </script>
 </BaseLayout>

@@ -5,88 +5,96 @@ import simulaciones from '../data/simulaciones.json';
 
 const mV1 = metricas.versiones['brisa-v1'];
 const versiones = Object.entries(metricas.versiones);
-const pendientes = Object.entries(metricas.pendientes_trl5);
 ---
 <BaseLayout title="Ciencia · Métricas" active="ciencia">
   <main class="container">
     <nav class="subnav" aria-label="Sección científica">
-      <a href="/metricas/" class="active">Métricas y ESP32-S3</a>
-      <a href="/campo-trl5/">Validación de campo (TRL 5)</a>
-      <a href="/roadmap/">Roadmap TRL e identidad</a>
+      <a href="/metricas/" class="active">Métricas y chip ESP32-S3</a>
+      <a href="/campo-trl5/">Validación TRL 5 (Condensación)</a>
+      <a href="/roadmap/">Avance TRL e historia</a>
     </nav>
 
     <span class="eyebrow">Evidencia cuantitativa · M7</span>
-    <h1 style="font-size:clamp(1.8rem,4vw,2.5rem);margin:6px 0 18px">Métricas de desempeño</h1>
+    <h1 style="font-size:clamp(1.8rem,4vw,2.5rem);margin:6px 0 18px">Cómo medimos si Alisio funciona</h1>
 
     <div class="grid4" style="margin-bottom:20px">
-      <div class="kpi"><small>Error analítico RK4 (vs C*)</small><strong>{mV1.error.valor}</strong></div>
-      <div class="kpi"><small>Tiempo mediana / p95</small><strong>{mV1.tiempo.t50_ms} / {mV1.tiempo.t95_ms} ms</strong></div>
-      <div class="kpi"><small>Robustez R ({mV1.robustez.N} casos)</small><strong>{mV1.robustez.R}</strong></div>
-      <div class="kpi"><small>MAE V<sub>bat</sub> vs Simulink</small><strong>{mV1.error.mae_vbat_vs_simulink} V</strong></div>
+      <div class="kpi"><small>Error frente a fórmula exacta</small><strong>{mV1.error.valor}</strong></div>
+      <div class="kpi"><small>Tiempo de cálculo (mediana)</small><strong>{mV1.tiempo.t50_ms} ms</strong></div>
+      <div class="kpi"><small>Pruebas superadas ({mV1.robustez.N} casos)</small><strong>{mV1.robustez.R * 100} %</strong></div>
+      <div class="kpi"><small>Error en condensación (&gt;97 % RH, ensayo)</small><strong>{metricas.validacion_trl5?.condensacion_gt97_ensayo ?? 'por calcular'} µg/m³</strong></div>
     </div>
 
     <div class="card">
-      <h2>Episodios reales perdidos vs. falsas alertas por umbral</h2>
-      <p class="tip">Barrido sobre datos horarios reales SISAIRE para elegir la regla de envío del ESP32-S3.</p>
+      <h2>¿Cuántas alertas reales se pierden según el umbral?</h2>
+      <p class="tip">Comparación sobre miles de horas reales de Santa Marta para elegir la regla ideal del chip.</p>
       <div class="ctrl" style="max-width:260px">
         <label for="sel_st">Estación SISAIRE</label>
         <select id="sel_st">
           <option value="unimag" selected>UNIMAG (Campus)</option>
-          <option value="tayrona">TAYRONA (0-shot)</option>
+          <option value="tayrona">TAYRONA (Validación)</option>
         </select>
       </div>
-      <table>
-        <thead><tr><th>Umbral θ</th><th>Horas</th><th>Episodios ≥35</th><th>Falsas v0</th><th>Falsas v1</th><th>Perdidos v1</th></tr></thead>
-        <tbody id="tbl_util"></tbody>
-      </table>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Umbral (µg/m³)</th><th>Horas medidas</th><th>Episodios reales ≥35</th><th>Falsas sin filtro (v0)</th><th>Falsas con Brisa (v1)</th><th>Alertas reales perdidas</th></tr></thead>
+          <tbody id="tbl_util"></tbody>
+        </table>
+      </div>
     </div>
 
-    <div class="grid2">
-      <div class="card">
-        <h2>Hardware ESP32-S3 (HIL)</h2>
-        <div class="ctrl" style="max-width:220px">
-          <label for="sel_prec">Precisión</label>
-          <select id="sel_prec">
-            <option value="int8" selected>int8</option>
-            <option value="int16">int16</option>
-            <option value="fp32">fp32</option>
-          </select>
-        </div>
+    <div class="card">
+      <h2>Eficiencia en el chip ESP32-S3 (medido en laboratorio)</h2>
+      <p class="tip">Pensar en el chip cuesta microjulios (µJ); enviar un mensaje por radio cuesta milisegundos y mil veces más energía.</p>
+      <div class="ctrl" style="max-width:240px">
+        <label for="sel_prec">Precisión numérica del modelo</label>
+        <select id="sel_prec">
+          <option value="int8" selected>int8 (8 bits, recomendada)</option>
+          <option value="int16">int16 (16 bits)</option>
+          <option value="fp32">fp32 (32 bits)</option>
+        </select>
+      </div>
+      <div class="table-wrap">
         <table>
-          <thead><tr><th>Modelo</th><th>MAE HIL</th><th>Latencia (µs)</th><th>Energía (µJ)</th><th>Ahorro</th></tr></thead>
+          <thead><tr><th>Modelo</th><th>Error HIL (µg/m³)</th><th>Tiempo (µs)</th><th>Energía (µJ)</th><th>Ahorro vs. radio LoRaWAN</th></tr></thead>
           <tbody id="tbl_esp"></tbody>
         </table>
       </div>
+    </div>
 
-      <div class="card">
-        <h2>Pendientes para TRL 5</h2>
-        <p class="tip">Toda métrica sin datos reales de campo permanece en <code>null</code> («por calcular»).</p>
-        <div class="grid2">
-          {pendientes.map(([k, v]) => (
-            <div class="kpi"><small>{k}</small><strong>{v === null ? <span class="por-calcular">por calcular</span> : v}</strong></div>
-          ))}
+    <div class="card">
+      <h2>Próxima medición pendiente en campo prolongado</h2>
+      <div class="grid2">
+        <div class="kpi">
+          <small>Condensación extrema (&gt; 97 % de humedad · ensayo calibrado)</small>
+          <strong>{metricas.validacion_trl5?.condensacion_gt97_ensayo ?? 'por calcular'} µg/m³</strong>
+        </div>
+        <div class="kpi">
+          <small>Desgaste térmico de la batería (meses en campo)</small>
+          <strong><span class="por-calcular">por calcular</span></strong>
         </div>
       </div>
     </div>
 
     <details class="drawer">
-      <summary>Detalle por versión en REGISTRY (error, tiempos y robustez)</summary>
+      <summary>Detalle técnico por versión del modelo (para jóvenes investigadores)</summary>
       <div class="drawer-body">
-        <table>
-          <thead><tr><th>Versión</th><th>Error RK4</th><th>MAE V<sub>bat</sub></th><th>t<sub>50</sub> / t<sub>95</sub> (ms)</th><th>Robustez R</th><th>Ida/Vuelta</th></tr></thead>
-          <tbody>
-            {versiones.map(([vid, m]) => (
-              <tr>
-                <td><code>{vid}</code></td>
-                <td class="mono">{m.error.valor}</td>
-                <td class="mono">{m.error.mae_vbat_vs_simulink} V</td>
-                <td class="mono">{m.tiempo.t50_ms} / {m.tiempo.t95_ms}</td>
-                <td class="mono">{m.robustez.R} ({m.robustez.N})</td>
-                <td>{m.robustez.ida_vuelta_simetrico ? 'Simétrico' : 'Asimétrico'}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Versión</th><th>Error analítico</th><th>MAE V<sub>bat</sub> vs Simulink</th><th>t<sub>50</sub> / t<sub>95</sub> (ms)</th><th>Robustez</th><th>Ida/Vuelta</th></tr></thead>
+            <tbody>
+              {versiones.map(([vid, m]) => (
+                <tr>
+                  <td><code>{vid}</code></td>
+                  <td class="mono">{m.error.valor}</td>
+                  <td class="mono">{m.error.mae_vbat_vs_simulink} V</td>
+                  <td class="mono">{m.tiempo.t50_ms} / {m.tiempo.t95_ms}</td>
+                  <td class="mono">{m.robustez.R} ({m.robustez.N})</td>
+                  <td>{m.robustez.ida_vuelta_simetrico ? 'Simétrico' : 'Asimétrico'}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       </div>
     </details>
   </main>
@@ -96,23 +104,31 @@ const pendientes = Object.entries(metricas.pendientes_trl5);
   </script>
 
   <script>
-    const { utilData, espData } = (window as any).__ALISIO_MET__;
-    function renderUtil() {
-      const st = (document.getElementById('sel_st') as HTMLSelectElement).value;
-      document.getElementById('tbl_util')!.innerHTML = utilData[st]
-        .map((r: any) => `<tr><td class="mono"><b>${r.theta_ug_m3}</b></td><td class="mono">${r.n_horas}</td><td class="mono">${r.episodios_reales_ge35}</td><td class="mono">${r.falsas_alertas_v0}</td><td class="mono">${r.falsas_alertas_v1}</td><td class="mono">${r.episodios_reales_perdidos_v1}</td></tr>`)
-        .join('');
+    function initMetricas() {
+      const selSt = document.getElementById('sel_st') as HTMLSelectElement | null;
+      const selPrec = document.getElementById('sel_prec') as HTMLSelectElement | null;
+      if (!selSt || !selPrec) return;
+      const { utilData, espData } = (window as any).__ALISIO_MET__;
+
+      const renderUtil = () => {
+        const st = selSt.value;
+        document.getElementById('tbl_util')!.innerHTML = utilData[st]
+          .map((r: any) => `<tr><td class="mono"><b>${r.theta_ug_m3}</b></td><td class="mono">${r.n_horas}</td><td class="mono">${r.episodios_reales_ge35}</td><td class="mono">${r.falsas_alertas_v0}</td><td class="mono">${r.falsas_alertas_v1}</td><td class="mono">${r.episodios_reales_perdidos_v1}</td></tr>`)
+          .join('');
+      };
+      const renderEsp = () => {
+        const p = selPrec.value;
+        document.getElementById('tbl_esp')!.innerHTML = espData
+          .filter((x: any) => x.precision === p)
+          .map((r: any) => `<tr><td><b>${r.model}</b></td><td class="mono">${r.mae}</td><td class="mono">${r.lat_us}</td><td class="mono">${r.e_inf_uJ}</td><td class="mono">${Math.round(r.ratio).toLocaleString('es-CO')}×</td></tr>`)
+          .join('');
+      };
+      selSt.addEventListener('change', renderUtil);
+      selPrec.addEventListener('change', renderEsp);
+      renderUtil();
+      renderEsp();
     }
-    function renderEsp() {
-      const p = (document.getElementById('sel_prec') as HTMLSelectElement).value;
-      document.getElementById('tbl_esp')!.innerHTML = espData
-        .filter((x: any) => x.precision === p)
-        .map((r: any) => `<tr><td><b>${r.model}</b></td><td class="mono">${r.mae}</td><td class="mono">${r.lat_us}</td><td class="mono">${r.e_inf_uJ}</td><td class="mono">${Math.round(r.ratio).toLocaleString('es-CO')}×</td></tr>`)
-        .join('');
-    }
-    document.getElementById('sel_st')?.addEventListener('change', renderUtil);
-    document.getElementById('sel_prec')?.addEventListener('change', renderEsp);
-    renderUtil();
-    renderEsp();
+
+    document.addEventListener('astro:page-load', initMetricas);
   </script>
 </BaseLayout>

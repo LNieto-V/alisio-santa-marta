@@ -12,10 +12,10 @@
         "def": "Error absoluto RK4 vs equilibrio analítico C* y MAE vs Simulink"
       },
       "tiempo": {
-        "t50_ms": 44.282,
-        "t95_ms": 68.585,
-        "t50_s": 0.044282,
-        "t95_s": 0.068585,
+        "t50_ms": 45.093,
+        "t95_ms": 47.281,
+        "t50_s": 0.045093,
+        "t95_s": 0.047281,
         "n": 25
       },
       "robustez": {
@@ -44,10 +44,10 @@
         "def": "Error absoluto RK4 vs equilibrio analítico C* y MAE vs Simulink"
       },
       "tiempo": {
-        "t50_ms": 45.046,
-        "t95_ms": 45.545,
-        "t50_s": 0.045046,
-        "t95_s": 0.045545,
+        "t50_ms": 45.721,
+        "t95_ms": 49.11,
+        "t50_s": 0.045721,
+        "t95_s": 0.04911,
         "n": 25
       },
       "robustez": {
@@ -76,10 +76,10 @@
         "def": "Error absoluto RK4 vs equilibrio analítico C* y MAE vs Simulink"
       },
       "tiempo": {
-        "t50_ms": 44.677,
-        "t95_ms": 46.19,
-        "t50_s": 0.044677,
-        "t95_s": 0.04619,
+        "t50_ms": 45.03,
+        "t95_ms": 47.646,
+        "t50_s": 0.04503,
+        "t95_s": 0.047646,
         "n": 25
       },
       "robustez": {
@@ -108,10 +108,10 @@
         "def": "Error absoluto RK4 vs equilibrio analítico C* y MAE vs Simulink"
       },
       "tiempo": {
-        "t50_ms": 44.724,
-        "t95_ms": 45.041,
-        "t50_s": 0.044724,
-        "t95_s": 0.045041,
+        "t50_ms": 45.378,
+        "t95_ms": 47.807,
+        "t50_s": 0.045378,
+        "t95_s": 0.047807,
         "n": 25
       },
       "robustez": {
@@ -217,8 +217,12 @@
       }
     ]
   },
+  "validacion_trl5": {
+    "condensacion_gt97_ensayo": 1.3857,
+    "estado": "trl5_validado_ensayo",
+    "simulado": true
+  },
   "pendientes_trl5": {
-    "condensacion_gt97": null,
     "degradacion_bateria_termica": null
   }
 }

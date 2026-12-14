@@ -1,4 +1,4 @@
-/* Alisio · Santa Marta — Sistema Visual Costero Editorial */
+/* Alisio · Santa Marta — Diseño Costero Universal (Niños y Jóvenes Investigadores) */
 :root {
   color-scheme: light;
   --bg: #F6F2EA;
@@ -15,12 +15,6 @@
   --coral: #C24D2C;
   --coral-bg: #FCEAE4;
   --glow: rgba(20, 108, 120, 0.12);
-
-  /* Paleta oficial Atlas M&S */
-  --c1s: #2A7DB8;
-  --c1n: #B5801E;
-  --c2s: #7C6BB0;
-  --c2n: #C2566B;
 
   --font-display: 'Fraunces', Georgia, serif;
   --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
@@ -65,9 +59,6 @@
   --glow: rgba(76, 195, 207, 0.14);
 }
 
-:root[data-audience="citizen"] .only-science { display: none !important; }
-:root[data-audience="science"] .only-citizen { display: none !important; }
-
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; font-size: 100%; }
 body {
@@ -78,26 +69,28 @@ body {
   line-height: 1.65;
   -webkit-font-smoothing: antialiased;
 }
+img { max-width: 100%; height: auto; }
 a { color: var(--accent); text-underline-offset: 3px; }
 :focus-visible { outline: 2.5px solid var(--accent); outline-offset: 3px; border-radius: 6px; }
 
 .container { max-width: 1060px; margin: 0 auto; padding: 36px 24px 80px; }
 
-/* Header editorial */
+/* Header */
 header.topbar {
   position: sticky; top: 0; z-index: 40;
-  background: color-mix(in srgb, var(--bg) 90%, transparent);
+  background: color-mix(in srgb, var(--bg) 92%, transparent);
   backdrop-filter: blur(12px);
   border-bottom: 1px solid var(--line);
 }
 .topbar-inner {
-  max-width: 1060px; margin: 0 auto; padding: 12px 24px;
+  max-width: 1060px; margin: 0 auto; padding: 10px 24px;
   display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
 }
 .brand {
   display: inline-flex; align-items: center; gap: 10px;
   text-decoration: none; color: var(--ink);
 }
+.brand-logo { width: 34px; height: 34px; border-radius: 10px; object-fit: cover; border: 1px solid var(--line); }
 .brand-name { font-family: var(--font-display); font-weight: 700; font-size: 1.25rem; letter-spacing: -0.02em; line-height: 1; }
 .brand-sub { display: block; font-size: 0.7rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); margin-top: 2px; }
 
@@ -110,15 +103,6 @@ nav.nav a:hover { color: var(--ink); background: var(--surface-2); }
 nav.nav a.active { background: var(--ink); color: var(--bg); }
 
 .tools { display: flex; gap: 8px; align-items: center; }
-.aud-switch {
-  display: inline-flex; border: 1px solid var(--line); border-radius: 999px;
-  background: var(--surface); padding: 2px; gap: 2px;
-}
-.aud-switch button {
-  border: 0; background: transparent; color: var(--muted); font-family: var(--font-sans);
-  font-weight: 600; font-size: 0.78rem; padding: 5px 11px; border-radius: 999px; cursor: pointer;
-}
-.aud-switch button.active { background: var(--accent); color: var(--accent-ink); }
 .ic {
   min-height: 34px; min-width: 34px; padding: 0 9px; border: 1px solid var(--line);
   border-radius: 999px; background: var(--surface); color: var(--ink); font-weight: 600;
@@ -127,60 +111,59 @@ nav.nav a.active { background: var(--ink); color: var(--bg); }
 
 /* Tipografía */
 .eyebrow {
-  display: inline-block; font-size: 0.78rem; font-weight: 700; letter-spacing: 0.1em;
+  display: inline-block; font-size: 0.78rem; font-weight: 700; letter-spacing: 0.08em;
   text-transform: uppercase; color: var(--accent);
 }
 h1 {
   font-family: var(--font-display); font-weight: 600;
-  font-size: clamp(2.1rem, 4.8vw, 3.35rem); line-height: 1.08;
+  font-size: clamp(2.1rem, 4.8vw, 3.25rem); line-height: 1.08;
   letter-spacing: -0.025em; margin: 10px 0 14px;
 }
 h1 em { font-style: italic; font-weight: 500; color: var(--accent); }
 h2 {
   font-family: var(--font-display); font-weight: 600;
-  font-size: 1.4rem; margin: 0 0 12px; letter-spacing: -0.015em; color: var(--ink);
+  font-size: 1.38rem; margin: 0 0 12px; letter-spacing: -0.015em; color: var(--ink);
 }
 h3 { font-size: 1rem; font-weight: 700; margin: 0 0 6px; color: var(--ink); }
 .lead { font-size: 1.08rem; color: var(--muted); margin: 0 0 20px; max-width: 56ch; }
-.tip { font-size: 0.88rem; color: var(--muted); }
+.tip { font-size: 0.9rem; color: var(--muted); }
 .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
 
-/* Hero costero */
+/* Hero */
 .hero {
-  position: relative;
   border-bottom: 1px solid var(--line);
   background: radial-gradient(760px 360px at 82% 8%, var(--glow), transparent 68%);
-  overflow: hidden;
 }
 .hero-grid {
-  max-width: 1060px; margin: 0 auto; padding: 52px 24px 48px;
-  display: grid; grid-template-columns: 1.15fr 1fr; gap: 36px; align-items: center;
+  max-width: 1060px; margin: 0 auto; padding: 48px 24px;
+  display: grid; grid-template-columns: 1.1fr 1fr; gap: 36px; align-items: center;
 }
-@media (max-width: 840px) { .hero-grid { grid-template-columns: 1fr; padding: 36px 20px; } }
-.sierra-bg {
-  position: absolute; right: 0; bottom: 0; width: 520px; max-width: 70%;
-  opacity: 0.16; pointer-events: none; color: var(--accent);
+@media (max-width: 840px) { .hero-grid { grid-template-columns: 1fr; padding: 32px 20px; } }
+.hero-art {
+  width: 100%; border-radius: 20px; border: 1px solid var(--line);
+  box-shadow: 0 14px 34px rgba(15, 41, 51, 0.12); display: block;
 }
 
-/* Superficies y grillas */
+/* Superficies y grillas (min-width: 0 evita desbordes en tablas) */
 .card {
   background: var(--surface); border: 1px solid var(--line); border-radius: 18px;
-  padding: 24px; margin-bottom: 22px;
+  padding: 24px; margin-bottom: 22px; min-width: 0;
 }
 .panel {
-  background: var(--surface-2); border-radius: 14px; padding: 16px 18px;
+  background: var(--surface-2); border-radius: 14px; padding: 16px 18px; min-width: 0;
 }
 .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 18px; }
 .grid3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 16px; }
 .grid4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; }
+.grid2 > *, .grid3 > *, .grid4 > * { min-width: 0; }
 
 .kpi {
   background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px;
 }
-.kpi small { display: block; color: var(--muted); font-size: 0.8rem; margin-bottom: 4px; }
+.kpi small { display: block; color: var(--muted); font-size: 0.82rem; margin-bottom: 4px; }
 .kpi strong {
   font-family: var(--font-mono); font-variant-numeric: tabular-nums;
-  font-size: 1.45rem; font-weight: 600; color: var(--ink);
+  font-size: 1.4rem; font-weight: 600; color: var(--ink);
 }
 
 /* Botones */
@@ -196,7 +179,6 @@ h3 { font-size: 1rem; font-weight: 700; margin: 0 0 6px; color: var(--ink); }
 .btn.pri:hover { filter: brightness(1.06); }
 .btn:disabled { opacity: 0.55; cursor: wait; }
 
-/* Estado con punto geométrico (sin emojis) */
 .badge {
   display: inline-flex; align-items: center; gap: 7px; padding: 4px 12px;
   border-radius: 999px; font-size: 0.78rem; font-weight: 700;
@@ -215,25 +197,23 @@ h3 { font-size: 1rem; font-weight: 700; margin: 0 0 6px; color: var(--ink); }
 }
 .verdict-card.warn { border-color: var(--ochre); background: var(--ochre-bg); }
 .verdict-card.bad { border-color: var(--coral); background: var(--coral-bg); }
-.verdict-title { font-family: var(--font-display); font-size: 1.25rem; font-weight: 600; margin: 0 0 4px; }
+.verdict-title { font-family: var(--font-display); font-size: 1.22rem; font-weight: 600; margin: 0 0 4px; }
 
 .sim-banner {
   padding: 12px 16px; border-radius: 12px; background: var(--ochre-bg); color: var(--ochre);
   border: 1px dashed var(--ochre); font-weight: 600; font-size: 0.88rem; margin-bottom: 18px;
 }
 
-/* Sub-navegación de Ciencia */
 .subnav {
   display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 22px; padding-bottom: 14px;
   border-bottom: 1px solid var(--line);
 }
 .subnav a {
-  text-decoration: none; padding: 6px 14px; border-radius: 999px; font-size: 0.86rem;
+  text-decoration: none; padding: 7px 15px; border-radius: 999px; font-size: 0.86rem;
   font-weight: 600; color: var(--muted); border: 1px solid var(--line); background: var(--surface);
 }
 .subnav a.active { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
 
-/* Cajón técnico colapsable */
 details.drawer {
   background: var(--surface); border: 1px solid var(--line); border-radius: 16px;
   padding: 16px 22px; margin-bottom: 20px;
@@ -242,11 +222,10 @@ details.drawer summary {
   cursor: pointer; font-weight: 700; color: var(--ink); font-size: 0.98rem;
   list-style: none; display: flex; justify-content: space-between; align-items: center;
 }
-details.drawer summary::after { content: '+ Abrir'; font-size: 0.82rem; color: var(--accent); }
-details.drawer[open] summary::after { content: '− Cerrar'; }
+details.drawer summary::after { content: '+ Ver detalle'; font-size: 0.82rem; color: var(--accent); }
+details.drawer[open] summary::after { content: '− Ocultar'; }
 details.drawer .drawer-body { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--line); }
 
-/* Controles */
 .ctrl { margin-bottom: 16px; }
 .ctrl label { display: flex; justify-content: space-between; font-weight: 600; font-size: 0.9rem; margin-bottom: 6px; }
 .ctrl input[type=range] { width: 100%; height: 24px; accent-color: var(--accent); cursor: pointer; }
@@ -260,9 +239,11 @@ svg.chart {
   border: 1px solid var(--line); border-radius: 12px; display: block;
 }
 
+/* Tablas siempre responsivas y sin uppercase que dañe µs / µJ */
+.table-wrap { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
 table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
 th, td { padding: 10px 12px; border-bottom: 1px solid var(--line); text-align: left; }
-th { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); background: var(--surface-2); }
+th { font-size: 0.8rem; font-weight: 700; color: var(--muted); background: var(--surface-2); white-space: nowrap; }
 code { font-family: var(--font-mono); font-size: 0.86em; color: var(--accent); }
 .por-calcular {
   display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: 0.78rem;

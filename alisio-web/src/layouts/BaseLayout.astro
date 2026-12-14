@@ -1,4 +1,5 @@
 ---
+import { ClientRouter } from 'astro:transitions';
 import '../styles/tokens.css';
 import '../styles/global.css';
 import identidad from '../data/identidad.json';
@@ -17,24 +18,22 @@ const navItems = [
 ] as const;
 ---
 <!doctype html>
-<html lang="es" data-audience="citizen">
+<html lang="es">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title} · Alisio · Santa Marta</title>
+    <link rel="icon" type="image/png" href="/logo-alisio.png" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,500&family=JetBrains+Mono:wght@400;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <ClientRouter />
   </head>
   <body>
-    <header class="topbar">
+    <header class="topbar" transition:persist>
       <div class="topbar-inner">
         <a class="brand" href="/">
-          <svg width="28" height="28" viewBox="0 0 32 32" fill="none" aria-hidden="true">
-            <rect width="32" height="32" rx="10" fill="var(--accent)" />
-            <path d="M7 14c4-3.5 9-3.5 13 0M9 20c3.5 2.5 8.5 2.5 12-1" stroke="var(--accent-ink)" stroke-width="2.1" stroke-linecap="round" />
-            <circle cx="24" cy="11" r="2" fill="#FBBF24" />
-          </svg>
+          <img class="brand-logo" src="/logo-alisio.png" alt="Logo de Alisio" width="34" height="34" />
           <span>
             <span class="brand-name">Alisio</span>
             <span class="brand-sub">Santa Marta · VeltSystem</span>
@@ -48,10 +47,6 @@ const navItems = [
         </nav>
 
         <div class="tools">
-          <div class="aud-switch" role="group" aria-label="Modo de lectura">
-            <button id="aud_citizen" class="active" title="Lenguaje cotidiano para cualquier persona">Simple</button>
-            <button id="aud_science" title="Ecuaciones, residuales y parámetros">Científica</button>
-          </div>
           <button class="ic" id="btn_sz_up" aria-label="Aumentar letra">A+</button>
           <button class="ic" id="btn_sz_dn" aria-label="Reducir letra">A−</button>
           <button class="ic" id="btn_theme" aria-label="Cambiar claro u oscuro">◐</button>
@@ -59,7 +54,9 @@ const navItems = [
       </div>
     </header>
 
-    <slot />
+    <main transition:animate="fade">
+      <slot />
+    </main>
 
     <footer class="foot">
       <div><strong>{identidad.paquete}</strong> · {identidad.respaldo}</div>
@@ -67,39 +64,52 @@ const navItems = [
     </footer>
 
     <script>
-      const root = document.documentElement;
-      let fsz = Number(localStorage.getItem('alisio_fsz') || '100');
-      root.style.fontSize = fsz + '%';
-      const savedTheme = localStorage.getItem('alisio_theme');
-      if (savedTheme) root.setAttribute('data-theme', savedTheme);
-
-      const savedAud = localStorage.getItem('alisio_aud') || 'citizen';
-      const applyAud = (aud: string) => {
-        root.setAttribute('data-audience', aud);
-        localStorage.setItem('alisio_aud', aud);
-        document.getElementById('aud_citizen')?.classList.toggle('active', aud === 'citizen');
-        document.getElementById('aud_science')?.classList.toggle('active', aud === 'science');
-      };
-      applyAud(savedAud);
-      document.getElementById('aud_citizen')?.addEventListener('click', () => applyAud('citizen'));
-      document.getElementById('aud_science')?.addEventListener('click', () => applyAud('science'));
-
-      document.getElementById('btn_sz_up')?.addEventListener('click', () => {
-        fsz = Math.min(130, fsz + 8);
+      function initLayoutControls() {
+        const root = document.documentElement;
+        let fsz = Number(localStorage.getItem('alisio_fsz') || '100');
         root.style.fontSize = fsz + '%';
-        localStorage.setItem('alisio_fsz', String(fsz));
-      });
-      document.getElementById('btn_sz_dn')?.addEventListener('click', () => {
-        fsz = Math.max(85, fsz - 8);
-        root.style.fontSize = fsz + '%';
-        localStorage.setItem('alisio_fsz', String(fsz));
-      });
-      document.getElementById('btn_theme')?.addEventListener('click', () => {
-        const isDark = root.getAttribute('data-theme') === 'dark';
-        const next = isDark ? 'light' : 'dark';
-        root.setAttribute('data-theme', next);
-        localStorage.setItem('alisio_theme', next);
-      });
+        const savedTheme = localStorage.getItem('alisio_theme');
+        if (savedTheme) root.setAttribute('data-theme', savedTheme);
+
+        // Actualizar enlace activo tras ClientRouter
+        const path = location.pathname;
+        document.querySelectorAll('nav.nav a').forEach((a) => {
+          const href = a.getAttribute('href') || '/';
+          const isCiencia = ['/metricas/', '/campo-trl5/', '/roadmap/'].includes(path);
+          const match = href === '/metricas/' ? isCiencia : path === href;
+          a.classList.toggle('active', match);
+        });
+
+        const up = document.getElementById('btn_sz_up');
+        const dn = document.getElementById('btn_sz_dn');
+        const th = document.getElementById('btn_theme');
+        if (up && !up.dataset.bound) {
+          up.dataset.bound = '1';
+          up.addEventListener('click', () => {
+            fsz = Math.min(130, Number(localStorage.getItem('alisio_fsz') || '100') + 8);
+            root.style.fontSize = fsz + '%';
+            localStorage.setItem('alisio_fsz', String(fsz));
+          });
+        }
+        if (dn && !dn.dataset.bound) {
+          dn.dataset.bound = '1';
+          dn.addEventListener('click', () => {
+            fsz = Math.max(85, Number(localStorage.getItem('alisio_fsz') || '100') - 8);
+            root.style.fontSize = fsz + '%';
+            localStorage.setItem('alisio_fsz', String(fsz));
+          });
+        }
+        if (th && !th.dataset.bound) {
+          th.dataset.bound = '1';
+          th.addEventListener('click', () => {
+            const isDark = root.getAttribute('data-theme') === 'dark';
+            const next = isDark ? 'light' : 'dark';
+            root.setAttribute('data-theme', next);
+            localStorage.setItem('alisio_theme', next);
+          });
+        }
+      }
+      document.addEventListener('astro:page-load', initLayoutControls);
     </script>
   </body>
 </html>
