@@ -6,10 +6,16 @@ import identidad from '../data/identidad.json';
 const nextTrl = trl.hitos[0]?.trl ?? trl.actual + 1;
 const evidencias = Object.entries(trl.evidencia);
 ---
-<BaseLayout title="Roadmap TRL (M8)" active="roadmap">
+<BaseLayout title="Ciencia · Roadmap TRL" active="ciencia">
   <main class="container">
-    <span class="eyebrow">M8 · Madurez Tecnológica · Identidad &amp; Biomimesis</span>
-    <h1 style="font-size:clamp(1.8rem,4vw,2.6rem);margin:4px 0 18px">Roadmap TRL</h1>
+    <nav class="subnav" aria-label="Sección científica">
+      <a href="/metricas/">Métricas y ESP32-S3</a>
+      <a href="/campo-trl5/">Validación de campo (TRL 5)</a>
+      <a href="/roadmap/" class="active">Roadmap TRL e identidad</a>
+    </nav>
+
+    <span class="eyebrow">M8 · Madurez Tecnológica · Identidad y Biomimesis</span>
+    <h1 style="font-size:clamp(1.8rem,4vw,2.5rem);margin:6px 0 18px">Roadmap TRL</h1>
 
     <div class="card">
       <h2>Progreso TRL 1 → 9</h2>
@@ -19,17 +25,17 @@ const evidencias = Object.entries(trl.evidencia);
           return <div class={cls}>{lvl}</div>;
         })}
       </div>
-      <div class="grid3" style="margin-top:16px">
-        <div class="kpi">
+      <div class="grid3" style="margin-top:18px">
+        <div class="panel">
           <h3>Hoy · TRL {trl.actual}</h3>
-          <p class="tip">{trl.nota}</p>
+          <p class="tip" style="margin:0">{trl.nota}</p>
         </div>
         {trl.hitos.map((h) => (
-          <div class="kpi">
+          <div class="panel">
             <h3>Meta · TRL {h.trl} ({h.fecha})</h3>
             <p class="tip"><b>Entregable:</b> {h.entregable}</p>
             <p class="tip"><b>Criterio:</b> {h.criterio}</p>
-            <span class="pill warn">Riesgo: {h.riesgo}</span>
+            <span class="badge warn"><span class="dot"></span>Riesgo: {h.riesgo}</span>
           </div>
         ))}
       </div>
@@ -47,9 +53,9 @@ const evidencias = Object.entries(trl.evidencia);
 
       <div class="card">
         <h2>Identidad y Biomimesis</h2>
-        <p><b>Usuario:</b> {identidad.usuario}</p>
+        <p><b>Decisor:</b> {identidad.usuario}</p>
         <p><b>Decisión:</b> {identidad.decision}</p>
-        <p><b>Inspiración biológica:</b> <i>Torpor nocturno de los colibríes</i> — conmutación asimétrica de energía (BMS 3.30/3.65 V) y pensamiento barato (6.40 µJ) antes de transmitir por radio (49.5 mJ).</p>
+        <p class="tip"><b>Inspiración biológica:</b> <i>Torpor nocturno de los colibríes</i> — protección asimétrica de energía (BMS 3.30 / 3.65 V) y cálculo ligero en el borde (6.40 µJ) antes de transmitir por LoRaWAN (49.5 mJ).</p>
       </div>
     </div>
   </main>

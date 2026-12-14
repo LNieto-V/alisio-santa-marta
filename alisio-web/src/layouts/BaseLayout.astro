@@ -5,17 +5,15 @@ import identidad from '../data/identidad.json';
 
 interface Props {
   title: string;
-  active: 'inicio' | 'en-vivo' | 'campo-trl5' | 'laboratorio' | 'metricas' | 'roadmap';
+  active: 'inicio' | 'en-vivo' | 'laboratorio' | 'ciencia';
 }
 
 const { title, active } = Astro.props;
 const navItems = [
-  { id: 'inicio', href: '/', label: 'Inicio' },
-  { id: 'en-vivo', href: '/en-vivo/', label: '⚡ Sombra Digital (TRL 6)' },
-  { id: 'campo-trl5', href: '/campo-trl5/', label: '🌧️ Campo (TRL 5)' },
-  { id: 'laboratorio', href: '/laboratorio/', label: 'Laboratorio' },
-  { id: 'metricas', href: '/metricas/', label: 'Métricas' },
-  { id: 'roadmap', href: '/roadmap/', label: 'Roadmap' },
+  { id: 'inicio', href: '/', label: 'Hoy' },
+  { id: 'en-vivo', href: '/en-vivo/', label: 'En vivo' },
+  { id: 'laboratorio', href: '/laboratorio/', label: 'Explorar' },
+  { id: 'ciencia', href: '/metricas/', label: 'Ciencia' },
 ] as const;
 ---
 <!doctype html>
@@ -23,27 +21,40 @@ const navItems = [
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>{title} · {identidad.paquete}</title>
+    <title>{title} · Alisio · Santa Marta</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,500&family=JetBrains+Mono:wght@400;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
   </head>
   <body>
     <header class="topbar">
       <div class="topbar-inner">
         <a class="brand" href="/">
-          <span>ALISIO<small>by VELTSYSTEM</small></span>
+          <svg width="28" height="28" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+            <rect width="32" height="32" rx="10" fill="var(--accent)" />
+            <path d="M7 14c4-3.5 9-3.5 13 0M9 20c3.5 2.5 8.5 2.5 12-1" stroke="var(--accent-ink)" stroke-width="2.1" stroke-linecap="round" />
+            <circle cx="24" cy="11" r="2" fill="#FBBF24" />
+          </svg>
+          <span>
+            <span class="brand-name">Alisio</span>
+            <span class="brand-sub">Santa Marta · VeltSystem</span>
+          </span>
         </a>
+
         <nav class="nav" aria-label="Navegación principal">
           {navItems.map((item) => (
             <a href={item.href} class={active === item.id ? 'active' : ''}>{item.label}</a>
           ))}
         </nav>
+
         <div class="tools">
           <div class="aud-switch" role="group" aria-label="Modo de lectura">
-            <button id="aud_citizen" class="active" title="Explicación clara para cualquier persona">👤 Claro</button>
-            <button id="aud_science" title="Ecuaciones, residuales y parámetros">🔬 Científico</button>
+            <button id="aud_citizen" class="active" title="Lenguaje cotidiano para cualquier persona">Simple</button>
+            <button id="aud_science" title="Ecuaciones, residuales y parámetros">Científica</button>
           </div>
           <button class="ic" id="btn_sz_up" aria-label="Aumentar letra">A+</button>
           <button class="ic" id="btn_sz_dn" aria-label="Reducir letra">A−</button>
-          <button class="ic" id="btn_theme" aria-label="Cambiar tema">◐</button>
+          <button class="ic" id="btn_theme" aria-label="Cambiar claro u oscuro">◐</button>
         </div>
       </div>
     </header>
@@ -51,7 +62,8 @@ const navItems = [
     <slot />
 
     <footer class="foot">
-      <strong>{identidad.paquete}</strong> · {identidad.respaldo} · Autor: {identidad.autor} ({identidad.codigo_estudiante})
+      <div><strong>{identidad.paquete}</strong> · {identidad.respaldo}</div>
+      <div class="tip" style="margin-top:4px">{identidad.autor} ({identidad.codigo_estudiante}) · Maestría en Ingeniería, Universidad del Magdalena</div>
     </footer>
 
     <script>

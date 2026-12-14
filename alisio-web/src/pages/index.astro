@@ -3,100 +3,113 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import identidad from '../data/identidad.json';
 import metricas from '../data/metricas.json';
 import simulaciones from '../data/simulaciones.json';
-import trl from '../data/trl.json';
 import modeloContinuo from '../data/modelo_continuo.json';
 
 const mV1 = metricas.versiones['brisa-v1'];
 const v0Alerts = simulaciones.versiones['brisa-v0'].resumen.horas_alerta;
 const dl = simulaciones.esp32.find((x) => x.model === 'DLinear' && x.precision === 'int8') ?? simulaciones.esp32[0];
-const rh85Pct = (
-  (simulaciones.ventana.filter((r) => r.rh_pct > 85).length / simulaciones.ventana.length) *
-  100
-).toFixed(1);
 ---
-<BaseLayout title="Inicio" active="inicio">
+<BaseLayout title="Hoy" active="inicio">
   <section class="hero">
+    <svg class="sierra-bg" viewBox="0 0 600 220" fill="none" aria-hidden="true">
+      <path d="M0 220L120 120L210 155L340 45L470 135L600 85V220H0Z" fill="currentColor" />
+      <path d="M40 70c70-25 140-25 210 0M160 40c80-22 150-22 230 0" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" />
+    </svg>
+
     <div class="hero-grid">
       <div>
-        <span class="eyebrow">Nodo AIoT de calidad del aire · Santa Marta · TRL {trl.actual}</span>
+        <span class="eyebrow">Bahía de Santa Marta · Monitoreo solar</span>
         <h1>Mide el aire.<br /><em>No la humedad.</em></h1>
-        <p class="lead">{identidad.proposito}</p>
-        <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:20px">
-          <a class="btn pri" href="/en-vivo/">⚡ Abrir monitor SISAIRE en vivo</a>
-          <a class="btn" href="/laboratorio/">Probar simulador y M5/M6</a>
+        <p class="lead">
+          En las madrugadas húmedas del Caribe, el vapor de agua engaña a los sensores de bajo costo.
+          <strong>Alisio</strong> distingue la niebla costera del humo real para cuidar la batería y evitar falsas alarmas.
+        </p>
+        <p class="tip only-science" style="margin-bottom:20px">{identidad.proposito}</p>
+        <div style="display:flex;gap:12px;flex-wrap:wrap">
+          <a class="btn pri" href="/en-vivo/">Ver estaciones en vivo</a>
+          <a class="btn" href="/laboratorio/">Explorar escenarios</a>
         </div>
       </div>
 
       <div class="card" style="margin:0">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
-          <strong style="color:var(--navy)">Semáforo del aire · UNIMAG</strong>
-          <span class="pill ok" id="hero_live_badge">Cargando SISAIRE…</span>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+          <span class="eyebrow" style="margin:0">Estación UNIMAG</span>
+          <span class="badge" id="hero_live_badge"><span class="dot pulse"></span>Consultando</span>
         </div>
-        <div class="semaphore" id="hero_semaforo">
-          <span class="emoji" id="hero_emoji">🟢</span>
+
+        <div class="verdict-card" id="hero_semaforo">
+          <span class="dot" style="width:12px;height:12px;margin-top:6px"></span>
           <div>
-            <strong id="hero_semaforo_title" style="display:block;font-size:1.05rem">Consultando calidad del aire…</strong>
-            <span id="hero_semaforo_sub" style="font-size:.86rem">Conectando con SISAIRE Santa Marta</span>
+            <div class="verdict-title" id="hero_semaforo_title">Leyendo el aire de la bahía…</div>
+            <div class="tip" id="hero_semaforo_sub" style="margin:0">Conectando con SISAIRE Santa Marta.</div>
           </div>
         </div>
-        <div class="grid2" style="gap:10px">
-          <div class="kpi"><small>Último PM<sub>2.5</sub> real</small><strong id="hero_pm">–</strong></div>
+
+        <div class="grid2" style="gap:12px">
+          <div class="kpi"><small>Polvo fino real (PM<sub>2.5</sub>)</small><strong id="hero_pm">–</strong></div>
           <div class="kpi"><small>Humedad relativa</small><strong id="hero_rh">–</strong></div>
         </div>
-        <div class="kpi only-science" style="margin-top:10px">
-          <small>Predicción continua t+1h (Ridge-ARX · MAE {modeloContinuo.metricas.UNIMAG_Test.mae} µg/m³)</small>
+
+        <div class="kpi only-science" style="margin-top:12px">
+          <small>Pronóstico t+1h (Ridge-ARX · MAE {modeloContinuo.metricas.UNIMAG_Test.mae} µg/m³)</small>
           <strong id="hero_pred">–</strong>
         </div>
-        <p class="tip" id="hero_ts" style="margin:10px 0 0">Consultando datos.gov.co (g4t8-zkc3)…</p>
+
+        <p class="tip" id="hero_ts" style="margin:12px 0 0">Fuente oficial: datos.gov.co (g4t8-zkc3)</p>
       </div>
     </div>
   </section>
 
   <main class="container">
-    <div class="grid4" style="margin-bottom:22px">
-      <div class="kpi"><small>Noches húmedas (&gt;85 % RH)</small><strong>{rh85Pct} %</strong></div>
-      <div class="kpi"><small>Falsas alertas evitadas (7d)</small><strong>{mV1.utilidad.falsas_alertas_evitadas_7d} / {v0Alerts} h</strong></div>
-      <div class="kpi"><small>Ahorro pensar vs transmitir</small><strong>{Math.round(dl.ratio).toLocaleString('es-CO')}×</strong></div>
-      <div class="kpi"><small>Episodios reales perdidos (θ=35)</small><strong>0</strong></div>
-    </div>
-
     <div class="card">
-      <h2>Demo rápida: ¿por qué la humedad engaña al sensor óptico?</h2>
-      <div class="grid2">
+      <div class="grid2" style="align-items:center">
         <div>
-          <div class="ctrl"><label for="d_rh"><span>Humedad relativa</span><span id="d_rh_lbl">92 %</span></label><input id="d_rh" type="range" min="45" max="97" value="92" /></div>
-          <div class="ctrl"><label for="d_pm"><span>PM<sub>2.5</sub> real</span><span id="d_pm_lbl">12 µg/m³</span></label><input id="d_pm" type="range" min="2" max="60" value="12" /></div>
-          <div class="ctrl"><label for="d_th"><span>Umbral LoRaWAN θ</span><span id="d_th_lbl">35 µg/m³</span></label><input id="d_th" type="range" min="20" max="60" value="35" /></div>
-        </div>
-        <div>
-          <div class="grid2" style="margin-bottom:12px">
-            <div class="kpi"><small>Factor higroscópico g(RH)</small><strong id="d_g">–</strong></div>
-            <div class="kpi"><small>Sensor óptico y<sub>opt</sub></small><strong id="d_y">–</strong></div>
+          <span class="eyebrow">Cómo funciona en 10 segundos</span>
+          <h2>¿Por qué la humedad nocturna inventa contaminación?</h2>
+          <p class="tip">
+            Mueve la humedad de la noche. A partir del <strong>85 %</strong>, las partículas absorben agua del aire marino y el sensor óptico las cuenta como si fueran más polvo.
+          </p>
+          <div class="ctrl" style="margin-top:18px">
+            <label for="d_rh"><span>Humedad de la noche</span><span class="mono" id="d_rh_lbl">92 %</span></label>
+            <input id="d_rh" type="range" min="45" max="97" value="92" />
           </div>
-          <div class="kpi">
-            <small>Decisión de Brisa (ESP32-S3)</small>
-            <strong id="d_verdict" style="font-size:1.1rem">–</strong>
+          <div class="ctrl only-science">
+            <label for="d_pm"><span>PM<sub>2.5</sub> real</span><span class="mono" id="d_pm_lbl">12 µg/m³</span></label>
+            <input id="d_pm" type="range" min="2" max="60" value="12" />
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="grid2" style="gap:12px;margin-bottom:14px">
+            <div class="kpi"><small>Aire real en el campus</small><strong id="d_real">12.0 µg/m³</strong></div>
+            <div class="kpi"><small>Lo que marcaría un sensor sin filtro</small><strong id="d_y">–</strong></div>
+          </div>
+          <div class="verdict-card warn" id="d_box" style="margin:0">
+            <span class="dot" style="width:10px;height:10px;margin-top:6px"></span>
+            <div>
+              <strong id="d_verdict">–</strong>
+              <p class="tip" id="d_explain" style="margin:4px 0 0"></p>
+            </div>
           </div>
         </div>
       </div>
     </div>
 
-    <div class="grid4">
-      <a class="card" href="/en-vivo/" style="text-decoration:none;color:inherit">
-        <h3>⚡ En vivo (SISAIRE)</h3>
-        <p class="tip">Conecta directo con <code>datos.gov.co</code>, reproduce la semana hora a hora y auto-entrénalo en tu navegador.</p>
+    <div class="grid3">
+      <a class="card" href="/en-vivo/" style="text-decoration:none;color:inherit;margin:0">
+        <span class="eyebrow">Tiempo real</span>
+        <h3 style="margin-top:6px">Estaciones y nodo solar</h3>
+        <p class="tip" style="margin:0">Consulta el aire de UNIMAG y Tayrona hoy y sigue el estado de batería del nodo en campo.</p>
       </a>
-      <a class="card" href="/laboratorio/" style="text-decoration:none;color:inherit">
-        <h3>🧪 Laboratorio &amp; M5/M6</h3>
-        <p class="tip">Simulación What-If, comparador A vs B de <code>REGISTRY</code> y contraste con Petters (2007) y Manwell (1993).</p>
+      <a class="card" href="/laboratorio/" style="text-decoration:none;color:inherit;margin:0">
+        <span class="eyebrow">Simulación</span>
+        <h3 style="margin-top:6px">Explorar escenarios</h3>
+        <p class="tip" style="margin:0">Prueba qué pasa si cambia el umbral de alerta o la humedad, y compara versiones del modelo.</p>
       </a>
-      <a class="card" href="/metricas/" style="text-decoration:none;color:inherit">
-        <h3>📊 Métricas (M7) &amp; ESP32</h3>
-        <p class="tip">Verificación ×2, robustez, episodios perdidos por umbral y comparativa HIL en ESP32-S3.</p>
-      </a>
-      <a class="card" href="/roadmap/" style="text-decoration:none;color:inherit">
-        <h3>🧭 Roadmap TRL (M8)</h3>
-        <p class="tip">Nivel actual TRL {trl.actual}, evidencias verificables, biomimesis del colibrí y metas hacia TRL 5/6.</p>
+      <a class="card" href="/metricas/" style="text-decoration:none;color:inherit;margin:0">
+        <span class="eyebrow">Evidencia</span>
+        <h3 style="margin-top:6px">Ciencia abierta y avance</h3>
+        <p class="tip" style="margin:0">{mV1.utilidad.falsas_alertas_evitadas_7d} de {v0Alerts} h de falsas alertas evitadas, {Math.round(dl.ratio).toLocaleString('es-CO')}× ahorro energético y ruta TRL.</p>
       </a>
     </div>
   </main>
@@ -105,57 +118,70 @@ const rh85Pct = (
     import { fetchLiveSisaire, gFactor } from '../lib/sisaire';
     import { trainRidgeArxLive } from '../lib/ridgeArx';
 
-    // Mini demo interactiva
     function updateDemo() {
       const rh = Number((document.getElementById('d_rh') as HTMLInputElement).value);
-      const pm = Number((document.getElementById('d_pm') as HTMLInputElement).value);
-      const th = Number((document.getElementById('d_th') as HTMLInputElement).value);
+      const pmEl = document.getElementById('d_pm') as HTMLInputElement | null;
+      const pm = pmEl ? Number(pmEl.value) : 12;
       document.getElementById('d_rh_lbl')!.textContent = `${rh} %`;
-      document.getElementById('d_pm_lbl')!.textContent = `${pm} µg/m³`;
-      document.getElementById('d_th_lbl')!.textContent = `${th} µg/m³`;
+      if (document.getElementById('d_pm_lbl')) {
+        document.getElementById('d_pm_lbl')!.textContent = `${pm} µg/m³`;
+      }
+      document.getElementById('d_real')!.textContent = `${pm.toFixed(1)} µg/m³`;
+
       const g = gFactor(rh);
       const y = g * pm;
-      document.getElementById('d_g')!.textContent = `${g.toFixed(2)}×`;
       document.getElementById('d_y')!.textContent = `${y.toFixed(1)} µg/m³`;
-      const v = document.getElementById('d_verdict')!;
-      if (pm >= th) v.textContent = '🔴 Alerta real · transmitir por LoRaWAN';
-      else if (y >= th) v.textContent = '🟡 Falsa alarma por humedad evitada';
-      else v.textContent = '🟢 Aire limpio · radio en reposo';
+
+      const box = document.getElementById('d_box')!;
+      const vt = document.getElementById('d_verdict')!;
+      const ex = document.getElementById('d_explain')!;
+      if (pm >= 35) {
+        box.className = 'verdict-card bad';
+        vt.textContent = 'Alerta real confirmada';
+        ex.textContent = 'El aire real supera 35 µg/m³. El nodo transmite por LoRaWAN.';
+      } else if (y >= 35) {
+        box.className = 'verdict-card warn';
+        vt.textContent = 'Falsa alerta por niebla evitada';
+        ex.textContent = `La humedad (${rh} %) infla la lectura a ${y.toFixed(1)} µg/m³, pero Brisa descarta la falsa alarma y ahorra batería.`;
+      } else {
+        box.className = 'verdict-card';
+        vt.textContent = 'Aire limpio · radio en reposo';
+        ex.textContent = 'Ni el aire real ni el sensor superan el umbral de 35 µg/m³.';
+      }
     }
-    ['d_rh', 'd_pm', 'd_th'].forEach((id) => document.getElementById(id)?.addEventListener('input', updateDemo));
+
+    document.getElementById('d_rh')?.addEventListener('input', updateDemo);
+    document.getElementById('d_pm')?.addEventListener('input', updateDemo);
     updateDemo();
 
-    // Lectura en vivo desde datos.gov.co (g4t8-zkc3)
     (async () => {
+      const badge = document.getElementById('hero_live_badge')!;
       try {
         const pts = await fetchLiveSisaire('UNIMAG', 96);
         const last = [...pts].reverse().find((p) => p.pm25 !== null && p.rh_pct !== null);
         if (last) {
           document.getElementById('hero_pm')!.textContent = `${last.pm25!.toFixed(1)} µg/m³`;
           document.getElementById('hero_rh')!.textContent = `${last.rh_pct!.toFixed(1)} %`;
-          document.getElementById('hero_ts')!.textContent = `Último registro oficial SISAIRE: ${last.timestamp}`;
-          document.getElementById('hero_live_badge')!.textContent = 'En línea · datos.gov.co';
+          document.getElementById('hero_ts')!.textContent = `Último dato oficial SISAIRE: ${last.timestamp}`;
+          badge.className = 'badge';
+          badge.innerHTML = '<span class="dot pulse"></span>En línea';
 
           const sem = document.getElementById('hero_semaforo')!;
-          const em = document.getElementById('hero_emoji')!;
           const st = document.getElementById('hero_semaforo_title')!;
           const sb = document.getElementById('hero_semaforo_sub')!;
           const yOpt = last.pm25! * gFactor(last.rh_pct!);
           if (last.pm25! >= 35) {
-            sem.className = 'semaphore bad';
-            em.textContent = '🔴';
-            st.textContent = 'Aire con humo o polvo alto';
-            sb.textContent = 'Conviene reducir actividad intensa al aire libre.';
+            sem.className = 'verdict-card bad';
+            st.textContent = 'Humo o polvo alto en la zona';
+            sb.textContent = 'Conviene reducir actividad física intensa al aire libre.';
           } else if (yOpt >= 35) {
-            sem.className = 'semaphore warn';
-            em.textContent = '🟡';
-            st.textContent = 'Niebla húmeda · aire real bueno';
-            sb.textContent = 'Un sensor sin filtro daría falsa alerta; Brisa confirma aire limpio.';
+            sem.className = 'verdict-card warn';
+            st.textContent = 'Niebla costera · aire real limpio';
+            sb.textContent = 'La humedad inflaría un sensor común, pero el aire está bien.';
           } else {
-            sem.className = 'semaphore';
-            em.textContent = '🟢';
-            st.textContent = 'Aire bueno para disfrutar el campus';
-            sb.textContent = 'PM2.5 real bajo el umbral de 35 µg/m³.';
+            sem.className = 'verdict-card';
+            st.textContent = 'Aire limpio en la bahía';
+            sb.textContent = 'Condiciones saludables para estar al aire libre.';
           }
         }
         const res = trainRidgeArxLive(pts);
@@ -163,8 +189,10 @@ const rh85Pct = (
           document.getElementById('hero_pred')!.textContent = `${res.nextPredPm25.toFixed(1)} µg/m³`;
         }
       } catch {
-        document.getElementById('hero_live_badge')!.textContent = 'Modo caché offline';
-        document.getElementById('hero_ts')!.textContent = 'Sin conexión a datos.gov.co; abre /en-vivo/ para ver el flujo.';
+        badge.className = 'badge warn';
+        badge.innerHTML = '<span class="dot"></span>Modo local';
+        document.getElementById('hero_semaforo_title')!.textContent = 'Sin conexión en este momento';
+        document.getElementById('hero_semaforo_sub')!.textContent = 'Abre «Explorar» para probar con la semana real guardada.';
       }
     })();
   </script>

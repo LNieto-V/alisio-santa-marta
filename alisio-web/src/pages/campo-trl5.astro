@@ -2,46 +2,50 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import validacionTrl5 from '../data/validacion_campo_trl5.json';
 ---
-<BaseLayout title="Campo TRL 5" active="campo-trl5">
+<BaseLayout title="Ciencia · Campo TRL 5" active="ciencia">
   <main class="container">
-    <span class="eyebrow">Meta TRL 5 · {validacionTrl5.fecha_meta} · Entorno relevante</span>
-    <h1 style="font-size:clamp(1.8rem,4vw,2.6rem);margin:4px 0 10px">Validación de Campo &amp; Condensación (&gt; 97 % RH)</h1>
-    <p class="lead">Evalúa el error de predicción y las falsas alertas del nodo físico frente a mediciones de referencia, separando las noches de condensación extrema.</p>
+    <nav class="subnav" aria-label="Sección científica">
+      <a href="/metricas/">Métricas y ESP32-S3</a>
+      <a href="/campo-trl5/" class="active">Validación de campo (TRL 5)</a>
+      <a href="/roadmap/">Roadmap TRL e identidad</a>
+    </nav>
+
+    <span class="eyebrow">Meta TRL 5 · {validacionTrl5.fecha_meta}</span>
+    <h1 style="font-size:clamp(1.8rem,4vw,2.5rem);margin:6px 0 10px">Validación de campo y condensación (&gt; 97 % RH)</h1>
+    <p class="lead">Evalúa el error del nodo físico frente a mediciones de referencia, separando las noches de condensación extrema.</p>
 
     <div id="trl5_sim_banner" class="sim-banner" style="display:none">
-      ⚠️ MODO DE ENSAYO SIMULADO — Estás viendo un ensayo sintético de demostración. Los datos oficiales del repositorio siguen en estado: <code>{validacionTrl5.estado}</code>.
+      ENSAYO SIMULADO — Estás viendo un ensayo sintético de demostración. El repositorio oficial permanece en estado: <code>{validacionTrl5.estado}</code>.
     </div>
 
     <div class="card">
       <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px">
         <h2 style="margin:0">Cargar mediciones de campo (CSV)</h2>
-        <span id="trl5_badge" class="pill warn">{validacionTrl5.estado}</span>
+        <span id="trl5_badge" class="badge warn"><span class="dot"></span>{validacionTrl5.estado}</span>
       </div>
       <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
         <label class="btn pri" style="cursor:pointer">
-          📂 Subir CSV de campo
+          Subir CSV de campo
           <input id="csv_file" type="file" accept=".csv" hidden />
         </label>
-        <button id="btn_dl_tpl" class="btn">⬇️ Descargar plantilla CSV</button>
-        <button id="btn_demo_trl5" class="btn">🧪 Cargar ensayo [SIMULADO]</button>
-        <button id="btn_export_json" class="btn only-science" disabled>💾 Exportar reporte JSON</button>
+        <button id="btn_dl_tpl" class="btn">Descargar plantilla CSV</button>
+        <button id="btn_demo_trl5" class="btn">Cargar ensayo [SIMULADO]</button>
+        <button id="btn_export_json" class="btn only-science" disabled>Exportar JSON</button>
       </div>
-      <p class="tip" style="margin-top:10px">
-        Columnas esperadas: <code>timestamp,pm25_ref,pm25_nodo_raw,pm25_nodo_brisa,rh_pct,v_bat,alerta_lora,evento_lluvia</code>.
-      </p>
+      <p class="tip" style="margin:12px 0 0">Columnas: <code>timestamp,pm25_ref,pm25_nodo_raw,pm25_nodo_brisa,rh_pct,v_bat,alerta_lora,evento_lluvia</code></p>
     </div>
 
     <div class="grid4" style="margin-bottom:18px">
-      <div class="kpi"><small>Horas de campo evaluadas</small><strong id="k_nh">{validacionTrl5.n_horas_campo}</strong></div>
-      <div class="kpi"><small>Eventos extremos (&gt;97 % RH)</small><strong id="k_n97">{validacionTrl5.n_horas_gt97}</strong></div>
-      <div class="kpi"><small>MAE normal (≤97 % RH)</small><strong id="k_maen">{validacionTrl5.mae_normal ?? 'por calcular'}</strong></div>
-      <div class="kpi"><small>MAE condensación (&gt;97 % RH)</small><strong id="k_mae97">{validacionTrl5.mae_gt97 ?? 'por calcular'}</strong></div>
+      <div class="kpi"><small>Horas de campo</small><strong id="k_nh">{validacionTrl5.n_horas_campo}</strong></div>
+      <div class="kpi"><small>Eventos &gt; 97 % RH</small><strong id="k_n97">{validacionTrl5.n_horas_gt97}</strong></div>
+      <div class="kpi"><small>MAE normal (≤ 97 %)</small><strong id="k_maen">{validacionTrl5.mae_normal ?? 'por calcular'}</strong></div>
+      <div class="kpi"><small>MAE condensación (&gt; 97 %)</small><strong id="k_mae97">{validacionTrl5.mae_gt97 ?? 'por calcular'}</strong></div>
     </div>
 
     <div class="card">
-      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:10px">
-        <h2 style="margin:0">Comparativa: Referencia vs. Nodo crudo vs. Brisa</h2>
-        <span class="pill ok">Tasa falsas alertas húmedas: <b id="k_false">{validacionTrl5.tasa_falsas_alertas_humedas ?? 'por calcular'}</b></span>
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px">
+        <h2 style="margin:0">Referencia vs. Nodo crudo vs. Brisa</h2>
+        <span class="badge"><span class="dot"></span>Falsas alertas húmedas: <b id="k_false">{validacionTrl5.tasa_falsas_alertas_humedas ?? 'por calcular'}</b></span>
       </div>
       <svg id="svg_trl5" class="chart" viewBox="0 0 960 250" role="img" aria-label="Curva de validación TRL 5"></svg>
       <p id="trl5_note" class="tip" style="margin:10px 0 0">{validacionTrl5.nota}</p>
@@ -49,14 +53,7 @@ import validacionTrl5 from '../data/validacion_campo_trl5.json';
   </main>
 
   <script>
-    interface FieldRow {
-      ts: string;
-      ref: number;
-      raw: number;
-      brisa: number;
-      rh: number;
-    }
-
+    interface FieldRow { ts: string; ref: number; raw: number; brisa: number; rh: number; }
     let lastReport: any = null;
 
     function parseAndEval(csvText: string, isSimulated: boolean) {
@@ -65,7 +62,6 @@ import validacionTrl5 from '../data/validacion_campo_trl5.json';
       const headers = lines[0].split(',').map((s) => s.trim());
       const idx = (name: string) => headers.indexOf(name);
       const rows: FieldRow[] = [];
-
       for (let i = 1; i < lines.length; i++) {
         const cols = lines[i].split(',');
         const ref = Number(cols[idx('pm25_ref')]);
@@ -77,17 +73,11 @@ import validacionTrl5 from '../data/validacion_campo_trl5.json';
         }
       }
       if (!rows.length) return;
-
       const norm = rows.filter((r) => r.rh <= 97);
       const gt97 = rows.filter((r) => r.rh > 97);
       const hum = rows.filter((r) => r.rh > 85);
-      const mae = (arr: FieldRow[]) =>
-        arr.length ? Math.round((arr.reduce((s, r) => s + Math.abs(r.brisa - r.ref), 0) / arr.length) * 1000) / 1000 : null;
-
-      const falseHum = hum.length
-        ? Math.round((hum.filter((r) => r.brisa >= 35 && r.ref < 35).length / hum.length) * 10000) / 10000
-        : null;
-
+      const mae = (arr: FieldRow[]) => arr.length ? Math.round((arr.reduce((s, r) => s + Math.abs(r.brisa - r.ref), 0) / arr.length) * 1000) / 1000 : null;
+      const falseHum = hum.length ? Math.round((hum.filter((r) => r.brisa >= 35 && r.ref < 35).length / hum.length) * 10000) / 10000 : null;
       const maeN = mae(norm);
       const mae97 = mae(gt97);
 
@@ -99,63 +89,40 @@ import validacionTrl5 from '../data/validacion_campo_trl5.json';
       document.getElementById('k_false')!.textContent = falseHum !== null ? `${(falseHum * 100).toFixed(1)} %` : 'por calcular';
 
       const badge = document.getElementById('trl5_badge')!;
-      badge.className = isSimulated ? 'pill warn' : gt97.length > 0 ? 'pill ok' : 'pill warn';
-      badge.textContent = isSimulated ? 'ENSAYO [SIMULADO]' : gt97.length > 0 ? 'verificado_campo' : 'campo_parcial_sin_gt97';
+      badge.className = isSimulated ? 'badge warn' : gt97.length > 0 ? 'badge' : 'badge warn';
+      badge.innerHTML = `<span class="dot"></span>${isSimulated ? 'ENSAYO [SIMULADO]' : gt97.length > 0 ? 'verificado_campo' : 'campo_parcial_sin_gt97'}`;
 
-      lastReport = {
-        simulado: isSimulated,
-        n_horas_campo: rows.length,
-        n_horas_gt97: gt97.length,
-        mae_normal: maeN,
-        mae_gt97: mae97,
-        tasa_falsas_alertas_humedas: falseHum,
-      };
+      lastReport = { simulado: isSimulated, n_horas_campo: rows.length, n_horas_gt97: gt97.length, mae_normal: maeN, mae_gt97: mae97, tasa_falsas_alertas_humedas: falseHum };
       (document.getElementById('btn_export_json') as HTMLButtonElement).disabled = false;
 
-      // SVG Chart
       const W = 960, H = 250, L = 46, R = 18, T = 24, B = 28;
       const maxY = Math.max(50, ...rows.map((r) => Math.max(r.ref, r.raw, r.brisa)));
       const x = (i: number) => L + (i / Math.max(rows.length - 1, 1)) * (W - L - R);
       const y = (v: number) => H - B - (Math.min(v, maxY) / maxY) * (H - T - B);
-      const path = (fn: (r: FieldRow) => number) =>
-        rows.map((r, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)},${y(fn(r)).toFixed(1)}`).join(' ');
-
+      const path = (fn: (r: FieldRow) => number) => rows.map((r, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)},${y(fn(r)).toFixed(1)}`).join(' ');
       let gt97Bands = '';
-      rows.forEach((r, i) => {
-        if (r.rh > 97) {
-          gt97Bands += `<rect x="${(x(i) - 8).toFixed(1)}" y="${T}" width="16" height="${H - T - B}" fill="#38bdf8" opacity="0.22"/>`;
-        }
-      });
-
+      rows.forEach((r, i) => { if (r.rh > 97) gt97Bands += `<rect x="${(x(i) - 8).toFixed(1)}" y="${T}" width="16" height="${H - T - B}" fill="#146C78" opacity="0.16"/>`; });
       document.getElementById('svg_trl5')!.innerHTML = `
         ${gt97Bands}
-        <path d="${path((r) => r.raw)}" fill="none" stroke="#d97706" stroke-width="1.8"/>
+        <path d="${path((r) => r.raw)}" fill="none" stroke="#B97D1E" stroke-width="1.8"/>
         <path d="${path((r) => r.ref)}" fill="none" stroke="#2A7DB8" stroke-width="2.2"/>
-        <path d="${path((r) => r.brisa)}" fill="none" stroke="#0f766e" stroke-width="2.2" stroke-dasharray="6,3"/>
+        <path d="${path((r) => r.brisa)}" fill="none" stroke="#146C78" stroke-width="2.2" stroke-dasharray="6,3"/>
         <text x="${L + 6}" y="16" font-size="12" fill="#2A7DB8" font-weight="700">― Referencia</text>
-        <text x="${L + 110}" y="16" font-size="12" fill="#d97706" font-weight="700">― Nodo crudo</text>
-        <text x="${L + 220}" y="16" font-size="12" fill="#0f766e" font-weight="700">-- Brisa</text>
-        <text x="${W - R - 4}" y="16" font-size="11" fill="#0284c7" text-anchor="end">Franjas azules: RH &gt; 97 %</text>
+        <text x="${L + 110}" y="16" font-size="12" fill="#B97D1E" font-weight="700">― Nodo crudo</text>
+        <text x="${L + 220}" y="16" font-size="12" fill="#146C78" font-weight="700">-- Brisa</text>
       `;
     }
 
     document.getElementById('csv_file')?.addEventListener('change', async (e) => {
       const f = (e.target as HTMLInputElement).files?.[0];
-      if (!f) return;
-      parseAndEval(await f.text(), false);
+      if (f) parseAndEval(await f.text(), false);
     });
-
     document.getElementById('btn_dl_tpl')?.addEventListener('click', () => {
-      const tpl = 'timestamp,pm25_ref,pm25_nodo_raw,pm25_nodo_brisa,rh_pct,v_bat,alerta_lora,evento_lluvia\n';
-      const blob = new Blob([tpl], { type: 'text/csv;charset=utf-8' });
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = 'plantilla_campo_trl5.csv';
-      a.click();
+      const blob = new Blob(['timestamp,pm25_ref,pm25_nodo_raw,pm25_nodo_brisa,rh_pct,v_bat,alerta_lora,evento_lluvia\n'], { type: 'text/csv;charset=utf-8' });
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'plantilla_campo_trl5.csv'; a.click();
     });
-
     document.getElementById('btn_demo_trl5')?.addEventListener('click', () => {
-      const demo = [
+      parseAndEval([
         'timestamp,pm25_ref,pm25_nodo_raw,pm25_nodo_brisa,rh_pct,v_bat,alerta_lora,evento_lluvia',
         '2026-12-18 22:00:00,11.2,24.5,11.8,88.0,3.88,0,0',
         '2026-12-18 23:00:00,12.0,36.8,12.6,93.5,3.84,0,0',
@@ -163,17 +130,12 @@ import validacionTrl5 from '../data/validacion_campo_trl5.json';
         '2026-12-19 01:00:00,11.8,54.0,14.5,98.6,3.76,0,1',
         '2026-12-19 02:00:00,38.4,82.1,36.9,96.2,3.69,1,0',
         '2026-12-19 03:00:00,14.1,31.0,14.9,90.4,3.67,0,0',
-      ].join('\n');
-      parseAndEval(demo, true);
+      ].join('\n'), true);
     });
-
     document.getElementById('btn_export_json')?.addEventListener('click', () => {
       if (!lastReport) return;
       const blob = new Blob([JSON.stringify(lastReport, null, 2)], { type: 'application/json' });
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = 'validacion_campo_trl5.json';
-      a.click();
+      const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'validacion_campo_trl5.json'; a.click();
     });
   </script>
 </BaseLayout>

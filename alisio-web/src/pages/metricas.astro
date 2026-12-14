@@ -7,12 +7,18 @@ const mV1 = metricas.versiones['brisa-v1'];
 const versiones = Object.entries(metricas.versiones);
 const pendientes = Object.entries(metricas.pendientes_trl5);
 ---
-<BaseLayout title="Métricas (M7) & ESP32" active="metricas">
+<BaseLayout title="Ciencia · Métricas" active="ciencia">
   <main class="container">
-    <span class="eyebrow">M7 · Desempeño Calculado · Hardware ESP32-S3</span>
-    <h1 style="font-size:clamp(1.8rem,4vw,2.6rem);margin:4px 0 18px">Métricas de Desempeño</h1>
+    <nav class="subnav" aria-label="Sección científica">
+      <a href="/metricas/" class="active">Métricas y ESP32-S3</a>
+      <a href="/campo-trl5/">Validación de campo (TRL 5)</a>
+      <a href="/roadmap/">Roadmap TRL e identidad</a>
+    </nav>
 
-    <div class="grid4" style="margin-bottom:18px">
+    <span class="eyebrow">Evidencia cuantitativa · M7</span>
+    <h1 style="font-size:clamp(1.8rem,4vw,2.5rem);margin:6px 0 18px">Métricas de desempeño</h1>
+
+    <div class="grid4" style="margin-bottom:20px">
       <div class="kpi"><small>Error analítico RK4 (vs C*)</small><strong>{mV1.error.valor}</strong></div>
       <div class="kpi"><small>Tiempo mediana / p95</small><strong>{mV1.tiempo.t50_ms} / {mV1.tiempo.t95_ms} ms</strong></div>
       <div class="kpi"><small>Robustez R ({mV1.robustez.N} casos)</small><strong>{mV1.robustez.R}</strong></div>
@@ -20,26 +26,8 @@ const pendientes = Object.entries(metricas.pendientes_trl5);
     </div>
 
     <div class="card">
-      <h2>Verificación ×2, tiempo y robustez por versión</h2>
-      <table>
-        <thead><tr><th>Versión</th><th>Error RK4</th><th>MAE V<sub>bat</sub></th><th>t<sub>50</sub> / t<sub>95</sub> (ms)</th><th>Robustez R (N)</th><th>Ida/Vuelta</th></tr></thead>
-        <tbody>
-          {versiones.map(([vid, m]) => (
-            <tr>
-              <td><code>{vid}</code></td>
-              <td>{m.error.valor}</td>
-              <td>{m.error.mae_vbat_vs_simulink} V</td>
-              <td>{m.tiempo.t50_ms} / {m.tiempo.t95_ms}</td>
-              <td>{m.robustez.R} ({m.robustez.N})</td>
-              <td>{m.robustez.ida_vuelta_simetrico ? '✓ Simétrico' : '✗ Asimétrico'}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
-
-    <div class="card">
-      <h2>Utilidad para la decisión: episodios reales perdidos por umbral θ</h2>
+      <h2>Episodios reales perdidos vs. falsas alertas por umbral</h2>
+      <p class="tip">Barrido sobre datos horarios reales SISAIRE para elegir la regla de envío del ESP32-S3.</p>
       <div class="ctrl" style="max-width:260px">
         <label for="sel_st">Estación SISAIRE</label>
         <select id="sel_st">
@@ -55,8 +43,8 @@ const pendientes = Object.entries(metricas.pendientes_trl5);
 
     <div class="grid2">
       <div class="card">
-        <h2>Comparativa real ESP32-S3 (HIL)</h2>
-        <div class="ctrl" style="max-width:240px">
+        <h2>Hardware ESP32-S3 (HIL)</h2>
+        <div class="ctrl" style="max-width:220px">
           <label for="sel_prec">Precisión</label>
           <select id="sel_prec">
             <option value="int8" selected>int8</option>
@@ -65,14 +53,14 @@ const pendientes = Object.entries(metricas.pendientes_trl5);
           </select>
         </div>
         <table>
-          <thead><tr><th>Modelo</th><th>MAE HIL</th><th>Latencia (µs)</th><th>Energía (µJ)</th><th>Ahorro vs LoRaWAN</th></tr></thead>
+          <thead><tr><th>Modelo</th><th>MAE HIL</th><th>Latencia (µs)</th><th>Energía (µJ)</th><th>Ahorro</th></tr></thead>
           <tbody id="tbl_esp"></tbody>
         </table>
       </div>
 
       <div class="card">
-        <h2>Métricas pendientes para TRL 5</h2>
-        <p class="tip">Toda métrica no medida en campo permanece en <code>null</code> («por calcular»).</p>
+        <h2>Pendientes para TRL 5</h2>
+        <p class="tip">Toda métrica sin datos reales de campo permanece en <code>null</code> («por calcular»).</p>
         <div class="grid2">
           {pendientes.map(([k, v]) => (
             <div class="kpi"><small>{k}</small><strong>{v === null ? <span class="por-calcular">por calcular</span> : v}</strong></div>
@@ -80,6 +68,27 @@ const pendientes = Object.entries(metricas.pendientes_trl5);
         </div>
       </div>
     </div>
+
+    <details class="drawer">
+      <summary>Detalle por versión en REGISTRY (error, tiempos y robustez)</summary>
+      <div class="drawer-body">
+        <table>
+          <thead><tr><th>Versión</th><th>Error RK4</th><th>MAE V<sub>bat</sub></th><th>t<sub>50</sub> / t<sub>95</sub> (ms)</th><th>Robustez R</th><th>Ida/Vuelta</th></tr></thead>
+          <tbody>
+            {versiones.map(([vid, m]) => (
+              <tr>
+                <td><code>{vid}</code></td>
+                <td class="mono">{m.error.valor}</td>
+                <td class="mono">{m.error.mae_vbat_vs_simulink} V</td>
+                <td class="mono">{m.tiempo.t50_ms} / {m.tiempo.t95_ms}</td>
+                <td class="mono">{m.robustez.R} ({m.robustez.N})</td>
+                <td>{m.robustez.ida_vuelta_simetrico ? 'Simétrico' : 'Asimétrico'}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </details>
   </main>
 
   <script define:vars={{ utilData: metricas.utilidad_umbrales, espData: simulaciones.esp32 }}>
@@ -91,14 +100,14 @@ const pendientes = Object.entries(metricas.pendientes_trl5);
     function renderUtil() {
       const st = (document.getElementById('sel_st') as HTMLSelectElement).value;
       document.getElementById('tbl_util')!.innerHTML = utilData[st]
-        .map((r: any) => `<tr><td><b>${r.theta_ug_m3}</b></td><td>${r.n_horas}</td><td>${r.episodios_reales_ge35}</td><td>${r.falsas_alertas_v0}</td><td>${r.falsas_alertas_v1}</td><td>${r.episodios_reales_perdidos_v1}</td></tr>`)
+        .map((r: any) => `<tr><td class="mono"><b>${r.theta_ug_m3}</b></td><td class="mono">${r.n_horas}</td><td class="mono">${r.episodios_reales_ge35}</td><td class="mono">${r.falsas_alertas_v0}</td><td class="mono">${r.falsas_alertas_v1}</td><td class="mono">${r.episodios_reales_perdidos_v1}</td></tr>`)
         .join('');
     }
     function renderEsp() {
       const p = (document.getElementById('sel_prec') as HTMLSelectElement).value;
       document.getElementById('tbl_esp')!.innerHTML = espData
         .filter((x: any) => x.precision === p)
-        .map((r: any) => `<tr><td><b>${r.model}</b></td><td>${r.mae}</td><td>${r.lat_us}</td><td>${r.e_inf_uJ}</td><td>${Math.round(r.ratio).toLocaleString('es-CO')}×</td></tr>`)
+        .map((r: any) => `<tr><td><b>${r.model}</b></td><td class="mono">${r.mae}</td><td class="mono">${r.lat_us}</td><td class="mono">${r.e_inf_uJ}</td><td class="mono">${Math.round(r.ratio).toLocaleString('es-CO')}×</td></tr>`)
         .join('');
     }
     document.getElementById('sel_st')?.addEventListener('change', renderUtil);

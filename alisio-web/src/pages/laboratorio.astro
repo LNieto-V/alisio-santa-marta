@@ -5,18 +5,19 @@ import simulaciones from '../data/simulaciones.json';
 const versionIds = Object.keys(simulaciones.versiones);
 const versionesList = Object.values(simulaciones.versiones);
 ---
-<BaseLayout title="Laboratorio & M5/M6" active="laboratorio">
+<BaseLayout title="Explorar" active="laboratorio">
   <main class="container">
-    <span class="eyebrow">Simulación · Versiones (M5) · Literatura (M6)</span>
-    <h1 style="font-size:clamp(1.8rem,4vw,2.6rem);margin:4px 0 18px">Laboratorio de Brisa</h1>
+    <span class="eyebrow">Simulación · Versiones del modelo · Literatura</span>
+    <h1 style="font-size:clamp(1.8rem,4vw,2.6rem);margin:6px 0 18px">Explorar escenarios</h1>
 
     <div class="card">
-      <h2>1 · Simulador «¿Qué pasaría si…?» en tiempo real</h2>
+      <h2>¿Qué pasa si cambias el umbral de alerta o la humedad?</h2>
+      <p class="tip">Mueve el umbral LoRaWAN para ver el dilema central de Santa Marta: subir el umbral sin filtrar la humedad hace perder episodios reales de contaminación.</p>
       <div class="grid2">
-        <div class="ctrl"><label for="wf_th"><span>Umbral LoRaWAN θ<sub>alerta</sub></span><span id="wf_th_lbl">35 µg/m³</span></label><input id="wf_th" type="range" min="20" max="60" value="35" /></div>
-        <div class="ctrl"><label for="wf_ka"><span>Higroscopicidad κ</span><span id="wf_ka_lbl">0.38</span></label><input id="wf_ka" type="range" min="10" max="65" value="38" /></div>
+        <div class="ctrl"><label for="wf_th"><span>Umbral de alerta (θ)</span><span class="mono" id="wf_th_lbl">35 µg/m³</span></label><input id="wf_th" type="range" min="20" max="60" value="35" /></div>
+        <div class="ctrl"><label for="wf_ka"><span>Sensibilidad a la humedad (κ)</span><span class="mono" id="wf_ka_lbl">0.38</span></label><input id="wf_ka" type="range" min="10" max="65" value="38" /></div>
       </div>
-      <div class="grid3" style="margin-bottom:12px">
+      <div class="grid3" style="margin-bottom:14px">
         <div class="kpi"><small>Falsas alertas sin filtro (v0)</small><strong id="wf_f0">–</strong></div>
         <div class="kpi"><small>Alertas reales confirmadas</small><strong id="wf_real">–</strong></div>
         <div class="kpi"><small>Episodios ≥35 perdidos (Brisa v1)</small><strong id="wf_lost">–</strong></div>
@@ -25,8 +26,8 @@ const versionesList = Object.values(simulaciones.versiones);
     </div>
 
     <div class="card">
-      <h2>2 · Comparador de Versiones (M5 · <code>REGISTRY</code>)</h2>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px">
+      <h2>Comparar versiones del modelo (M5)</h2>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px">
         <button class="btn" data-qa="brisa-v0" data-qb="brisa-v1">Brisa v0 vs v1</button>
         <button class="btn" data-qa="brisa-v1" data-qb="lit-Petters2007">Brisa v1 vs Petters 2007</button>
         <button class="btn" data-qa="brisa-v1" data-qb="lit-Manwell1993">Brisa v1 vs Manwell 1993</button>
@@ -36,7 +37,7 @@ const versionesList = Object.values(simulaciones.versiones);
         <div class="ctrl"><label for="sel_va">Versión A</label><select id="sel_va">{versionIds.map((id) => <option value={id} selected={id === 'brisa-v0'}>{id}</option>)}</select></div>
         <div class="ctrl"><label for="sel_vb">Versión B</label><select id="sel_vb">{versionIds.map((id) => <option value={id} selected={id === 'brisa-v1'}>{id}</option>)}</select></div>
       </div>
-      <div class="grid3" style="margin-bottom:12px">
+      <div class="grid3" style="margin-bottom:14px">
         <div class="kpi"><small>max|A − B|</small><strong id="m5_diff">–</strong></div>
         <div class="kpi"><small>Horas alerta (A vs B)</small><strong id="m5_al">–</strong></div>
         <div class="kpi"><small>Voltaje mínimo (A vs B)</small><strong id="m5_vm">–</strong></div>
@@ -44,24 +45,26 @@ const versionesList = Object.values(simulaciones.versiones);
       <svg id="svg_m5" class="chart" viewBox="0 0 960 240" role="img" aria-label="Comparación de voltaje entre versiones"></svg>
     </div>
 
-    <div class="card">
-      <h2>3 · Contraste con la Literatura (M6)</h2>
-      <table>
-        <thead><tr><th>Versión</th><th>Semver</th><th>Fuente verificada (DOI)</th><th>Horas alerta</th><th>V<sub>min</sub> (V)</th><th>Diferencia clave</th></tr></thead>
-        <tbody>
-          {versionesList.map((v) => (
-            <tr>
-              <td><code>{v.id}</code></td>
-              <td>{v.semver}</td>
-              <td>{v.fuente}</td>
-              <td>{v.resumen.horas_alerta}</td>
-              <td>{v.resumen.v_min.toFixed(4)}</td>
-              <td>{v.cambios}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
+    <details class="drawer">
+      <summary>Contraste con la literatura científica (M6 · APA 7 y DOI verificados)</summary>
+      <div class="drawer-body">
+        <table>
+          <thead><tr><th>Versión</th><th>Semver</th><th>Fuente verificada</th><th>Horas alerta</th><th>V<sub>min</sub> (V)</th><th>Diferencia clave</th></tr></thead>
+          <tbody>
+            {versionesList.map((v) => (
+              <tr>
+                <td><code>{v.id}</code></td>
+                <td class="mono">{v.semver}</td>
+                <td>{v.fuente}</td>
+                <td class="mono">{v.resumen.horas_alerta}</td>
+                <td class="mono">{v.resumen.v_min.toFixed(4)}</td>
+                <td>{v.cambios}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </details>
   </main>
 
   <script define:vars={{ simData: simulaciones }}>
@@ -96,9 +99,9 @@ const versionesList = Object.values(simulaciones.versiones);
       const pOpt = rows.map((r: any, i: number) => `${i ? 'L' : 'M'}${x(r.t_h).toFixed(1)},${y(yOpt[i]).toFixed(1)}`).join(' ');
       const pReal = rows.map((r: any, i: number) => `${i ? 'L' : 'M'}${x(r.t_h).toFixed(1)},${y(r.pm25_sisaire).toFixed(1)}`).join(' ');
       document.getElementById('svg_wf')!.innerHTML = `
-        <line x1="${L}" y1="${y(th).toFixed(1)}" x2="${W - R}" y2="${y(th).toFixed(1)}" stroke="#b91c1c" stroke-dasharray="5,4"/>
-        <path d="${pOpt}" fill="none" stroke="#d97706" stroke-width="1.8"/>
-        <path d="${pReal}" fill="none" stroke="#2A7DB8" stroke-width="2.2"/>
+        <line x1="${L}" y1="${y(th).toFixed(1)}" x2="${W - R}" y2="${y(th).toFixed(1)}" stroke="#C24D2C" stroke-dasharray="5,4"/>
+        <path d="${pOpt}" fill="none" stroke="#B97D1E" stroke-width="1.8"/>
+        <path d="${pReal}" fill="none" stroke="#146C78" stroke-width="2.2"/>
       `;
     }
 
@@ -119,10 +122,10 @@ const versionesList = Object.values(simulaciones.versiones);
       const pA = vA.series.t_h.map((t: number, i: number) => `${i ? 'L' : 'M'}${x(t).toFixed(1)},${yV(vA.series.V_bat[i]).toFixed(1)}`).join(' ');
       const pB = vB.series.t_h.map((t: number, i: number) => `${i ? 'L' : 'M'}${x(t).toFixed(1)},${yV(vB.series.V_bat[i]).toFixed(1)}`).join(' ');
       document.getElementById('svg_m5')!.innerHTML = `
-        <path d="${pA}" fill="none" stroke="#2A7DB8" stroke-width="2.4"/>
-        <path d="${pB}" fill="none" stroke="#C2566B" stroke-width="2.0" stroke-dasharray="6,4"/>
-        <text x="${L + 6}" y="16" font-size="12" fill="#2A7DB8" font-weight="700">― ${idA}</text>
-        <text x="${L + 160}" y="16" font-size="12" fill="#C2566B" font-weight="700">-- ${idB}</text>
+        <path d="${pA}" fill="none" stroke="#146C78" stroke-width="2.4"/>
+        <path d="${pB}" fill="none" stroke="#C24D2C" stroke-width="2.0" stroke-dasharray="6,4"/>
+        <text x="${L + 6}" y="16" font-size="12" fill="#146C78" font-weight="700">― ${idA}</text>
+        <text x="${L + 160}" y="16" font-size="12" fill="#C24D2C" font-weight="700">-- ${idB}</text>
       `;
     }
 
