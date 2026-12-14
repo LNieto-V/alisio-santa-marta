@@ -1,14 +1,14 @@
 {
-  "ultima_sincronizacion": "2026-12-14T03:14:17+00:00",
+  "ultima_sincronizacion": "2026-12-14T04:04:09+00:00",
   "dataset_id": "g4t8-zkc3",
   "endpoint": "https://www.datos.gov.co/resource/g4t8-zkc3.json",
-  "estado_conexion": "online_sisaire",
-  "error": null,
-  "registros_api_recibidos": 2000,
+  "estado_conexion": "offline_cache",
+  "error": "The read operation timed out",
+  "registros_api_recibidos": 0,
   "estaciones": {
     "UNIMAG": {
       "total_horas": 9822,
-      "nuevas_horas": 43,
+      "nuevas_horas": 0,
       "ultimo_timestamp": "31-Dec-2025 22:00:00",
       "recientes_48h": [
         {
@@ -351,7 +351,7 @@
     },
     "TAYRONA": {
       "total_horas": 9829,
-      "nuevas_horas": 50,
+      "nuevas_horas": 0,
       "ultimo_timestamp": "31-Dec-2025 22:00:00",
       "recientes_48h": [
         {

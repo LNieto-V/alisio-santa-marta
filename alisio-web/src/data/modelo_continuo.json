@@ -2,7 +2,7 @@
   "modelo": "Ridge_ARX_continuo",
   "horizonte": "t+1h",
   "lambda": 10.0,
-  "ultima_actualizacion": "2026-12-14T03:14:27+00:00",
+  "ultima_actualizacion": "2026-12-14T04:04:47+00:00",
   "decision_ultima": "promovido",
   "rango_unimag": {
     "inicio": "2024-03-01T01:00:00",
@@ -95,6 +95,16 @@
     },
     {
       "fecha": "2026-12-14T03:14:27+00:00",
+      "n_train": 1879,
+      "n_test": 806,
+      "n_tayrona": 2497,
+      "mae_test": 3.9081,
+      "mae_tayrona": 5.7252,
+      "r2_tayrona": 0.4124,
+      "decision": "promovido"
+    },
+    {
+      "fecha": "2026-12-14T04:04:47+00:00",
       "n_train": 1879,
       "n_test": 806,
       "n_tayrona": 2497,
