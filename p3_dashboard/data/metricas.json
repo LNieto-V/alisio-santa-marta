@@ -12,10 +12,10 @@
         "def": "Error absoluto RK4 vs equilibrio analítico C* y MAE vs Simulink"
       },
       "tiempo": {
-        "t50_ms": 45.029,
-        "t95_ms": 45.792,
-        "t50_s": 0.045029,
-        "t95_s": 0.045792,
+        "t50_ms": 45.891,
+        "t95_ms": 46.575,
+        "t50_s": 0.045891,
+        "t95_s": 0.046575,
         "n": 25
       },
       "robustez": {
@@ -44,10 +44,10 @@
         "def": "Error absoluto RK4 vs equilibrio analítico C* y MAE vs Simulink"
       },
       "tiempo": {
-        "t50_ms": 45.781,
-        "t95_ms": 47.466,
-        "t50_s": 0.045781,
-        "t95_s": 0.047466,
+        "t50_ms": 46.466,
+        "t95_ms": 46.816,
+        "t50_s": 0.046466,
+        "t95_s": 0.046816,
         "n": 25
       },
       "robustez": {
@@ -76,10 +76,10 @@
         "def": "Error absoluto RK4 vs equilibrio analítico C* y MAE vs Simulink"
       },
       "tiempo": {
-        "t50_ms": 45.099,
-        "t95_ms": 46.607,
-        "t50_s": 0.045099,
-        "t95_s": 0.046607,
+        "t50_ms": 45.526,
+        "t95_ms": 47.095,
+        "t50_s": 0.045526,
+        "t95_s": 0.047095,
         "n": 25
       },
       "robustez": {
@@ -108,10 +108,10 @@
         "def": "Error absoluto RK4 vs equilibrio analítico C* y MAE vs Simulink"
       },
       "tiempo": {
-        "t50_ms": 45.627,
-        "t95_ms": 49.045,
-        "t50_s": 0.045627,
-        "t95_s": 0.049045,
+        "t50_ms": 45.205,
+        "t95_ms": 46.3,
+        "t50_s": 0.045205,
+        "t95_s": 0.0463,
         "n": 25
       },
       "robustez": {
@@ -135,7 +135,7 @@
     "unimag": [
       {
         "theta_ug_m3": 25,
-        "n_horas": 2764,
+        "n_horas": 2804,
         "episodios_reales_ge35": 70,
         "falsas_alertas_v0": 263,
         "falsas_alertas_v1": 0,
@@ -143,7 +143,7 @@
       },
       {
         "theta_ug_m3": 30,
-        "n_horas": 2764,
+        "n_horas": 2804,
         "episodios_reales_ge35": 70,
         "falsas_alertas_v0": 237,
         "falsas_alertas_v1": 0,
@@ -151,7 +151,7 @@
       },
       {
         "theta_ug_m3": 35,
-        "n_horas": 2764,
+        "n_horas": 2804,
         "episodios_reales_ge35": 70,
         "falsas_alertas_v0": 192,
         "falsas_alertas_v1": 0,
@@ -159,7 +159,7 @@
       },
       {
         "theta_ug_m3": 40,
-        "n_horas": 2764,
+        "n_horas": 2804,
         "episodios_reales_ge35": 70,
         "falsas_alertas_v0": 157,
         "falsas_alertas_v1": 0,
@@ -167,7 +167,7 @@
       },
       {
         "theta_ug_m3": 45,
-        "n_horas": 2764,
+        "n_horas": 2804,
         "episodios_reales_ge35": 70,
         "falsas_alertas_v0": 135,
         "falsas_alertas_v1": 0,
@@ -177,7 +177,7 @@
     "tayrona": [
       {
         "theta_ug_m3": 25,
-        "n_horas": 2835,
+        "n_horas": 2875,
         "episodios_reales_ge35": 32,
         "falsas_alertas_v0": 291,
         "falsas_alertas_v1": 0,
@@ -185,7 +185,7 @@
       },
       {
         "theta_ug_m3": 30,
-        "n_horas": 2835,
+        "n_horas": 2875,
         "episodios_reales_ge35": 32,
         "falsas_alertas_v0": 251,
         "falsas_alertas_v1": 0,
@@ -193,7 +193,7 @@
       },
       {
         "theta_ug_m3": 35,
-        "n_horas": 2835,
+        "n_horas": 2875,
         "episodios_reales_ge35": 32,
         "falsas_alertas_v0": 230,
         "falsas_alertas_v1": 0,
@@ -201,7 +201,7 @@
       },
       {
         "theta_ug_m3": 40,
-        "n_horas": 2835,
+        "n_horas": 2875,
         "episodios_reales_ge35": 32,
         "falsas_alertas_v0": 180,
         "falsas_alertas_v1": 0,
@@ -209,7 +209,7 @@
       },
       {
         "theta_ug_m3": 45,
-        "n_horas": 2835,
+        "n_horas": 2875,
         "episodios_reales_ge35": 32,
         "falsas_alertas_v0": 153,
         "falsas_alertas_v1": 0,

@@ -1,29 +1,29 @@
 {
-  "ultima_sincronizacion": "2026-12-14T03:11:56+00:00",
+  "ultima_sincronizacion": "2026-12-14T03:14:17+00:00",
   "dataset_id": "g4t8-zkc3",
   "endpoint": "https://www.datos.gov.co/resource/g4t8-zkc3.json",
   "estado_conexion": "online_sisaire",
   "error": null,
-  "registros_api_recibidos": 1000,
+  "registros_api_recibidos": 2000,
   "estaciones": {
     "UNIMAG": {
-      "total_horas": 9779,
-      "nuevas_horas": 47,
+      "total_horas": 9822,
+      "nuevas_horas": 43,
       "ultimo_timestamp": "31-Dec-2025 22:00:00",
       "recientes_48h": [
         {
-          "timestamp": "10-Apr-2025 11:00:00",
-          "pm25": null,
-          "rh_pct": 67.13,
-          "rglobal_wm2": 495.86,
-          "temp_c": 27.1
+          "timestamp": "29-Dec-2025 23:00:00",
+          "pm25": 6.53,
+          "rh_pct": 70.05,
+          "rglobal_wm2": 0.0,
+          "temp_c": 24.0
         },
         {
           "timestamp": "30-Dec-2025 00:00:00",
-          "pm25": null,
-          "rh_pct": null,
+          "pm25": 5.08,
+          "rh_pct": 71.93,
           "rglobal_wm2": 0.0,
-          "temp_c": null
+          "temp_c": 23.6
         },
         {
           "timestamp": "30-Dec-2025 01:00:00",
@@ -350,23 +350,23 @@
       ]
     },
     "TAYRONA": {
-      "total_horas": 9779,
-      "nuevas_horas": 47,
+      "total_horas": 9829,
+      "nuevas_horas": 50,
       "ultimo_timestamp": "31-Dec-2025 22:00:00",
       "recientes_48h": [
         {
-          "timestamp": "10-Apr-2025 11:00:00",
-          "pm25": null,
-          "rh_pct": 71.1,
-          "rglobal_wm2": 551.68,
-          "temp_c": 29.81
+          "timestamp": "29-Dec-2025 23:00:00",
+          "pm25": 3.57,
+          "rh_pct": 66.64,
+          "rglobal_wm2": 0.0,
+          "temp_c": 28.53
         },
         {
           "timestamp": "30-Dec-2025 00:00:00",
-          "pm25": null,
-          "rh_pct": null,
+          "pm25": 2.54,
+          "rh_pct": 69.92,
           "rglobal_wm2": 0.0,
-          "temp_c": null
+          "temp_c": 27.83
         },
         {
           "timestamp": "30-Dec-2025 01:00:00",
