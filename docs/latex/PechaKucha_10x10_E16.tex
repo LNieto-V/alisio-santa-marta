@@ -1,0 +1,105 @@
+\documentclass[aspectratio=169,14pt]{beamer}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish]{babel}
+\usepackage{newtxtext,newtxmath}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{xcolor}
+
+\definecolor{NavyUni}{RGB}{0, 32, 96}
+\definecolor{TealPro}{RGB}{15, 118, 110}
+
+\usetheme{default}
+\usecolortheme{default}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{footline}{
+  \hfill\scriptsize\color{gray}\insertframenumber\ / 10\hspace{0.4cm}\vspace{0.2cm}
+}
+\setbeamercolor{frametitle}{fg=NavyUni}
+\setbeamerfont{frametitle}{size=\Large,series=\bfseries}
+
+\graphicspath{{./}{../../p2_atlas/laminas/}{../../p1_modelo/matlab/inicio_agil/evidencias/}}
+\begin{document}
+
+% Lamina 1: Pregunta Faro
+\begin{frame}{1. Pregunta Faro: humedad y bater\'ia}
+\centering
+\includegraphics[height=1.5cm]{logo_unimagdalena.jpg}\\[0.4cm]
+{\large\color{NavyUni}\textbf{Nodo AIoT de $\text{PM}_{2.5}$ en Santa Marta}}\\[0.35cm]
+{\normalsize \textquestiondown C\'omo cambia la autonom\'ia al variar el umbral LoRaWAN bajo noches con $\text{RH} > 85\%$?}\\[0.5cm]
+\begin{tabular}{ccc}
+\toprule
+\textbf{Umbral cr\'itico} & \textbf{Corte BMS} & \textbf{Objetivo ESP32-S3} \\
+\midrule
+$\text{RH} = 85\%$ & $3.30\text{ V}$ & $\theta_{\text{alerta}}$ ($\mu\text{g/m}^3$) \\
+\bottomrule
+\end{tabular}
+\end{frame}
+
+% Lamina 2: Cerebro digital
+\begin{frame}{2. Cerebro digital: 108 notas Q1}
+\centering
+\includegraphics[height=6.7cm]{grafo_conocimiento_boveda_reporte.jpg}
+\end{frame}
+
+% Lamina 3: Modelo Semilla Simulink
+\begin{frame}{3. Modelo semilla autocontenido en Simulink}
+\centering
+\includegraphics[width=0.92\textwidth,height=6.4cm,keepaspectratio]{A0_diagrama_simulink.png}
+\end{frame}
+
+% Lamina 4: Umbral analitico y datos reales
+\begin{frame}{4. Datos reales: UNIMAG y TAYRONA}
+\centering
+\includegraphics[width=0.92\textwidth,height=6.4cm,keepaspectratio]{V0_entrenamiento_datos_reales.png}
+\end{frame}
+
+% Lamina 5: Tres semanas reales (A5)
+\begin{frame}{5. Tres semanas reales en Santa Marta}
+\centering
+\includegraphics[width=0.94\textwidth,height=6.5cm,keepaspectratio]{A5_galeria_regimenes_simulink.png}
+\end{frame}
+
+% Lamina 6: Codim 1 suave
+\begin{frame}{6. Codim 1: cosecha solar cr\'itica}
+\centering
+\includegraphics[width=0.92\textwidth,height=6.5cm,keepaspectratio]{A1_codim1_suave.png}
+\end{frame}
+
+% Lamina 7: No suave
+\begin{frame}{7. No suave: umbral y falsas alertas}
+\centering
+\includegraphics[width=0.92\textwidth,height=6.5cm,keepaspectratio]{A2_codim1_nosuave.png}
+\end{frame}
+
+% Lamina 8: Codim 2
+\begin{frame}{8. Codim 2: humedad vs. umbral}
+\centering
+\includegraphics[width=0.94\textwidth,height=6.4cm,keepaspectratio]{A4_codim2_nosuave.png}
+\end{frame}
+
+% Lamina 9: Mi Prompt PRO antes y despues
+\begin{frame}{9. Mi Prompt PRO: antes y despu\'es}
+\centering
+\small
+\begin{tabular}{p{3.0cm} p{5.2cm} p{5.2cm}}
+\toprule
+\textbf{Aspecto} & \textbf{Prompt inicial (vago)} & \textbf{Prompt PRO (verificable)} \\
+\midrule
+Datos & Curvas sint\'eticas inventadas & Reales SISAIRE (\texttt{UNIMAG}, \texttt{TAYRONA}) \\
+Portabilidad & \texttt{.slx} y \texttt{.mlx} rotos en \texttt{/tmp} & Autocontenido (\texttt{clear all} y \texttt{/tmp}) \\
+Rigor & Sin citas ni chequeo de paso & APA 7 + DOIs + \texttt{ode45} ($2.78\,\mu\text{V}$) \\
+\bottomrule
+\end{tabular}
+\end{frame}
+
+% Lamina 10: Decision ESP32-S3 y limites
+\begin{frame}{10. Decisi\'on ESP32-S3 y l\'imites}
+\centering
+\includegraphics[width=0.90\textwidth,height=5.9cm,keepaspectratio]{V2_puente_esp32_energia.png}\\[0.15cm]
+{\scriptsize \texttt{DLinear (int8)}: $6.40\,\mu\text{J}$ ($7{,}738\times$ menos que LoRaWAN $49.5\text{ mJ}$). L\'imite: validar condensaci\'on $>97\%$ en campo.}
+\end{frame}
+
+\end{document}
