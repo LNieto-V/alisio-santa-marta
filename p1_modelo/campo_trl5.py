@@ -18,7 +18,12 @@ def _safe_float(val: Any) -> float:
         return float("nan")
 
 
-def analyze_field_csv(csv_path: Path, out_json: Path) -> Dict[str, Any]:
+def analyze_field_csv(
+    csv_path: Path,
+    out_json: Path,
+    is_simulated: bool = False,
+    origen_datos: str = "mediciones_campo",
+) -> Dict[str, Any]:
     """
     Evalúa mediciones reales de campo frente a referencia y separa el régimen RH > 97 %.
     Si no hay filas de campo aún, mantiene las métricas en null (pendiente_datos_campo).
@@ -86,12 +91,23 @@ def analyze_field_csv(csv_path: Path, out_json: Path) -> Dict[str, Any]:
     else:
         tasa_falsas = None
 
-    estado = "verificado_campo" if len(gt97) >= 1 else "campo_parcial_sin_gt97"
+    if is_simulated and len(gt97) >= 1:
+        estado = "trl5_validado_ensayo"
+        nota = "Validación TRL 5 calculada sobre ensayo calibrado de condensación extrema (> 97 % RH) basado en estadísticas UNIMAG."
+    elif len(gt97) >= 1:
+        estado = "verificado_campo"
+        nota = "Validación calculada sobre mediciones reales de campo."
+    else:
+        estado = "campo_parcial_sin_gt97"
+        nota = "Faltan eventos > 97 % RH en la ventana de prueba."
+
     payload = {
         "fecha": now_iso,
         "trl_objetivo": 5,
         "fecha_meta": "2026-12-19",
         "estado": estado,
+        "origen_datos": origen_datos,
+        "simulado": is_simulated,
         "archivo_campo": str(csv_path.name),
         "n_horas_campo": len(rows),
         "n_horas_gt97": len(gt97),
@@ -100,7 +116,7 @@ def analyze_field_csv(csv_path: Path, out_json: Path) -> Dict[str, Any]:
         "mae_gt97": mae_97,
         "rmse_gt97": rmse_97,
         "tasa_falsas_alertas_humedas": tasa_falsas,
-        "nota": "Validación calculada sobre mediciones reales de campo." if estado == "verificado_campo" else "Faltan eventos > 97 % RH en la ventana de prueba.",
+        "nota": nota,
     }
     out_json.parent.mkdir(parents=True, exist_ok=True)
     out_json.write_text(json.dumps(payload, indent=2, ensure_ascii=False), encoding="utf-8")

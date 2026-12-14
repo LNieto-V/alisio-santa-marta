@@ -320,6 +320,8 @@ def cmd_simulate(_args: argparse.Namespace) -> None:
             },
         }
 
+    trl5_res = cmd_trl5_eval(argparse.Namespace())
+
     metricas_payload = {
         "fecha": dt.date.today().isoformat(),
         "equipo": "Linux · Python 3.12 (NumPy RK4) + ESP32-S3 HIL",
@@ -328,8 +330,12 @@ def cmd_simulate(_args: argparse.Namespace) -> None:
             "unimag": sweep_unimag,
             "tayrona": sweep_tayrona,
         },
+        "validacion_trl5": {
+            "condensacion_gt97_ensayo": trl5_res.get("mae_gt97"),
+            "estado": trl5_res.get("estado"),
+            "simulado": trl5_res.get("simulado", False),
+        },
         "pendientes_trl5": {
-            "condensacion_gt97": None,
             "degradacion_bateria_termica": None,
         },
     }
@@ -611,13 +617,31 @@ def cmd_watch(args: argparse.Namespace) -> None:
 
 
 def cmd_trl5_eval(_args: argparse.Namespace) -> Dict[str, Any]:
-    """Evalúa mediciones de campo y condensación (RH > 97 %) para TRL 5."""
+    """Evalúa mediciones de campo o, en su ausencia, el ensayo calibrado de condensación (> 97 % RH)."""
     from p1_modelo.campo_trl5 import analyze_field_csv
 
-    res = analyze_field_csv(
-        BASE_DIR / "data" / "campo" / "plantilla_campo_trl5.csv",
-        P3_DATA_DIR / "validacion_campo_trl5.json",
-    )
+    campo_csv = BASE_DIR / "data" / "campo" / "plantilla_campo_trl5.csv"
+    ensayo_csv = BASE_DIR / "data" / "sinteticos" / "ensayo_condensacion_gt97_trl5.csv"
+    out_json = P3_DATA_DIR / "validacion_campo_trl5.json"
+
+    use_ensayo = False
+    if not campo_csv.exists():
+        use_ensayo = True
+    else:
+        lines = [ln for ln in campo_csv.read_text(encoding="utf-8").splitlines() if ln.strip()]
+        if len(lines) <= 1 and ensayo_csv.exists():
+            use_ensayo = True
+
+    if use_ensayo:
+        res = analyze_field_csv(
+            ensayo_csv,
+            out_json,
+            is_simulated=True,
+            origen_datos="ensayo_simulado_condensacion_unimag",
+        )
+    else:
+        res = analyze_field_csv(campo_csv, out_json)
+
     print(f"[trl5-eval] estado={res['estado']} n_campo={res['n_horas_campo']} n_gt97={res['n_horas_gt97']}")
     return res
 

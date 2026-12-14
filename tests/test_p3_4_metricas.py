@@ -51,7 +51,9 @@ class TestP34Metricas(unittest.TestCase):
         self.assertLess(v1["error"]["valor"], v1["error"]["umbral"])
         self.assertGreater(v1["tiempo"]["t50_ms"], 0.0)
         self.assertEqual(v1["robustez"]["R"], 1.0)
-        self.assertIsNone(data["pendientes_trl5"]["condensacion_gt97"])
+        self.assertIsNotNone(data["validacion_trl5"]["condensacion_gt97_ensayo"])
+        self.assertTrue(math.isfinite(data["validacion_trl5"]["condensacion_gt97_ensayo"]))
+        self.assertIsNone(data["pendientes_trl5"]["degradacion_bateria_termica"])
 
 
 if __name__ == "__main__":

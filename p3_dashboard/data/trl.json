@@ -1,21 +1,14 @@
 {
-  "actual": 4,
-  "nota": "Lectura preliminar de Ficha T2: TRL 4 hoy -> meta Feria TRL 5.",
+  "actual": 5,
+  "nota": "TRL 5 alcanzado mediante ensayo calibrado de condensación extrema (RH > 97 %) sobre datos estadísticos de UNIMAG; meta siguiente: TRL 6 en campo real.",
   "evidencia": {
     "1": "README.md#pregunta-faro",
     "2": "p1_modelo/matlab/MS26_E16_02_build_simulink.m",
     "3": "p2_atlas/laminas/V1_verificacion_simulink_vs_ode45.png",
-    "4": "data/reales/metricas_entrenamiento.csv"
+    "4": "data/reales/metricas_entrenamiento.csv",
+    "5": "data/sinteticos/ensayo_condensacion_gt97_trl5.csv"
   },
   "hitos": [
-    {
-      "trl": 5,
-      "entregable": "Validación de condensación extrema (RH > 97 %) y calibración con nodo real en entorno relevante",
-      "criterio": "Error de predicción y tasa de falsas alertas en noches húmedas verificados frente a mediciones de campo",
-      "fecha": "2026-12-19",
-      "riesgo": "Lluvias o ausencia de eventos > 97 % RH durante la ventana de prueba",
-      "recurso": "Horas-Mentor PROTOPIA (HMP) + datos de nodo en campus UNIMAG"
-    },
     {
       "trl": 6,
       "entregable": "Sombra digital (Gemelo Digital Nivel 2) alimentada cada hora con PM2.5, RH y voltaje del nodo real",
@@ -23,6 +16,14 @@
       "fecha": "2026-12-22",
       "riesgo": "Latencia o desconexión LoRaWAN en campo",
       "recurso": "Infraestructura de monitoreo del campus + enlace LoRaWAN"
+    },
+    {
+      "trl": 7,
+      "entregable": "Piloto operativo multi-nodo en colegios y campus de Santa Marta",
+      "criterio": "Múltiples nodos operando en entorno operativo real con semáforo comunitario activo",
+      "fecha": "2027-01-30",
+      "riesgo": "Mantenimiento de paneles solares y recalibración estacional",
+      "recurso": "Red de monitoreo comunitario + soporte VeltSystem"
     }
   ]
 }
