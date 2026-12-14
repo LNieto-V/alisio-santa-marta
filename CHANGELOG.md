@@ -2,6 +2,24 @@
 
 Todos los cambios notables del Paquete Técnico-científico M&S (`MS26_E16`) se documentan en este archivo siguiendo [Keep a Changelog](https://keepachangelog.com/es-ES/1.0.0/) y [Semantic Versioning](https://semver.org/lang/es/).
 
+## [1.0.0-rc] - 2026-12-13
+
+### Agregado
+- Motor de simulación híbrido RK4 y verificación analítica/comparativa en `p1_modelo/solver.py`.
+- Cuatro modelos registrados en `p1_modelo/registry.py`: `brisa-v0` (0.1.0), `brisa-v1` (1.0.0), `lit-Petters2007` (2007.1.0) y `lit-Manwell1993` (1993.1.0).
+- Design System completo en `design-system/` (`tokens.json`, `tokens.css`, `logo_alisio.svg`) con paleta oficial Atlas del curso.
+- Ficha de producto, empatía, biomimesis (torpor del colibrí) y verificación de marca en `p4_ciencia_abierta/identidad_y_proposito.md`.
+- CLI de automatización `scripts/alisio_cli.py` (`simulate`, `build`, `test`, `package`, `serve`, `all`).
+- Módulos del tablero `p3_dashboard/modules/` (`styles.css`, `landing.html`, `lab.html`, `app.js`) con los 5 mínimos del P3 (M1, M5, M6, M7, M8) e hidratación 100 % desde JSON.
+- Suite de 11 pruebas automáticas en `tests/` (`test_p3_1_identidad.py` .. `test_p3_5_trl.py`, `test_p3_build.py`).
+
+### Cambiado
+- `p3_dashboard/data/identidad.json` actualizado con la identidad **Alisio by VeltSystem** + modelo **Brisa** (propósito de 34 palabras).
+- `p3_dashboard/data/metricas.json` calculado automáticamente desde `scripts/alisio_cli.py simulate`.
+
+### Eliminado
+- HTML monolítico suelto en la raíz (`Alisio by VeltSystem · Dashboard E16 (2).html`), reemplazado por el flujo modular que genera `p3_dashboard/Alisio_by_VeltSystem_E16.html`.
+
 ## [0.1.0] - 2026-12-13
 
 ### Agregado

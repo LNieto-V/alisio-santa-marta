@@ -54,10 +54,20 @@ ms_maestria/
 
 ---
 
-## Entorno Python
+## Entorno Python y Automatización (`Alisio by VeltSystem`)
 
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
+
+# Flujo completo: simular modelos (REGISTRY) -> ensamblar tablero -> pruebas P3.1-P3.5 -> ZIP Padlet
+python scripts/alisio_cli.py all
+
+# Subcomandos individuales
+python scripts/alisio_cli.py simulate
+python scripts/alisio_cli.py build
+python scripts/alisio_cli.py test
+python scripts/alisio_cli.py package
+python scripts/alisio_cli.py serve --port 8000
 ```
