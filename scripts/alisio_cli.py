@@ -34,20 +34,9 @@ import zipfile
 from pathlib import Path
 from typing import Any, Dict, List
 
-import numpy as np
-from PIL import Image
-
 BASE_DIR = Path(__file__).resolve().parents[1]
 if str(BASE_DIR) not in sys.path:
     sys.path.insert(0, str(BASE_DIR))
-
-from p1_modelo.models import load_all_models  # noqa: E402
-from p1_modelo.solver import (  # noqa: E402
-    analytical_equilibrium_pm25,
-    compare_versions,
-    extract_param_defaults,
-    simulate_node,
-)
 
 DATA_REAL_DIR = BASE_DIR / "data" / "reales"
 P3_DIR = BASE_DIR / "p3_dashboard"
@@ -93,7 +82,9 @@ def _load_ventana_7d() -> Dict[str, Any]:
     }
 
 
-def _load_station_series(filename: str) -> Dict[str, np.ndarray]:
+def _load_station_series(filename: str) -> Dict[str, Any]:
+    import numpy as np
+
     rows = _read_csv_dicts(DATA_REAL_DIR / filename)
     pm, rh, rg = [], [], []
     for r in rows:
@@ -114,15 +105,19 @@ def _load_station_series(filename: str) -> Dict[str, np.ndarray]:
     }
 
 
-def _compute_g_vec(rh_pct: np.ndarray, kappa: float = 0.38, rho_p: float = 1.65) -> np.ndarray:
+def _compute_g_vec(rh_pct: Any, kappa: float = 0.38, rho_p: float = 1.65) -> Any:
+    import numpy as np
+
     aw = np.clip(rh_pct / 100.0, 0.0, 0.97)
     g_low = 1.0 + 0.15 * aw
     g_high = 1.0 + (1.0 / rho_p) * kappa * aw / np.maximum(1.0 - aw, 1e-6)
     return np.where(rh_pct < 85.0, g_low, g_high)
 
 
-def _sweep_thresholds(station_data: Dict[str, np.ndarray], thresholds=(25, 30, 35, 40, 45)) -> List[Dict[str, Any]]:
+def _sweep_thresholds(station_data: Dict[str, Any], thresholds=(25, 30, 35, 40, 45)) -> List[Dict[str, Any]]:
     """Cuantifica episodios reales perdidos y falsas alertas por umbral θ."""
+    import numpy as np
+
     pm = station_data["pm25"]
     rh = station_data["rh_pct"]
     g = _compute_g_vec(rh)
@@ -151,6 +146,15 @@ def _sweep_thresholds(station_data: Dict[str, np.ndarray], thresholds=(25, 30, 3
 
 def cmd_simulate(_args: argparse.Namespace) -> None:
     """Ejecuta simulaciones, verificación ×2, robustez y utilidad, y escribe los JSON en p3_dashboard/data/."""
+    import numpy as np
+    from p1_modelo.models import load_all_models
+    from p1_modelo.solver import (
+        analytical_equilibrium_pm25,
+        compare_versions,
+        extract_param_defaults,
+        simulate_node,
+    )
+
     registry = load_all_models()
     win = _load_ventana_7d()
 
@@ -430,16 +434,22 @@ def _extraer_grafo_boveda() -> Dict[str, Any]:
 
 
 def _img_to_jpeg_data_uri(path: Path, max_w: int = 1280, quality: int = 80) -> str:
-    """Convierte una lámina PNG a data URI JPEG optimizada para mantener el HTML < 3 MB."""
-    with Image.open(path) as im:
-        rgb = im.convert("RGB")
-        if rgb.width > max_w:
-            h = int(rgb.height * (max_w / rgb.width))
-            rgb = rgb.resize((max_w, h), Image.Resampling.LANCZOS)
-        buf = io.BytesIO()
-        rgb.save(buf, format="JPEG", quality=quality, optimize=True)
-    b64 = base64.b64encode(buf.getvalue()).decode("ascii")
-    return f"data:image/jpeg;base64,{b64}"
+    """Convierte una lámina PNG a data URI JPEG optimizada (o PNG directo si falta Pillow)."""
+    try:
+        from PIL import Image
+
+        with Image.open(path) as im:
+            rgb = im.convert("RGB")
+            if rgb.width > max_w:
+                h = int(rgb.height * (max_w / rgb.width))
+                rgb = rgb.resize((max_w, h), Image.Resampling.LANCZOS)
+            buf = io.BytesIO()
+            rgb.save(buf, format="JPEG", quality=quality, optimize=True)
+        b64 = base64.b64encode(buf.getvalue()).decode("ascii")
+        return f"data:image/jpeg;base64,{b64}"
+    except ImportError:
+        b64 = base64.b64encode(path.read_bytes()).decode("ascii")
+        return f"data:image/png;base64,{b64}"
 
 
 def cmd_build(_args: argparse.Namespace) -> None:
