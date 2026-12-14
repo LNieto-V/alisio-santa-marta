@@ -552,7 +552,7 @@ def cmd_test(_args: argparse.Namespace) -> int:
 
 
 def cmd_package(_args: argparse.Namespace) -> None:
-    """Empaqueta el entregable offline en dist/MS26_E16_Alisio_<version>.zip."""
+    """Empaqueta el entregable offline completo en dist/MS26_E16_Alisio_<version>.zip."""
     DIST_DIR.mkdir(parents=True, exist_ok=True)
     zip_path = DIST_DIR / f"MS26_E16_Alisio_{VERSION_TAG}.zip"
     files_to_pack = [
@@ -560,15 +560,34 @@ def cmd_package(_args: argparse.Namespace) -> None:
         BASE_DIR / "README.md",
         BASE_DIR / "BITACORA.md",
         BASE_DIR / "CHANGELOG.md",
+        BASE_DIR / "AGENTS.md",
+        BASE_DIR / "netlify.toml",
+        BASE_DIR / "requirements.txt",
         P3_DATA_DIR / "identidad.json",
         P3_DATA_DIR / "metricas.json",
         P3_DATA_DIR / "trl.json",
+        P3_DATA_DIR / "validacion_campo_trl5.json",
+        P3_DATA_DIR / "gemelo_trl6.json",
+        P3_DATA_DIR / "modelo_continuo.json",
+        P3_DATA_DIR / "pipeline_status.json",
         P3_LIT_DIR / "referencias_MS26_E16.bib",
         BASE_DIR / "p4_ciencia_abierta" / "identidad_y_proposito.md",
         BASE_DIR / "p4_ciencia_abierta" / "declaracion_ia.md",
         BASE_DIR / "p4_ciencia_abierta" / "pitch_20x20" / "Guion_Shark_Tank_PROTOPIA_E16.md",
         BASE_DIR / "p4_ciencia_abierta" / "divulgacion" / "Alisio_OnePager_Divulgacion_E16.md",
+        BASE_DIR / "design-system" / "tokens.json",
+        BASE_DIR / "design-system" / "tokens.css",
+        BASE_DIR / "design-system" / "logo_alisio.svg",
+        BASE_DIR / "scripts" / "alisio_cli.py",
     ]
+    files_to_pack.extend(sorted((BASE_DIR / "p1_modelo").glob("*.py")))
+    files_to_pack.extend(sorted((BASE_DIR / "tests").glob("test_*.py")))
+    web_excluded = {"node_modules", "dist", ".astro", ".netlify"}
+    web_dir = BASE_DIR / "alisio-web"
+    if web_dir.exists():
+        for p in sorted(web_dir.rglob("*")):
+            if p.is_file() and not any(part in web_excluded for part in p.parts):
+                files_to_pack.append(p)
     with zipfile.ZipFile(zip_path, "w", compression=zipfile.ZIP_DEFLATED) as zf:
         for p in files_to_pack:
             if p.exists():
