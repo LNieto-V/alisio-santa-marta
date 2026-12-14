@@ -565,6 +565,9 @@ def cmd_package(_args: argparse.Namespace) -> None:
         P3_DATA_DIR / "trl.json",
         P3_LIT_DIR / "referencias_MS26_E16.bib",
         BASE_DIR / "p4_ciencia_abierta" / "identidad_y_proposito.md",
+        BASE_DIR / "p4_ciencia_abierta" / "declaracion_ia.md",
+        BASE_DIR / "p4_ciencia_abierta" / "pitch_20x20" / "Guion_Shark_Tank_PROTOPIA_E16.md",
+        BASE_DIR / "p4_ciencia_abierta" / "divulgacion" / "Alisio_OnePager_Divulgacion_E16.md",
     ]
     with zipfile.ZipFile(zip_path, "w", compression=zipfile.ZIP_DEFLATED) as zf:
         for p in files_to_pack:
