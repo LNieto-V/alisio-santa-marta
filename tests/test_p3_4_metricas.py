@@ -45,12 +45,17 @@ class TestP34Metricas(unittest.TestCase):
     def test_metricas_json_valido_sin_nan(self):
         data = json.loads(METRICAS_PATH.read_text(encoding="utf-8"))
         self.assertIn("versiones", data)
+        self.assertIn("brisa-v0", data["versiones"])
         self.assertIn("brisa-v1", data["versiones"])
+        v0 = data["versiones"]["brisa-v0"]
         v1 = data["versiones"]["brisa-v1"]
         self.assertTrue(math.isfinite(v1["error"]["valor"]))
         self.assertLess(v1["error"]["valor"], v1["error"]["umbral"])
         self.assertGreater(v1["tiempo"]["t50_ms"], 0.0)
         self.assertEqual(v1["robustez"]["R"], 1.0)
+        self.assertGreater(v0["error"]["mae_alerta_rh85_ug_m3"], v1["error"]["mae_alerta_rh85_ug_m3"])
+        self.assertLess(v1["error"]["mae_alerta_rh85_ug_m3"], 1e-6)
+        self.assertNotEqual(v0["error"]["mae_vbat_vs_simulink"], v1["error"]["mae_vbat_vs_simulink"])
         self.assertIsNotNone(data["validacion_trl5"]["condensacion_gt97_ensayo"])
         self.assertTrue(math.isfinite(data["validacion_trl5"]["condensacion_gt97_ensayo"]))
         self.assertIsNone(data["pendientes_trl5"]["degradacion_bateria_termica"])

@@ -91,6 +91,7 @@ def simulate_node(
 
     out_C = np.zeros(n_steps + 1, dtype=float)
     out_y = np.zeros(n_steps + 1, dtype=float)
+    out_sig = np.zeros(n_steps + 1, dtype=float)
     out_g = np.zeros(n_steps + 1, dtype=float)
     out_q1 = np.zeros(n_steps + 1, dtype=float)
     out_q2 = np.zeros(n_steps + 1, dtype=float)
@@ -151,18 +152,24 @@ def simulate_node(
         G_pos = max(g_val, 0.0)
         I_harv = float(p["I_max"]) * G_pos / (G_pos + float(p["G_half"]))
         if bms_next > 0.5:
-            I_load = float(p["I_base"]) + (float(p["I_tx"]) if al_next > 0.5 else 0.0)
+            i_inf = (
+                (float(p.get("E_inf_uJ", 0.0)) * 1e-6) / max(V_bat * 3600.0, 1e-6)
+                if control_mode == "corrected"
+                else 0.0
+            )
+            I_load = float(p["I_base"]) + i_inf + (float(p["I_tx"]) if al_next > 0.5 else 0.0)
         else:
             I_load = float(p["I_sleep"])
 
-        return g_rh, y_opt, soc, V_bat, al_next, bms_next, I_harv, I_load
+        return g_rh, y_opt, sig, soc, V_bat, al_next, bms_next, I_harv, I_load
 
     for i in range(n_steps + 1):
-        g_rh, y_opt, soc, V_bat, alerta, bms_on, I_harv, I_load = eval_step_inputs(
+        g_rh, y_opt, sig, soc, V_bat, alerta, bms_on, I_harv, I_load = eval_step_inputs(
             C, q1, q2, rh_fine[i], g_fine[i], alerta, bms_on
         )
         out_C[i] = C
         out_y[i] = y_opt
+        out_sig[i] = sig
         out_g[i] = g_rh
         out_q1[i] = q1
         out_q2[i] = q2
@@ -205,6 +212,7 @@ def simulate_node(
             "t_h": t_arr,
             "C": out_C,
             "y_opt": out_y,
+            "sig": out_sig,
             "g_rh": out_g,
             "q1": out_q1,
             "q2": out_q2,
@@ -220,6 +228,7 @@ def simulate_node(
         "t_h": t_arr,
         "C": np.interp(t_arr, t_fine, out_C),
         "y_opt": np.interp(t_arr, t_fine, out_y),
+        "sig": np.interp(t_arr, t_fine, out_sig),
         "g_rh": np.interp(t_arr, t_fine, out_g),
         "q1": np.interp(t_arr, t_fine, out_q1),
         "q2": np.interp(t_arr, t_fine, out_q2),

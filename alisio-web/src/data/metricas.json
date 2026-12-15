@@ -1,5 +1,5 @@
 {
-  "fecha": "2026-12-13",
+  "fecha": "2026-12-15",
   "equipo": "Linux · Python 3.12 (NumPy RK4) + ESP32-S3 HIL",
   "versiones": {
     "brisa-v0": {
@@ -7,22 +7,23 @@
         "valor": 0.0,
         "umbral": 0.001,
         "mae_vbat_vs_simulink": 0.00287,
-        "mae_yopt_vs_simulink": 0.2502,
+        "mae_yopt_vs_simulink": 0.2503,
+        "mae_alerta_rh85_ug_m3": 24.8305,
         "script": "tests/test_p3_4_metricas.py",
-        "def": "Error absoluto RK4 vs equilibrio analítico C* y MAE vs Simulink"
+        "def": "Error RK4 vs C*, MAE vs Simulink y sesgo de señal de alerta con RH>=85%"
       },
       "tiempo": {
-        "t50_ms": 45.546,
-        "t95_ms": 48.676,
-        "t50_s": 0.045546,
-        "t95_s": 0.048676,
+        "t50_ms": 45.574,
+        "t95_ms": 68.821,
+        "t50_s": 0.045574,
+        "t95_s": 0.068821,
         "n": 25
       },
       "robustez": {
         "R": 1.0,
         "N": 19,
         "diff_h_h2_C": 0.057662,
-        "diff_h_h2_V": 0.000951,
+        "diff_h_h2_V": 0.001762,
         "ida_vuelta_simetrico": true,
         "casos": "h, h/2, 3 CI SoC0, +-20% kappa/I_max, barrido ida-vuelta theta_al"
       },
@@ -38,16 +39,17 @@
       "error": {
         "valor": 0.0,
         "umbral": 0.001,
-        "mae_vbat_vs_simulink": 0.00287,
-        "mae_yopt_vs_simulink": 0.2502,
+        "mae_vbat_vs_simulink": 0.04861,
+        "mae_yopt_vs_simulink": 0.2503,
+        "mae_alerta_rh85_ug_m3": 0.0,
         "script": "tests/test_p3_4_metricas.py",
-        "def": "Error absoluto RK4 vs equilibrio analítico C* y MAE vs Simulink"
+        "def": "Error RK4 vs C*, MAE vs Simulink y sesgo de señal de alerta con RH>=85%"
       },
       "tiempo": {
-        "t50_ms": 45.401,
-        "t95_ms": 47.219,
-        "t50_s": 0.045401,
-        "t95_s": 0.047219,
+        "t50_ms": 46.38,
+        "t95_ms": 48.321,
+        "t50_s": 0.04638,
+        "t95_s": 0.048321,
         "n": 25
       },
       "robustez": {
@@ -71,22 +73,23 @@
         "valor": 0.0,
         "umbral": 0.001,
         "mae_vbat_vs_simulink": 0.00287,
-        "mae_yopt_vs_simulink": 0.2502,
+        "mae_yopt_vs_simulink": 2.1849,
+        "mae_alerta_rh85_ug_m3": 24.8305,
         "script": "tests/test_p3_4_metricas.py",
-        "def": "Error absoluto RK4 vs equilibrio analítico C* y MAE vs Simulink"
+        "def": "Error RK4 vs C*, MAE vs Simulink y sesgo de señal de alerta con RH>=85%"
       },
       "tiempo": {
-        "t50_ms": 45.47,
-        "t95_ms": 55.464,
-        "t50_s": 0.04547,
-        "t95_s": 0.055464,
+        "t50_ms": 46.003,
+        "t95_ms": 46.419,
+        "t50_s": 0.046003,
+        "t95_s": 0.046419,
         "n": 25
       },
       "robustez": {
         "R": 1.0,
         "N": 19,
         "diff_h_h2_C": 0.057662,
-        "diff_h_h2_V": 0.000951,
+        "diff_h_h2_V": 0.001762,
         "ida_vuelta_simetrico": true,
         "casos": "h, h/2, 3 CI SoC0, +-20% kappa/I_max, barrido ida-vuelta theta_al"
       },
@@ -102,16 +105,17 @@
       "error": {
         "valor": 0.0,
         "umbral": 0.001,
-        "mae_vbat_vs_simulink": 0.00287,
-        "mae_yopt_vs_simulink": 0.2502,
+        "mae_vbat_vs_simulink": 0.04861,
+        "mae_yopt_vs_simulink": 0.2503,
+        "mae_alerta_rh85_ug_m3": 24.8305,
         "script": "tests/test_p3_4_metricas.py",
-        "def": "Error absoluto RK4 vs equilibrio analítico C* y MAE vs Simulink"
+        "def": "Error RK4 vs C*, MAE vs Simulink y sesgo de señal de alerta con RH>=85%"
       },
       "tiempo": {
-        "t50_ms": 45.451,
-        "t95_ms": 51.824,
-        "t50_s": 0.045451,
-        "t95_s": 0.051824,
+        "t50_ms": 44.758,
+        "t95_ms": 45.484,
+        "t50_s": 0.044758,
+        "t95_s": 0.045484,
         "n": 25
       },
       "robustez": {

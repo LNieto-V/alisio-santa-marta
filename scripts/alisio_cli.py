@@ -161,6 +161,7 @@ def cmd_simulate(_args: argparse.Namespace) -> None:
 
     # 1. Correr las 4 versiones y medir tiempos (25 repeticiones por versión)
     sims_out: Dict[str, Any] = {}
+    res_map: Dict[str, Dict[str, Any]] = {}
     timings: Dict[str, Dict[str, Any]] = {}
     for vid, mv in registry.items():
         durs_ms: List[float] = []
@@ -170,6 +171,7 @@ def cmd_simulate(_args: argparse.Namespace) -> None:
             res = simulate_node(mv, win["t_h"], win["c_out"], win["rh_pct"], win["g_wm2"], dt=0.05)
             durs_ms.append((time.perf_counter() - t0) * 1000.0)
         assert res is not None
+        res_map[vid] = res
         t50_ms = float(np.median(durs_ms))
         t95_ms = float(np.percentile(durs_ms, 95))
         timings[vid] = {
@@ -202,63 +204,100 @@ def cmd_simulate(_args: argparse.Namespace) -> None:
             },
         }
 
-    # 2. Verificación x2: analítica C* vs RK4 en estado estacionario
-    mv_v1 = registry["brisa-v1"]
-    p_v1 = extract_param_defaults(mv_v1)
+    # 2 y 3. Reevaluación independiente por cada versión (verificación x2, Simulink, RH>=85% y robustez)
     t_eq = np.linspace(0.0, 48.0, 97)
-    res_eq = simulate_node(
-        mv_v1,
-        t_eq,
-        np.full_like(t_eq, 20.0),
-        np.full_like(t_eq, 60.0),
-        np.full_like(t_eq, 300.0),
-        dt=0.05,
-    )
-    c_star = analytical_equilibrium_pm25(20.0, p_v1)
-    err_analitico = float(abs(res_eq["C"][-1] - c_star))
+    mask_rh85 = np.asarray(win["rh_pct"], dtype=float) >= 85.0
+    vbat_sim_ref = np.asarray(win["v_bat_sim"], dtype=float)
+    yopt_sim_ref = np.asarray(win["y_opt_sim"], dtype=float)
+    h_al_v0 = sims_out["brisa-v0"]["resumen"]["horas_alerta"]
 
-    # Error respecto a Simulink (ventana_real_unimag_7d.csv) para brisa-v0
-    v0_vbat = np.asarray(sims_out["brisa-v0"]["series"]["V_bat"], dtype=float)
-    v0_yopt = np.asarray(sims_out["brisa-v0"]["series"]["y_opt"], dtype=float)
-    mae_vbat_sim = float(np.mean(np.abs(v0_vbat - np.asarray(win["v_bat_sim"]))))
-    mae_yopt_sim = float(np.mean(np.abs(v0_yopt - np.asarray(win["y_opt_sim"]))))
+    versiones_json: Dict[str, Any] = {}
+    for vid, mv in registry.items():
+        p_v = extract_param_defaults(mv)
+        res_eq = simulate_node(
+            mv,
+            t_eq,
+            np.full_like(t_eq, 20.0),
+            np.full_like(t_eq, 60.0),
+            np.full_like(t_eq, 300.0),
+            dt=0.05,
+        )
+        c_star = analytical_equilibrium_pm25(20.0, p_v)
+        err_analitico = float(abs(res_eq["C"][-1] - c_star))
 
-    # 3. Robustez: paso h vs h/2 + 3 CI + +-20% + barrido ida/vuelta theta_al
-    res_h = simulate_node(mv_v1, win["t_h"], win["c_out"], win["rh_pct"], win["g_wm2"], dt=0.05)
-    res_h2 = simulate_node(mv_v1, win["t_h"], win["c_out"], win["rh_pct"], win["g_wm2"], dt=0.025)
-    diff_h_C = float(np.max(np.abs(res_h["C"] - res_h2["C"])))
-    diff_h_V = float(np.max(np.abs(res_h["V_bat"] - res_h2["V_bat"])))
+        res_v = res_map[vid]
+        mae_vbat_sim = float(np.mean(np.abs(np.asarray(res_v["V_bat"]) - vbat_sim_ref)))
+        mae_yopt_sim = float(np.mean(np.abs(np.asarray(res_v["y_opt"]) - yopt_sim_ref)))
+        mae_alerta_rh85 = (
+            float(np.mean(np.abs(np.asarray(res_v["sig"])[mask_rh85] - np.asarray(res_v["C"])[mask_rh85])))
+            if np.any(mask_rh85)
+            else 0.0
+        )
 
-    casos_ok = 0
-    casos_tot = 0
-    for soc0 in (0.40, 0.70, 0.90):
-        for mult in (0.80, 1.00, 1.20):
+        res_h = simulate_node(mv, win["t_h"], win["c_out"], win["rh_pct"], win["g_wm2"], dt=0.05)
+        res_h2 = simulate_node(mv, win["t_h"], win["c_out"], win["rh_pct"], win["g_wm2"], dt=0.025)
+        diff_h_C = float(np.max(np.abs(res_h["C"] - res_h2["C"])))
+        diff_h_V = float(np.max(np.abs(res_h["V_bat"] - res_h2["V_bat"])))
+
+        casos_ok = 0
+        casos_tot = 0
+        for soc0 in (0.40, 0.70, 0.90):
+            for mult in (0.80, 1.00, 1.20):
+                casos_tot += 1
+                r = simulate_node(
+                    mv,
+                    win["t_h"],
+                    win["c_out"],
+                    win["rh_pct"],
+                    win["g_wm2"],
+                    params={"SoC0": soc0, "kappa": p_v["kappa"] * mult, "I_max": p_v["I_max"] * mult},
+                    dt=0.05,
+                )
+                if all(np.all(np.isfinite(arr)) for arr in r.values()):
+                    casos_ok += 1
+
+        ida_alertas, vuelta_alertas = [], []
+        for th in (25.0, 30.0, 35.0, 40.0, 45.0):
             casos_tot += 1
-            r = simulate_node(
-                mv_v1,
-                win["t_h"],
-                win["c_out"],
-                win["rh_pct"],
-                win["g_wm2"],
-                params={"SoC0": soc0, "kappa": p_v1["kappa"] * mult, "I_max": p_v1["I_max"] * mult},
-                dt=0.05,
-            )
-            if all(np.all(np.isfinite(arr)) for arr in r.values()):
+            r = simulate_node(mv, win["t_h"], win["c_out"], win["rh_pct"], win["g_wm2"], params={"theta_al": th})
+            ida_alertas.append(int(np.sum(r["alerta"])))
+            if np.all(np.isfinite(r["V_bat"])):
+                casos_ok += 1
+        for th in (45.0, 40.0, 35.0, 30.0, 25.0):
+            casos_tot += 1
+            r = simulate_node(mv, win["t_h"], win["c_out"], win["rh_pct"], win["g_wm2"], params={"theta_al": th})
+            vuelta_alertas.append(int(np.sum(r["alerta"])))
+            if np.all(np.isfinite(r["V_bat"])):
                 casos_ok += 1
 
-    ida_alertas, vuelta_alertas = [], []
-    for th in (25.0, 30.0, 35.0, 40.0, 45.0):
-        casos_tot += 1
-        r = simulate_node(mv_v1, win["t_h"], win["c_out"], win["rh_pct"], win["g_wm2"], params={"theta_al": th})
-        ida_alertas.append(int(np.sum(r["alerta"])))
-        if np.all(np.isfinite(r["V_bat"])):
-            casos_ok += 1
-    for th in (45.0, 40.0, 35.0, 30.0, 25.0):
-        casos_tot += 1
-        r = simulate_node(mv_v1, win["t_h"], win["c_out"], win["rh_pct"], win["g_wm2"], params={"theta_al": th})
-        vuelta_alertas.append(int(np.sum(r["alerta"])))
-        if np.all(np.isfinite(r["V_bat"])):
-            casos_ok += 1
+        h_al_v = sims_out[vid]["resumen"]["horas_alerta"]
+        versiones_json[vid] = {
+            "error": {
+                "valor": round(err_analitico, 8),
+                "umbral": 1e-3,
+                "mae_vbat_vs_simulink": round(mae_vbat_sim, 5),
+                "mae_yopt_vs_simulink": round(mae_yopt_sim, 4),
+                "mae_alerta_rh85_ug_m3": round(mae_alerta_rh85, 4),
+                "script": "tests/test_p3_4_metricas.py",
+                "def": "Error RK4 vs C*, MAE vs Simulink y sesgo de señal de alerta con RH>=85%",
+            },
+            "tiempo": timings[vid],
+            "robustez": {
+                "R": round(casos_ok / max(casos_tot, 1), 4),
+                "N": casos_tot,
+                "diff_h_h2_C": round(diff_h_C, 6),
+                "diff_h_h2_V": round(diff_h_V, 6),
+                "ida_vuelta_simetrico": ida_alertas == list(reversed(vuelta_alertas)),
+                "casos": "h, h/2, 3 CI SoC0, +-20% kappa/I_max, barrido ida-vuelta theta_al",
+            },
+            "utilidad": {
+                "cambia_decision": h_al_v != h_al_v0 if vid != "brisa-v0" else False,
+                "falsas_alertas_evitadas_7d": max(h_al_v0 - h_al_v, 0),
+                "horas_alerta_7d": h_al_v,
+                "v_min_7d": sims_out[vid]["resumen"]["v_min"],
+                "unidad": "horas de alerta / V mínimo en semana húmeda UNIMAG",
+            },
+        }
 
     # 4. Utilidad: barrido de umbrales en datos reales UNIMAG y TAYRONA
     unimag_st = _load_station_series("unimag_horario.csv")
@@ -288,38 +327,6 @@ def cmd_simulate(_args: argparse.Namespace) -> None:
         }
         for r in _read_csv_dicts(DATA_REAL_DIR / "presupuesto_esp32.csv")
     ]
-
-    # Construir metricas.json (respetando esquema P3.4 + métricas por versión)
-    versiones_json: Dict[str, Any] = {}
-    for vid in registry:
-        h_al_v0 = sims_out["brisa-v0"]["resumen"]["horas_alerta"]
-        h_al_v = sims_out[vid]["resumen"]["horas_alerta"]
-        versiones_json[vid] = {
-            "error": {
-                "valor": round(err_analitico, 8),
-                "umbral": 1e-3,
-                "mae_vbat_vs_simulink": round(mae_vbat_sim, 5),
-                "mae_yopt_vs_simulink": round(mae_yopt_sim, 4),
-                "script": "tests/test_p3_4_metricas.py",
-                "def": "Error absoluto RK4 vs equilibrio analítico C* y MAE vs Simulink",
-            },
-            "tiempo": timings[vid],
-            "robustez": {
-                "R": round(casos_ok / max(casos_tot, 1), 4),
-                "N": casos_tot,
-                "diff_h_h2_C": round(diff_h_C, 6),
-                "diff_h_h2_V": round(diff_h_V, 6),
-                "ida_vuelta_simetrico": ida_alertas == list(reversed(vuelta_alertas)),
-                "casos": "h, h/2, 3 CI SoC0, +-20% kappa/I_max, barrido ida-vuelta theta_al",
-            },
-            "utilidad": {
-                "cambia_decision": h_al_v != h_al_v0 if vid != "brisa-v0" else False,
-                "falsas_alertas_evitadas_7d": max(h_al_v0 - h_al_v, 0),
-                "horas_alerta_7d": h_al_v,
-                "v_min_7d": sims_out[vid]["resumen"]["v_min"],
-                "unidad": "horas de alerta / V mínimo en semana húmeda UNIMAG",
-            },
-        }
 
     trl5_res = cmd_trl5_eval(argparse.Namespace())
 
