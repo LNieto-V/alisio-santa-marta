@@ -58,6 +58,8 @@ class TestP34Metricas(unittest.TestCase):
         self.assertNotEqual(v0["error"]["mae_vbat_vs_simulink"], v1["error"]["mae_vbat_vs_simulink"])
         self.assertIsNotNone(data["validacion_trl5"]["condensacion_gt97_ensayo"])
         self.assertTrue(math.isfinite(data["validacion_trl5"]["condensacion_gt97_ensayo"]))
+        self.assertIsNotNone(data.get("validacion_matlab_v1"))
+        self.assertLess(data["validacion_matlab_v1"]["brisa_v1"]["mae_Vbat_vs_python"], 0.01)
         self.assertIsNone(data["pendientes_trl5"]["degradacion_bateria_termica"])
 
 

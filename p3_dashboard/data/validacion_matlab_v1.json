@@ -1,0 +1,33 @@
+{
+  "fecha": "2026-12-15",
+  "motor": "MATLAB 2026b (ode45 + Ridge-ARX)",
+  "brisa_v1": {
+    "mae_C_vs_python": 0.00023887,
+    "mae_Vbat_vs_python": 1.468E-5,
+    "max_Vbat_diff_vs_python": 4.923E-5,
+    "alertas_v0_matlab": 26,
+    "alertas_v1_matlab": 0,
+    "diff_alertas_vs_python": 0
+  },
+  "ridge_arx": {
+    "n_train": 1879,
+    "n_test": 806,
+    "n_tayrona": 2497,
+    "unimag_train": {
+      "mae": 5.3584,
+      "rmse": 6.9443,
+      "r2": 0.4155
+    },
+    "unimag_test": {
+      "mae": 3.9081,
+      "rmse": 4.6319,
+      "r2": 0.3146
+    },
+    "tayrona_0shot": {
+      "mae": 5.7252,
+      "rmse": 6.5529,
+      "r2": 0.4124
+    },
+    "max_weight_diff_vs_python": 5E-7
+  }
+}

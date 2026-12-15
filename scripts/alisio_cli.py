@@ -329,6 +329,16 @@ def cmd_simulate(_args: argparse.Namespace) -> None:
     ]
 
     trl5_res = cmd_trl5_eval(argparse.Namespace())
+    matlab_v1_path = P3_DATA_DIR / "validacion_matlab_v1.json"
+    matlab_v1 = (
+        json.loads(matlab_v1_path.read_text(encoding="utf-8"))
+        if matlab_v1_path.exists()
+        else None
+    )
+    if matlab_v1 and "brisa-v1" in versiones_json:
+        versiones_json["brisa-v1"]["error"]["mae_vbat_vs_matlab_v1"] = matlab_v1["brisa_v1"][
+            "mae_Vbat_vs_python"
+        ]
 
     metricas_payload = {
         "fecha": dt.date.today().isoformat(),
@@ -343,6 +353,7 @@ def cmd_simulate(_args: argparse.Namespace) -> None:
             "estado": trl5_res.get("estado"),
             "simulado": trl5_res.get("simulado", False),
         },
+        "validacion_matlab_v1": matlab_v1,
         "pendientes_trl5": {
             "degradacion_bateria_termica": None,
         },

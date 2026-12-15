@@ -13,10 +13,10 @@
         "def": "Error RK4 vs C*, MAE vs Simulink y sesgo de señal de alerta con RH>=85%"
       },
       "tiempo": {
-        "t50_ms": 45.574,
-        "t95_ms": 68.821,
-        "t50_s": 0.045574,
-        "t95_s": 0.068821,
+        "t50_ms": 45.917,
+        "t95_ms": 69.453,
+        "t50_s": 0.045917,
+        "t95_s": 0.069453,
         "n": 25
       },
       "robustez": {
@@ -43,13 +43,14 @@
         "mae_yopt_vs_simulink": 0.2503,
         "mae_alerta_rh85_ug_m3": 0.0,
         "script": "tests/test_p3_4_metricas.py",
-        "def": "Error RK4 vs C*, MAE vs Simulink y sesgo de señal de alerta con RH>=85%"
+        "def": "Error RK4 vs C*, MAE vs Simulink y sesgo de señal de alerta con RH>=85%",
+        "mae_vbat_vs_matlab_v1": 1.468e-05
       },
       "tiempo": {
-        "t50_ms": 46.38,
-        "t95_ms": 48.321,
-        "t50_s": 0.04638,
-        "t95_s": 0.048321,
+        "t50_ms": 45.177,
+        "t95_ms": 50.785,
+        "t50_s": 0.045177,
+        "t95_s": 0.050785,
         "n": 25
       },
       "robustez": {
@@ -79,10 +80,10 @@
         "def": "Error RK4 vs C*, MAE vs Simulink y sesgo de señal de alerta con RH>=85%"
       },
       "tiempo": {
-        "t50_ms": 46.003,
-        "t95_ms": 46.419,
-        "t50_s": 0.046003,
-        "t95_s": 0.046419,
+        "t50_ms": 44.708,
+        "t95_ms": 44.942,
+        "t50_s": 0.044708,
+        "t95_s": 0.044942,
         "n": 25
       },
       "robustez": {
@@ -112,10 +113,10 @@
         "def": "Error RK4 vs C*, MAE vs Simulink y sesgo de señal de alerta con RH>=85%"
       },
       "tiempo": {
-        "t50_ms": 44.758,
-        "t95_ms": 45.484,
-        "t50_s": 0.044758,
-        "t95_s": 0.045484,
+        "t50_ms": 44.895,
+        "t95_ms": 45.348,
+        "t50_s": 0.044895,
+        "t95_s": 0.045348,
         "n": 25
       },
       "robustez": {
@@ -225,6 +226,39 @@
     "condensacion_gt97_ensayo": 1.3857,
     "estado": "trl5_validado_ensayo",
     "simulado": true
+  },
+  "validacion_matlab_v1": {
+    "fecha": "2026-12-15",
+    "motor": "MATLAB 2026b (ode45 + Ridge-ARX)",
+    "brisa_v1": {
+      "mae_C_vs_python": 0.00023887,
+      "mae_Vbat_vs_python": 1.468e-05,
+      "max_Vbat_diff_vs_python": 4.923e-05,
+      "alertas_v0_matlab": 26,
+      "alertas_v1_matlab": 0,
+      "diff_alertas_vs_python": 0
+    },
+    "ridge_arx": {
+      "n_train": 1879,
+      "n_test": 806,
+      "n_tayrona": 2497,
+      "unimag_train": {
+        "mae": 5.3584,
+        "rmse": 6.9443,
+        "r2": 0.4155
+      },
+      "unimag_test": {
+        "mae": 3.9081,
+        "rmse": 4.6319,
+        "r2": 0.3146
+      },
+      "tayrona_0shot": {
+        "mae": 5.7252,
+        "rmse": 6.5529,
+        "r2": 0.4124
+      },
+      "max_weight_diff_vs_python": 5e-07
+    }
   },
   "pendientes_trl5": {
     "degradacion_bateria_termica": null
