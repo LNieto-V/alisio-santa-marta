@@ -2,6 +2,13 @@
 
 Todos los cambios notables del Paquete Técnico-científico M&S (`MS26_E16`) se documentan en este archivo siguiendo [Keep a Changelog](https://keepachangelog.com/es-ES/1.0.0/) y [Semantic Versioning](https://semver.org/lang/es/).
 
+## [1.0.1-rc] - 2026-12-15
+
+### Cambiado (solo frontend `alisio-web/`, modelo físico `brisa-v1` sin cambios)
+- Auditoría y tratamiento con `unslop-anything` (`0` hallazgos en `detect.js`, `18/18` enlaces y `76/76` IDs preservados).
+- Accesibilidad web: `:focus-visible` global con la paleta de Alisio, soporte `prefers-reduced-motion`, `aria-live="polite"` en semáforo e indicadores en vivo, y mensajes explícitos cuando `datos.gov.co` no responde.
+- Rendimiento y limpieza visual: dimensiones explícitas (`960x540`) en `hero-santa-marta.webp`, barra de batería animada con `transform: scaleX(...)` sin reflow, eliminación de puntos decorativos/pulsos infinitos, mayúsculas con tracking exagerado y umbral `85 %` leído directamente desde `simulaciones.json`.
+
 ## [1.0.0-rc] - 2026-12-13
 
 ### Agregado
