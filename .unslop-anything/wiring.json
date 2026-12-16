@@ -1,0 +1,638 @@
+{
+  "version": 1,
+  "targets": [
+    "/home/tensei/ms_maestria/alisio-web/src"
+  ],
+  "items": [
+    {
+      "kind": "file",
+      "value": "alisio-web/src/layouts/BaseLayout.astro",
+      "file": "alisio-web/src/layouts/BaseLayout.astro",
+      "line": 1
+    },
+    {
+      "kind": "link",
+      "value": "/logo-alisio.webp",
+      "line": 26,
+      "file": "alisio-web/src/layouts/BaseLayout.astro"
+    },
+    {
+      "kind": "link",
+      "value": "https://fonts.googleapis.com",
+      "line": 27,
+      "file": "alisio-web/src/layouts/BaseLayout.astro"
+    },
+    {
+      "kind": "link",
+      "value": "https://fonts.gstatic.com",
+      "line": 28,
+      "file": "alisio-web/src/layouts/BaseLayout.astro"
+    },
+    {
+      "kind": "link",
+      "value": "/",
+      "line": 35,
+      "file": "alisio-web/src/layouts/BaseLayout.astro"
+    },
+    {
+      "kind": "id",
+      "value": "btn_sz_up",
+      "line": 50,
+      "file": "alisio-web/src/layouts/BaseLayout.astro"
+    },
+    {
+      "kind": "id",
+      "value": "btn_sz_dn",
+      "line": 51,
+      "file": "alisio-web/src/layouts/BaseLayout.astro"
+    },
+    {
+      "kind": "id",
+      "value": "btn_theme",
+      "line": 52,
+      "file": "alisio-web/src/layouts/BaseLayout.astro"
+    },
+    {
+      "kind": "file",
+      "value": "alisio-web/src/lib/ridgeArx.ts",
+      "file": "alisio-web/src/lib/ridgeArx.ts",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "alisio-web/src/lib/sisaire.ts",
+      "file": "alisio-web/src/lib/sisaire.ts",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "alisio-web/src/pages/campo-trl5.astro",
+      "file": "alisio-web/src/pages/campo-trl5.astro",
+      "line": 1
+    },
+    {
+      "kind": "link",
+      "value": "/metricas/",
+      "line": 29,
+      "file": "alisio-web/src/pages/campo-trl5.astro"
+    },
+    {
+      "kind": "link",
+      "value": "/campo-trl5/",
+      "line": 30,
+      "file": "alisio-web/src/pages/campo-trl5.astro"
+    },
+    {
+      "kind": "link",
+      "value": "/roadmap/",
+      "line": 31,
+      "file": "alisio-web/src/pages/campo-trl5.astro"
+    },
+    {
+      "kind": "id",
+      "value": "trl5_sim_banner",
+      "line": 38,
+      "file": "alisio-web/src/pages/campo-trl5.astro"
+    },
+    {
+      "kind": "id",
+      "value": "k_nh",
+      "line": 43,
+      "file": "alisio-web/src/pages/campo-trl5.astro"
+    },
+    {
+      "kind": "id",
+      "value": "k_n97",
+      "line": 44,
+      "file": "alisio-web/src/pages/campo-trl5.astro"
+    },
+    {
+      "kind": "id",
+      "value": "k_maen",
+      "line": 45,
+      "file": "alisio-web/src/pages/campo-trl5.astro"
+    },
+    {
+      "kind": "id",
+      "value": "k_mae97",
+      "line": 46,
+      "file": "alisio-web/src/pages/campo-trl5.astro"
+    },
+    {
+      "kind": "id",
+      "value": "trl5_badge",
+      "line": 52,
+      "file": "alisio-web/src/pages/campo-trl5.astro"
+    },
+    {
+      "kind": "id",
+      "value": "k_false",
+      "line": 52,
+      "file": "alisio-web/src/pages/campo-trl5.astro"
+    },
+    {
+      "kind": "id",
+      "value": "svg_trl5",
+      "line": 54,
+      "file": "alisio-web/src/pages/campo-trl5.astro"
+    },
+    {
+      "kind": "id",
+      "value": "trl5_note",
+      "line": 55,
+      "file": "alisio-web/src/pages/campo-trl5.astro"
+    },
+    {
+      "kind": "id",
+      "value": "csv_file",
+      "line": 64,
+      "file": "alisio-web/src/pages/campo-trl5.astro"
+    },
+    {
+      "kind": "id",
+      "value": "btn_dl_tpl",
+      "line": 66,
+      "file": "alisio-web/src/pages/campo-trl5.astro"
+    },
+    {
+      "kind": "id",
+      "value": "btn_export_json",
+      "line": 67,
+      "file": "alisio-web/src/pages/campo-trl5.astro"
+    },
+    {
+      "kind": "file",
+      "value": "alisio-web/src/pages/en-vivo.astro",
+      "file": "alisio-web/src/pages/en-vivo.astro",
+      "line": 1
+    },
+    {
+      "kind": "id",
+      "value": "sel_station",
+      "line": 16,
+      "file": "alisio-web/src/pages/en-vivo.astro"
+    },
+    {
+      "kind": "id",
+      "value": "sel_hours",
+      "line": 20,
+      "file": "alisio-web/src/pages/en-vivo.astro"
+    },
+    {
+      "kind": "id",
+      "value": "btn_fetch_live",
+      "line": 25,
+      "file": "alisio-web/src/pages/en-vivo.astro"
+    },
+    {
+      "kind": "id",
+      "value": "live_status_pill",
+      "line": 32,
+      "file": "alisio-web/src/pages/en-vivo.astro"
+    },
+    {
+      "kind": "id",
+      "value": "svg_live",
+      "line": 34,
+      "file": "alisio-web/src/pages/en-vivo.astro"
+    },
+    {
+      "kind": "id",
+      "value": "live_meta",
+      "line": 35,
+      "file": "alisio-web/src/pages/en-vivo.astro"
+    },
+    {
+      "kind": "id",
+      "value": "twin_link_badge",
+      "line": 44,
+      "file": "alisio-web/src/pages/en-vivo.astro"
+    },
+    {
+      "kind": "id",
+      "value": "twin_count",
+      "line": 47,
+      "file": "alisio-web/src/pages/en-vivo.astro"
+    },
+    {
+      "kind": "id",
+      "value": "twin_real",
+      "line": 48,
+      "file": "alisio-web/src/pages/en-vivo.astro"
+    },
+    {
+      "kind": "id",
+      "value": "twin_blocked",
+      "line": 49,
+      "file": "alisio-web/src/pages/en-vivo.astro"
+    },
+    {
+      "kind": "id",
+      "value": "twin_bms",
+      "line": 50,
+      "file": "alisio-web/src/pages/en-vivo.astro"
+    },
+    {
+      "kind": "id",
+      "value": "tbl_twin_log",
+      "line": 55,
+      "file": "alisio-web/src/pages/en-vivo.astro"
+    },
+    {
+      "kind": "id",
+      "value": "btn_train_live",
+      "line": 67,
+      "file": "alisio-web/src/pages/en-vivo.astro"
+    },
+    {
+      "kind": "id",
+      "value": "tr_mae",
+      "line": 69,
+      "file": "alisio-web/src/pages/en-vivo.astro"
+    },
+    {
+      "kind": "id",
+      "value": "tr_r2",
+      "line": 70,
+      "file": "alisio-web/src/pages/en-vivo.astro"
+    },
+    {
+      "kind": "id",
+      "value": "tr_next",
+      "line": 71,
+      "file": "alisio-web/src/pages/en-vivo.astro"
+    },
+    {
+      "kind": "id",
+      "value": "tr_decision",
+      "line": 73,
+      "file": "alisio-web/src/pages/en-vivo.astro"
+    },
+    {
+      "kind": "id",
+      "value": "tbl_recent_rows",
+      "line": 77,
+      "file": "alisio-web/src/pages/en-vivo.astro"
+    },
+    {
+      "kind": "id",
+      "value": "p_play",
+      "line": 85,
+      "file": "alisio-web/src/pages/en-vivo.astro"
+    },
+    {
+      "kind": "id",
+      "value": "p_reset",
+      "line": 86,
+      "file": "alisio-web/src/pages/en-vivo.astro"
+    },
+    {
+      "kind": "id",
+      "value": "p_clock",
+      "line": 87,
+      "file": "alisio-web/src/pages/en-vivo.astro"
+    },
+    {
+      "kind": "id",
+      "value": "p_slider",
+      "line": 89,
+      "file": "alisio-web/src/pages/en-vivo.astro"
+    },
+    {
+      "kind": "id",
+      "value": "p_pm",
+      "line": 91,
+      "file": "alisio-web/src/pages/en-vivo.astro"
+    },
+    {
+      "kind": "id",
+      "value": "p_vbat",
+      "line": 92,
+      "file": "alisio-web/src/pages/en-vivo.astro"
+    },
+    {
+      "kind": "id",
+      "value": "p_bat_fill",
+      "line": 92,
+      "file": "alisio-web/src/pages/en-vivo.astro"
+    },
+    {
+      "kind": "id",
+      "value": "p_verdict",
+      "line": 94,
+      "file": "alisio-web/src/pages/en-vivo.astro"
+    },
+    {
+      "kind": "id",
+      "value": "tw_pm",
+      "line": 99,
+      "file": "alisio-web/src/pages/en-vivo.astro"
+    },
+    {
+      "kind": "id",
+      "value": "tw_rh",
+      "line": 100,
+      "file": "alisio-web/src/pages/en-vivo.astro"
+    },
+    {
+      "kind": "id",
+      "value": "tw_vb",
+      "line": 101,
+      "file": "alisio-web/src/pages/en-vivo.astro"
+    },
+    {
+      "kind": "id",
+      "value": "btn_send_pkt",
+      "line": 103,
+      "file": "alisio-web/src/pages/en-vivo.astro"
+    },
+    {
+      "kind": "file",
+      "value": "alisio-web/src/pages/index.astro",
+      "file": "alisio-web/src/pages/index.astro",
+      "line": 1
+    },
+    {
+      "kind": "link",
+      "value": "/en-vivo/",
+      "line": 22,
+      "file": "alisio-web/src/pages/index.astro"
+    },
+    {
+      "kind": "link",
+      "value": "/laboratorio/",
+      "line": 23,
+      "file": "alisio-web/src/pages/index.astro"
+    },
+    {
+      "kind": "link",
+      "value": "/en-vivo/",
+      "line": 89,
+      "file": "alisio-web/src/pages/index.astro"
+    },
+    {
+      "kind": "link",
+      "value": "/laboratorio/",
+      "line": 94,
+      "file": "alisio-web/src/pages/index.astro"
+    },
+    {
+      "kind": "link",
+      "value": "/metricas/",
+      "line": 99,
+      "file": "alisio-web/src/pages/index.astro"
+    },
+    {
+      "kind": "id",
+      "value": "hero_live_badge",
+      "line": 40,
+      "file": "alisio-web/src/pages/index.astro"
+    },
+    {
+      "kind": "id",
+      "value": "hero_semaforo",
+      "line": 43,
+      "file": "alisio-web/src/pages/index.astro"
+    },
+    {
+      "kind": "id",
+      "value": "hero_semaforo_title",
+      "line": 46,
+      "file": "alisio-web/src/pages/index.astro"
+    },
+    {
+      "kind": "id",
+      "value": "hero_semaforo_sub",
+      "line": 47,
+      "file": "alisio-web/src/pages/index.astro"
+    },
+    {
+      "kind": "id",
+      "value": "hero_pm",
+      "line": 52,
+      "file": "alisio-web/src/pages/index.astro"
+    },
+    {
+      "kind": "id",
+      "value": "hero_rh",
+      "line": 53,
+      "file": "alisio-web/src/pages/index.astro"
+    },
+    {
+      "kind": "id",
+      "value": "hero_ts",
+      "line": 54,
+      "file": "alisio-web/src/pages/index.astro"
+    },
+    {
+      "kind": "id",
+      "value": "d_rh_lbl",
+      "line": 67,
+      "file": "alisio-web/src/pages/index.astro"
+    },
+    {
+      "kind": "id",
+      "value": "d_rh",
+      "line": 68,
+      "file": "alisio-web/src/pages/index.astro"
+    },
+    {
+      "kind": "id",
+      "value": "d_y",
+      "line": 75,
+      "file": "alisio-web/src/pages/index.astro"
+    },
+    {
+      "kind": "id",
+      "value": "d_box",
+      "line": 77,
+      "file": "alisio-web/src/pages/index.astro"
+    },
+    {
+      "kind": "id",
+      "value": "d_verdict",
+      "line": 80,
+      "file": "alisio-web/src/pages/index.astro"
+    },
+    {
+      "kind": "id",
+      "value": "d_explain",
+      "line": 81,
+      "file": "alisio-web/src/pages/index.astro"
+    },
+    {
+      "kind": "file",
+      "value": "alisio-web/src/pages/laboratorio.astro",
+      "file": "alisio-web/src/pages/laboratorio.astro",
+      "line": 1
+    },
+    {
+      "kind": "id",
+      "value": "wf_th_lbl",
+      "line": 17,
+      "file": "alisio-web/src/pages/laboratorio.astro"
+    },
+    {
+      "kind": "id",
+      "value": "wf_th",
+      "line": 17,
+      "file": "alisio-web/src/pages/laboratorio.astro"
+    },
+    {
+      "kind": "id",
+      "value": "wf_ka_lbl",
+      "line": 18,
+      "file": "alisio-web/src/pages/laboratorio.astro"
+    },
+    {
+      "kind": "id",
+      "value": "wf_ka",
+      "line": 18,
+      "file": "alisio-web/src/pages/laboratorio.astro"
+    },
+    {
+      "kind": "id",
+      "value": "wf_f0",
+      "line": 21,
+      "file": "alisio-web/src/pages/laboratorio.astro"
+    },
+    {
+      "kind": "id",
+      "value": "wf_real",
+      "line": 22,
+      "file": "alisio-web/src/pages/laboratorio.astro"
+    },
+    {
+      "kind": "id",
+      "value": "wf_lost",
+      "line": 23,
+      "file": "alisio-web/src/pages/laboratorio.astro"
+    },
+    {
+      "kind": "id",
+      "value": "svg_wf",
+      "line": 25,
+      "file": "alisio-web/src/pages/laboratorio.astro"
+    },
+    {
+      "kind": "id",
+      "value": "sel_va",
+      "line": 37,
+      "file": "alisio-web/src/pages/laboratorio.astro"
+    },
+    {
+      "kind": "id",
+      "value": "sel_vb",
+      "line": 38,
+      "file": "alisio-web/src/pages/laboratorio.astro"
+    },
+    {
+      "kind": "id",
+      "value": "m5_diff",
+      "line": 41,
+      "file": "alisio-web/src/pages/laboratorio.astro"
+    },
+    {
+      "kind": "id",
+      "value": "m5_al",
+      "line": 42,
+      "file": "alisio-web/src/pages/laboratorio.astro"
+    },
+    {
+      "kind": "id",
+      "value": "m5_vm",
+      "line": 43,
+      "file": "alisio-web/src/pages/laboratorio.astro"
+    },
+    {
+      "kind": "id",
+      "value": "svg_m5",
+      "line": 45,
+      "file": "alisio-web/src/pages/laboratorio.astro"
+    },
+    {
+      "kind": "file",
+      "value": "alisio-web/src/pages/metricas.astro",
+      "file": "alisio-web/src/pages/metricas.astro",
+      "line": 1
+    },
+    {
+      "kind": "link",
+      "value": "/metricas/",
+      "line": 12,
+      "file": "alisio-web/src/pages/metricas.astro"
+    },
+    {
+      "kind": "link",
+      "value": "/campo-trl5/",
+      "line": 13,
+      "file": "alisio-web/src/pages/metricas.astro"
+    },
+    {
+      "kind": "link",
+      "value": "/roadmap/",
+      "line": 14,
+      "file": "alisio-web/src/pages/metricas.astro"
+    },
+    {
+      "kind": "id",
+      "value": "sel_st",
+      "line": 32,
+      "file": "alisio-web/src/pages/metricas.astro"
+    },
+    {
+      "kind": "id",
+      "value": "tbl_util",
+      "line": 40,
+      "file": "alisio-web/src/pages/metricas.astro"
+    },
+    {
+      "kind": "id",
+      "value": "sel_prec",
+      "line": 50,
+      "file": "alisio-web/src/pages/metricas.astro"
+    },
+    {
+      "kind": "id",
+      "value": "tbl_esp",
+      "line": 59,
+      "file": "alisio-web/src/pages/metricas.astro"
+    },
+    {
+      "kind": "file",
+      "value": "alisio-web/src/pages/roadmap.astro",
+      "file": "alisio-web/src/pages/roadmap.astro",
+      "line": 1
+    },
+    {
+      "kind": "link",
+      "value": "/metricas/",
+      "line": 12,
+      "file": "alisio-web/src/pages/roadmap.astro"
+    },
+    {
+      "kind": "link",
+      "value": "/campo-trl5/",
+      "line": 13,
+      "file": "alisio-web/src/pages/roadmap.astro"
+    },
+    {
+      "kind": "link",
+      "value": "/roadmap/",
+      "line": 14,
+      "file": "alisio-web/src/pages/roadmap.astro"
+    },
+    {
+      "kind": "file",
+      "value": "alisio-web/src/styles/global.css",
+      "file": "alisio-web/src/styles/global.css",
+      "line": 1
+    },
+    {
+      "kind": "file",
+      "value": "alisio-web/src/styles/tokens.css",
+      "file": "alisio-web/src/styles/tokens.css",
+      "line": 1
+    }
+  ]
+}

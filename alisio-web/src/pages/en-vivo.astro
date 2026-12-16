@@ -29,7 +29,7 @@ import gemeloTrl6 from '../data/gemelo_trl6.json';
     <div class="card">
       <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px">
         <h2 style="margin:0">Aire real frente a lectura inflada por niebla</h2>
-        <span id="live_status_pill" class="badge"><span class="dot pulse"></span>Listo</span>
+        <span id="live_status_pill" class="badge" aria-live="polite">Listo</span>
       </div>
       <svg id="svg_live" class="chart" viewBox="0 0 960 250" role="img" aria-label="Serie horaria SISAIRE en vivo"></svg>
       <p id="live_meta" class="tip" style="margin:10px 0 0"></p>
@@ -41,7 +41,7 @@ import gemeloTrl6 from '../data/gemelo_trl6.json';
           <span class="eyebrow">Sombra Digital · Meta TRL 6</span>
           <h2 style="margin:2px 0 0">Estado del nodo solar (<code class="mono">{gemeloTrl6.device_id}</code>)</h2>
         </div>
-        <span id="twin_link_badge" class="badge warn"><span class="dot"></span>{gemeloTrl6.estado_enlace}</span>
+        <span id="twin_link_badge" class="badge warn">{gemeloTrl6.estado_enlace}</span>
       </div>
       <div class="grid4" style="margin-bottom:16px">
         <div class="kpi"><small>Paquetes recibidos</small><strong id="twin_count">{gemeloTrl6.total_paquetes}</strong></div>
@@ -84,12 +84,12 @@ import gemeloTrl6 from '../data/gemelo_trl6.json';
             <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px">
               <button id="p_play" class="btn">Reproducir</button>
               <button id="p_reset" class="btn">Reiniciar</button>
-              <span id="p_clock" class="badge"><span class="dot"></span>Hora 0 / 168</span>
+              <span id="p_clock" class="badge">Hora 0 / 168</span>
             </div>
             <input id="p_slider" type="range" min="0" max="168" value="0" style="width:100%;accent-color:var(--accent);margin-bottom:10px" />
             <div class="grid2" style="margin-bottom:10px">
               <div class="kpi"><small>Aire real / Óptico</small><strong id="p_pm">–</strong></div>
-              <div class="kpi"><small>Batería solar</small><strong id="p_vbat">–</strong><div class="bat-bar"><div id="p_bat_fill" class="bat-fill" style="width:70%"></div></div></div>
+              <div class="kpi"><small>Batería solar</small><strong id="p_vbat">–</strong><div class="bat-bar"><div id="p_bat_fill" class="bat-fill" style="transform:scaleX(0.70)"></div></div></div>
             </div>
             <p id="p_verdict" class="tip"></p>
 
@@ -134,7 +134,7 @@ import gemeloTrl6 from '../data/gemelo_trl6.json';
         twinState = st;
         const badge = document.getElementById('twin_link_badge')!;
         badge.className = 'badge ' + (st.estado_enlace === 'en_linea' ? '' : 'warn');
-        badge.innerHTML = `<span class="dot"></span>${st.estado_enlace}`;
+        badge.textContent = st.estado_enlace;
         document.getElementById('twin_count')!.textContent = String(st.total_paquetes);
         document.getElementById('twin_real')!.textContent = String(st.resumen_alertas.alertas_reales);
         document.getElementById('twin_blocked')!.textContent = String(st.resumen_alertas.falsas_bloqueadas);
@@ -194,17 +194,18 @@ import gemeloTrl6 from '../data/gemelo_trl6.json';
         const st = (document.getElementById('sel_station') as HTMLSelectElement).value as StationId;
         const hrs = Number((document.getElementById('sel_hours') as HTMLSelectElement).value);
         btn.disabled = true;
-        pill.innerHTML = '<span class="dot pulse"></span>Consultando';
+        pill.textContent = 'Consultando';
         try {
           currentSeries = await fetchLiveSisaire(st, hrs);
           renderChart(currentSeries);
           const last = currentSeries[currentSeries.length - 1];
-          document.getElementById('live_meta')!.textContent = `Estación ${st} · ${currentSeries.length} horas · Último dato: ${last?.timestamp ?? '–'}`;
+          document.getElementById('live_meta')!.textContent = `Estación ${st}: ${currentSeries.length} horas (último dato: ${last?.timestamp ?? '–'})`;
           pill.className = 'badge';
-          pill.innerHTML = `<span class="dot pulse"></span>En línea · ${st}`;
+          pill.textContent = `En línea (${st})`;
         } catch {
           pill.className = 'badge warn';
-          pill.innerHTML = '<span class="dot"></span>Caché local';
+          pill.textContent = 'Caché local';
+          document.getElementById('live_meta')!.textContent = `No se pudo consultar datos.gov.co para ${st}. Mostrando ventana real guardada en caché local.`;
           currentSeries = initVentana.map((r: any) => ({ timestamp: `Hora ${r.t_h}`, pm25: r.pm25_sisaire, rh_pct: r.rh_pct, temp_c: r.temp_c, rglobal_wm2: r.rglobal_wm2, vviento_ms: r.vviento_ms }));
           renderChart(currentSeries);
         } finally {
@@ -232,10 +233,11 @@ import gemeloTrl6 from '../data/gemelo_trl6.json';
         idx = Math.max(0, Math.min(i, initVentana.length - 1));
         const r = initVentana[idx];
         (document.getElementById('p_slider') as HTMLInputElement).value = String(idx);
-        document.getElementById('p_clock')!.innerHTML = `<span class="dot"></span>Hora ${r.t_h} / 168`;
+        document.getElementById('p_clock')!.textContent = `Hora ${r.t_h} / 168`;
         document.getElementById('p_pm')!.textContent = `${r.pm25_sisaire.toFixed(1)} / ${r.pm25_optico.toFixed(1)} µg/m³`;
         document.getElementById('p_vbat')!.textContent = `${r.v_bat.toFixed(2)} V`;
-        (document.getElementById('p_bat_fill') as HTMLElement).style.width = `${Math.max(0, Math.min(100, ((r.v_bat - 3.0) / 1.2) * 100)).toFixed(0)}%`;
+        const batRatio = Math.max(0, Math.min(1, (r.v_bat - 3.0) / 1.2));
+        (document.getElementById('p_bat_fill') as HTMLElement).style.transform = `scaleX(${batRatio.toFixed(3)})`;
         document.getElementById('p_verdict')!.textContent =
           r.pm25_sisaire >= 35 ? 'Alerta real · transmitiendo LoRaWAN' : r.pm25_optico >= 35 ? `Falsa alerta por humedad bloqueada (${r.rh_pct.toFixed(0)} %)` : 'Aire limpio · radio en reposo';
       }
