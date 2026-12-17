@@ -55,11 +55,13 @@ ms_maestria/
 
 ---
 
-## Aplicación Web Desplegable (`alisio-web/` · Astro 5)
+## Aplicación Web Desplegable (`alisio-web/` · Astro 5 + PWA)
 
-- **URL en producción (Netlify):** <https://alisio-santa-marta.netlify.app>
+- **URL principal en producción (GitHub Pages):** <https://lnieto-v.github.io/alisio-santa-marta/>
+- **Repositorio GitHub:** <https://github.com/LNieto-V/alisio-santa-marta>
+- **URL espejo (Netlify):** <https://alisio-santa-marta.netlify.app>
 
-Proyecto independiente en Astro listo para desplegar en Netlify (o cualquier hosting estático mediante `alisio-web/dist/`), conectado en vivo a SISAIRE (`datos.gov.co`, `g4t8-zkc3`) desde el navegador:
+Proyecto independiente en Astro (PWA instalable) desplegado automáticamente con GitHub Actions (`.github/workflows/deploy-pages.yml`) y conectado en vivo a SISAIRE (`datos.gov.co`, `g4t8-zkc3`) desde el navegador:
 
 ```bash
 cd alisio-web
