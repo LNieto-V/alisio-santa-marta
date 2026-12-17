@@ -32,6 +32,11 @@ import gemeloTrl6 from '../data/gemelo_trl6.json';
         <span id="live_status_pill" class="badge" aria-live="polite">Listo</span>
       </div>
       <svg id="svg_live" class="chart" viewBox="0 0 960 250" role="img" aria-label="Serie horaria SISAIRE en vivo"></svg>
+      <div class="grid3" style="gap:12px;margin-top:14px">
+        <div class="kpi"><small>Error medio por humedad</small><strong id="live_err_mae">–</strong></div>
+        <div class="kpi"><small>Pico de error más alto</small><strong id="live_err_max">–</strong></div>
+        <div class="kpi"><small>Humedad en el error máximo</small><strong id="live_err_rh">–</strong></div>
+      </div>
       <p id="live_meta" class="tip" style="margin:10px 0 0"></p>
     </div>
 
@@ -73,7 +78,7 @@ import gemeloTrl6 from '../data/gemelo_trl6.json';
             <p id="tr_decision" class="tip"></p>
             <div class="table-wrap">
               <table>
-                <thead><tr><th>Fecha/Hora</th><th>PM<sub>2.5</sub></th><th>RH (%)</th><th>Óptico</th></tr></thead>
+                <thead><tr><th>Fecha/Hora</th><th>PM<sub>2.5</sub></th><th>RH (%)</th><th>Óptico</th><th>Error (+µg/m³)</th></tr></thead>
                 <tbody id="tbl_recent_rows"></tbody>
               </table>
             </div>
@@ -168,23 +173,58 @@ import gemeloTrl6 from '../data/gemelo_trl6.json';
       function renderChart(pts: HourlyPoint[]) {
         const valid = pts.filter((p) => p.pm25 !== null);
         if (!valid.length) return;
-        const W = 960, H = 250, L = 46, R = 18, T = 24, B = 28;
-        const maxY = Math.max(55, ...valid.map((p) => (p.pm25 ?? 0) * gFactor(p.rh_pct ?? 75)));
+        const optVals = valid.map((p) => p.pm25! * gFactor(p.rh_pct ?? 75));
+        const errVals = valid.map((p, i) => Math.max(0, optVals[i] - p.pm25!));
+        let peakIdx = 0;
+        for (let i = 1; i < errVals.length; i++) {
+          if (errVals[i] > errVals[peakIdx]) peakIdx = i;
+        }
+        const maeErr = errVals.reduce((a, b) => a + b, 0) / errVals.length;
+        const maxErr = errVals[peakIdx];
+        const peakPt = valid[peakIdx];
+        const peakRh = peakPt.rh_pct;
+
+        document.getElementById('live_err_mae')!.textContent = `+${maeErr.toFixed(2)} µg/m³`;
+        document.getElementById('live_err_max')!.textContent = `+${maxErr.toFixed(2)} µg/m³`;
+        document.getElementById('live_err_rh')!.textContent = peakRh !== null ? `${peakRh.toFixed(1)} %` : 'sin dato';
+
+        const W = 960, H = 250, L = 46, R = 18, T = 26, B = 28;
+        const maxY = Math.max(55, ...optVals);
         const x = (i: number) => L + (i / Math.max(valid.length - 1, 1)) * (W - L - R);
         const y = (v: number) => H - B - (Math.min(v, maxY) / maxY) * (H - T - B);
         const pReal = valid.map((p, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)},${y(p.pm25!).toFixed(1)}`).join(' ');
-        const pOpt = valid.map((p, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)},${y(p.pm25! * gFactor(p.rh_pct ?? 75)).toFixed(1)}`).join(' ');
+        const pOpt = optVals.map((v, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(' ');
+        const pErr = errVals.map((v, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(' ');
         const y35 = y(35).toFixed(1);
+        const xp = x(peakIdx);
+        const ypOpt = y(optVals[peakIdx]);
+        const ypReal = y(peakPt.pm25!);
+        const ypErr = y(maxErr);
+        const anchorEnd = xp > W * 0.64;
+        const lblX = anchorEnd ? xp - 10 : xp + 10;
+        const lblY = Math.max(T + 26, Math.min(ypOpt - 8, H - B - 28));
+        const rhTxt = peakRh !== null ? `${peakRh.toFixed(1)} % RH` : 'RH n/d';
+
         svgLive!.innerHTML = `
           <line x1="${L}" y1="${y35}" x2="${W - R}" y2="${y35}" stroke="#C24D2C" stroke-dasharray="5,4"/>
           <text x="${W - R - 4}" y="${Number(y35) - 5}" font-size="11" fill="#C24D2C" text-anchor="end">Umbral 35 µg/m³</text>
           <path d="${pOpt}" fill="none" stroke="#B97D1E" stroke-width="1.8"/>
           <path d="${pReal}" fill="none" stroke="#146C78" stroke-width="2.4"/>
-          <text x="${L + 6}" y="16" font-size="12" fill="#146C78" font-weight="700">― PM2.5 real (SISAIRE)</text>
-          <text x="${L + 170}" y="16" font-size="12" fill="#B97D1E" font-weight="700">― Lectura inflada por humedad</text>
+          <path d="${pErr}" fill="none" stroke="#9F2D20" stroke-width="1.7" stroke-dasharray="4,3"/>
+          <line x1="${xp.toFixed(1)}" y1="${ypReal.toFixed(1)}" x2="${xp.toFixed(1)}" y2="${ypOpt.toFixed(1)}" stroke="#9F2D20" stroke-width="1.6" stroke-dasharray="2,2"/>
+          <circle cx="${xp.toFixed(1)}" cy="${ypErr.toFixed(1)}" r="4.5" fill="#9F2D20"/>
+          <circle cx="${xp.toFixed(1)}" cy="${ypOpt.toFixed(1)}" r="4" fill="#B97D1E"/>
+          <text x="${lblX.toFixed(1)}" y="${lblY.toFixed(1)}" font-size="11.5" fill="#9F2D20" font-weight="700" text-anchor="${anchorEnd ? 'end' : 'start'}">Pico error: +${maxErr.toFixed(1)} µg/m³ (${rhTxt})</text>
+          <text x="${L + 6}" y="16" font-size="11.5" fill="#146C78" font-weight="700">― PM2.5 real</text>
+          <text x="${L + 110}" y="16" font-size="11.5" fill="#B97D1E" font-weight="700">― Óptico inflado</text>
+          <text x="${L + 235}" y="16" font-size="11.5" fill="#9F2D20" font-weight="700">-- Error por humedad</text>
         `;
         document.getElementById('tbl_recent_rows')!.innerHTML = [...valid].slice(-6).reverse()
-          .map((r) => `<tr><td class="mono">${r.timestamp.slice(0, 16)}</td><td class="mono">${r.pm25!.toFixed(2)}</td><td class="mono">${r.rh_pct !== null ? r.rh_pct.toFixed(1) : '–'}</td><td class="mono">${(r.pm25! * gFactor(r.rh_pct ?? 75)).toFixed(2)}</td></tr>`)
+          .map((r) => {
+            const opt = r.pm25! * gFactor(r.rh_pct ?? 75);
+            const err = Math.max(0, opt - r.pm25!);
+            return `<tr><td class="mono">${r.timestamp.slice(0, 16)}</td><td class="mono">${r.pm25!.toFixed(2)}</td><td class="mono">${r.rh_pct !== null ? r.rh_pct.toFixed(1) : '–'}</td><td class="mono">${opt.toFixed(2)}</td><td class="mono">+${err.toFixed(2)}</td></tr>`;
+          })
           .join('');
       }
 

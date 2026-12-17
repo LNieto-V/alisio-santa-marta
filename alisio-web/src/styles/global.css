@@ -272,3 +272,19 @@ footer.foot {
   border-top: 1px solid var(--line); padding: 28px 24px; text-align: center;
   color: var(--muted); font-size: 0.86rem;
 }
+
+@media (max-width: 680px) {
+  body { padding-bottom: 76px; }
+  nav.nav {
+    position: fixed; bottom: 0; left: 0; right: 0; z-index: 60;
+    background: color-mix(in srgb, var(--surface) 96%, transparent);
+    backdrop-filter: blur(12px);
+    border-top: 1px solid var(--line);
+    padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px;
+  }
+  nav.nav a {
+    min-height: 44px; display: flex; align-items: center; justify-content: center;
+    text-align: center; font-size: 0.84rem; padding: 6px 4px;
+  }
+}

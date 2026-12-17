@@ -2,6 +2,12 @@
 
 Todos los cambios notables del Paquete Técnico-científico M&S (`MS26_E16`) se documentan en este archivo siguiendo [Keep a Changelog](https://keepachangelog.com/es-ES/1.0.0/) y [Semantic Versioning](https://semver.org/lang/es/).
 
+## [1.1.0-rc] - 2026-12-16
+
+### Agregado (retroalimentación bina `E02` + modo App instalable PWA)
+- **Error calculado por humedad en gráficas** (`en-vivo.astro` y `laboratorio.astro`): curva `y_opt − PM2.5_real`, cálculo de error medio y marcador visual en el **pico de error más alto** indicando su magnitud (`+µg/m³`) y la humedad relativa (`% RH`) en ese instante.
+- **PWA instalable (`alisio-web`):** `manifest.webmanifest` (`display: standalone`), iconos PNG (`192`, `512`, `apple-touch-icon`), Service Worker (`sw.js` con respaldo offline para rutas y caché de SISAIRE), botón `Instalar` en barra superior y barra de navegación inferior fija en móvil (`<= 680px`).
+
 ## [1.0.1-rc] - 2026-12-15
 
 ### Cambiado (solo frontend `alisio-web/`, modelo físico `brisa-v1` sin cambios)

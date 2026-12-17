@@ -24,6 +24,12 @@ const navItems = [
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title} - Alisio (Santa Marta)</title>
     <link rel="icon" type="image/webp" href="/logo-alisio.webp" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <meta name="theme-color" content="#146C78" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="Alisio" />
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,500&family=JetBrains+Mono:wght@400;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -47,6 +53,7 @@ const navItems = [
         </nav>
 
         <div class="tools">
+          <button class="ic" id="btn_install_app" hidden aria-label="Instalar aplicación Alisio">Instalar</button>
           <button class="ic" id="btn_sz_up" aria-label="Aumentar letra">A+</button>
           <button class="ic" id="btn_sz_dn" aria-label="Reducir letra">A−</button>
           <button class="ic" id="btn_theme" aria-label="Cambiar claro u oscuro">◐</button>
@@ -107,6 +114,29 @@ const navItems = [
             root.setAttribute('data-theme', next);
             localStorage.setItem('alisio_theme', next);
           });
+        }
+
+        const installBtn = document.getElementById('btn_install_app') as HTMLButtonElement | null;
+        if (installBtn && !installBtn.dataset.bound) {
+          installBtn.dataset.bound = '1';
+          window.addEventListener('beforeinstallprompt', (e: Event) => {
+            e.preventDefault();
+            (window as any).__alisioPrompt = e;
+            installBtn.hidden = false;
+          });
+          installBtn.addEventListener('click', async () => {
+            const p = (window as any).__alisioPrompt;
+            if (!p) return;
+            p.prompt();
+            await p.userChoice;
+            (window as any).__alisioPrompt = null;
+            installBtn.hidden = true;
+          });
+        }
+
+        if ('serviceWorker' in navigator && !(window as any).__alisioSwReg) {
+          (window as any).__alisioSwReg = true;
+          navigator.serviceWorker.register('/sw.js').catch(() => {});
         }
       }
       document.addEventListener('astro:page-load', initLayoutControls);

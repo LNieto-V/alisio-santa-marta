@@ -1,0 +1,26 @@
+{
+  "name": "Alisio by VeltSystem · Santa Marta",
+  "short_name": "Alisio",
+  "description": "Monitoreo de PM2.5 y humedad costera en Santa Marta con nodo solar AIoT.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#FBF8F1",
+  "theme_color": "#146C78",
+  "lang": "es-CO",
+  "icons": [
+    {
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
