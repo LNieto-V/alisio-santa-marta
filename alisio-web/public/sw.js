@@ -1,17 +1,19 @@
 const CACHE_NAME = 'alisio-pwa-v1.1.0-rc';
+const SCOPE = self.registration.scope;
+const toScope = (p) => new URL(p, SCOPE).toString();
 const PRECACHE_URLS = [
-  '/',
-  '/en-vivo/',
-  '/laboratorio/',
-  '/metricas/',
-  '/campo-trl5/',
-  '/roadmap/',
-  '/manifest.webmanifest',
-  '/logo-alisio.webp',
-  '/hero-santa-marta.webp',
-  '/icons/icon-192.png',
-  '/icons/icon-512.png',
-];
+  '',
+  'en-vivo/',
+  'laboratorio/',
+  'metricas/',
+  'campo-trl5/',
+  'roadmap/',
+  'manifest.webmanifest',
+  'logo-alisio.webp',
+  'hero-santa-marta.webp',
+  'icons/icon-192.png',
+  'icons/icon-512.png',
+].map(toScope);
 
 self.addEventListener('install', (event) => {
   event.waitUntil(

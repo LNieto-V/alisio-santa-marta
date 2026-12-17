@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { withBase } from '../lib/url';
 import validacionTrl5 from '../data/validacion_campo_trl5.json';
 
 const ensayoDefault = [
@@ -26,9 +27,9 @@ const ensayoDefault = [
 <BaseLayout title="Ciencia · Validación TRL 5" active="ciencia">
   <main class="container">
     <nav class="subnav" aria-label="Sección científica">
-      <a href="/metricas/">Métricas y chip ESP32-S3</a>
-      <a href="/campo-trl5/" class="active">Validación TRL 5 (Condensación)</a>
-      <a href="/roadmap/">Avance TRL e historia</a>
+      <a href={withBase('/metricas/')}>Métricas y chip ESP32-S3</a>
+      <a href={withBase('/campo-trl5/')} class="active">Validación TRL 5 (Condensación)</a>
+      <a href={withBase('/roadmap/')}>Avance TRL e historia</a>
     </nav>
 
     <span class="eyebrow">Nivel TRL 5 · {validacionTrl5.fecha_meta}</span>

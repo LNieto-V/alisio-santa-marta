@@ -1,53 +1,64 @@
 ---
-import { ClientRouter } from 'astro:transitions';
-import '../styles/tokens.css';
-import '../styles/global.css';
-import identidad from '../data/identidad.json';
+import { ClientRouter } from "astro:transitions";
+import "../styles/tokens.css";
+import "../styles/global.css";
+import identidad from "../data/identidad.json";
+import { BASE_URL, withBase } from "../lib/url";
 
 interface Props {
   title: string;
-  active: 'inicio' | 'en-vivo' | 'laboratorio' | 'ciencia';
+  active: "inicio" | "en-vivo" | "laboratorio" | "ciencia";
 }
 
 const { title, active } = Astro.props;
 const navItems = [
-  { id: 'inicio', href: '/', label: 'Hoy' },
-  { id: 'en-vivo', href: '/en-vivo/', label: 'En vivo' },
-  { id: 'laboratorio', href: '/laboratorio/', label: 'Explorar' },
-  { id: 'ciencia', href: '/metricas/', label: 'Ciencia' },
+  { id: "inicio", href: withBase("/"), label: "Hoy" },
+  { id: "en-vivo", href: withBase("/en-vivo/"), label: "En vivo" },
+  { id: "laboratorio", href: withBase("/laboratorio/"), label: "Explorar" },
+  { id: "ciencia", href: withBase("/metricas/"), label: "Ciencia" },
 ] as const;
 ---
+
 <!doctype html>
-<html lang="es">
+<html lang="es" data-base={BASE_URL}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title} - Alisio (Santa Marta)</title>
-    <link rel="icon" type="image/webp" href="/logo-alisio.webp" />
-    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="icon" type="image/webp" href={withBase("/logo-alisio.webp")} />
+    <link rel="manifest" href={withBase("/manifest.webmanifest")} />
     <meta name="theme-color" content="#146C78" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <meta name="apple-mobile-web-app-title" content="Alisio" />
-    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+    <link rel="apple-touch-icon" href={withBase("/icons/apple-touch-icon.png")} />
     <script is:inline>
       try {
-        var t = localStorage.getItem('alisio_theme');
-        if (t) document.documentElement.setAttribute('data-theme', t);
-        var f = localStorage.getItem('alisio_fsz');
-        if (f) document.documentElement.style.fontSize = f + '%';
+        var t = localStorage.getItem("alisio_theme");
+        if (t) document.documentElement.setAttribute("data-theme", t);
+        var f = localStorage.getItem("alisio_fsz");
+        if (f) document.documentElement.style.fontSize = f + "%";
       } catch (e) {}
     </script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,500&family=JetBrains+Mono:wght@400;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,500&family=JetBrains+Mono:wght@400;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
     <ClientRouter />
   </head>
   <body>
     <header class="topbar" transition:persist>
       <div class="topbar-inner">
-        <a class="brand" href="/">
-          <img class="brand-logo" src="/logo-alisio.webp" alt="Logo de Alisio" width="34" height="34" />
+        <a class="brand" href={withBase("/")}>
+          <img
+            class="brand-logo"
+            src={withBase("/logo-alisio.webp")}
+            alt="Logo de Alisio"
+            width="34"
+            height="34"
+          />
           <span>
             <span class="brand-name">Alisio</span>
             <span class="brand-sub">Santa Marta, VeltSystem</span>
@@ -56,15 +67,30 @@ const navItems = [
 
         <nav class="nav" aria-label="Navegación principal">
           {navItems.map((item) => (
-            <a href={item.href} class={active === item.id ? 'active' : ''}>{item.label}</a>
+            <a href={item.href} class={active === item.id ? "active" : ""}>
+              {item.label}
+            </a>
           ))}
         </nav>
 
         <div class="tools">
-          <button class="ic" id="btn_install_app" hidden aria-label="Instalar aplicación Alisio">Instalar</button>
-          <button class="ic" id="btn_sz_up" aria-label="Aumentar letra">A+</button>
-          <button class="ic" id="btn_sz_dn" aria-label="Reducir letra">A−</button>
-          <button class="ic" id="btn_theme" aria-label="Cambiar claro u oscuro">◐</button>
+          <button
+            class="ic"
+            id="btn_install_app"
+            hidden
+            aria-label="Instalar aplicación Alisio"
+          >
+            Instalar
+          </button>
+          <button class="ic" id="btn_sz_up" aria-label="Aumentar letra">
+            A+
+          </button>
+          <button class="ic" id="btn_sz_dn" aria-label="Reducir letra">
+            A−
+          </button>
+          <button class="ic" id="btn_theme" aria-label="Cambiar claro u oscuro">
+            ◐
+          </button>
         </div>
       </div>
     </header>
@@ -74,25 +100,70 @@ const navItems = [
     </main>
 
     <footer class="foot">
-      <div><strong>{identidad.paquete}</strong> · {identidad.respaldo}</div>
-      <div class="tip" style="margin-top:4px">{identidad.autor} ({identidad.codigo_estudiante}) · Maestría en Ingeniería, Universidad del Magdalena</div>
+      <div>
+        <strong>{identidad.paquete}</strong> · {identidad.respaldo}
+      </div>
+      <div class="tip" style="margin-top:4px">
+        {identidad.autor} ({identidad.codigo_estudiante}) · Maestría en
+        Ingeniería, Universidad del Magdalena
+      </div>
     </footer>
 
     <nav class="bottom-nav" aria-label="Navegación móvil" transition:persist>
-      <a href="/" class={active === 'inicio' ? 'active' : ''}>
-        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>
+      <a href={withBase("/")} class={active === "inicio" ? "active" : ""}>
+        <svg
+          viewBox="0 0 24 24"
+          width="18"
+          height="18"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          aria-hidden="true"
+        >
+          <path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z" />
+        </svg>
         <span>Hoy</span>
       </a>
-      <a href="/en-vivo/" class={active === 'en-vivo' ? 'active' : ''}>
-        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg>
+      <a href={withBase("/en-vivo/")} class={active === "en-vivo" ? "active" : ""}>
+        <svg
+          viewBox="0 0 24 24"
+          width="18"
+          height="18"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          aria-hidden="true"
+        >
+          <path d="M3 12h4l3-7 4 14 3-7h4" />
+        </svg>
         <span>En vivo</span>
       </a>
-      <a href="/laboratorio/" class={active === 'laboratorio' ? 'active' : ''}>
-        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></svg>
+      <a href={withBase("/laboratorio/")} class={active === "laboratorio" ? "active" : ""}>
+        <svg
+          viewBox="0 0 24 24"
+          width="18"
+          height="18"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          aria-hidden="true"
+        >
+          <path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6" />
+        </svg>
         <span>Explorar</span>
       </a>
-      <a href="/metricas/" class={active === 'ciencia' ? 'active' : ''}>
-        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 19h16M7 16V9M12 16V5M17 16v-4"/></svg>
+      <a href={withBase("/metricas/")} class={active === "ciencia" ? "active" : ""}>
+        <svg
+          viewBox="0 0 24 24"
+          width="18"
+          height="18"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          aria-hidden="true"
+        >
+          <path d="M4 19h16M7 16V9M12 16V5M17 16v-4" />
+        </svg>
         <span>Ciencia</span>
       </a>
     </nav>
@@ -100,58 +171,75 @@ const navItems = [
     <script>
       function initLayoutControls() {
         const root = document.documentElement;
-        let fsz = Number(localStorage.getItem('alisio_fsz') || '100');
-        root.style.fontSize = fsz + '%';
-        const savedTheme = localStorage.getItem('alisio_theme');
-        if (savedTheme) root.setAttribute('data-theme', savedTheme);
+        let fsz = Number(localStorage.getItem("alisio_fsz") || "100");
+        root.style.fontSize = fsz + "%";
+        const savedTheme = localStorage.getItem("alisio_theme");
+        if (savedTheme) root.setAttribute("data-theme", savedTheme);
 
         // Actualizar enlace activo tras ClientRouter
-        const path = location.pathname;
-        document.querySelectorAll('nav.nav a, nav.bottom-nav a').forEach((a) => {
-          const href = a.getAttribute('href') || '/';
-          const isCiencia = ['/metricas/', '/campo-trl5/', '/roadmap/'].includes(path);
-          const match = href === '/metricas/' ? isCiencia : path === href;
-          a.classList.toggle('active', match);
-        });
+        const base = root.dataset.base || "/";
+        const rawPath = location.pathname;
+        const path = rawPath.startsWith(base) ? "/" + rawPath.slice(base.length).replace(/^\/+/, "") : rawPath;
+        document
+          .querySelectorAll("nav.nav a, nav.bottom-nav a")
+          .forEach((a) => {
+            const rawHref = a.getAttribute("href") || base;
+            const href = rawHref.startsWith(base) ? "/" + rawHref.slice(base.length).replace(/^\/+/, "") : rawHref;
+            const isCiencia = [
+              "/metricas/",
+              "/campo-trl5/",
+              "/roadmap/",
+            ].includes(path);
+            const match = href === "/metricas/" ? isCiencia : path === href;
+            a.classList.toggle("active", match);
+          });
 
-        const up = document.getElementById('btn_sz_up');
-        const dn = document.getElementById('btn_sz_dn');
-        const th = document.getElementById('btn_theme');
+        const up = document.getElementById("btn_sz_up");
+        const dn = document.getElementById("btn_sz_dn");
+        const th = document.getElementById("btn_theme");
         if (up && !up.dataset.bound) {
-          up.dataset.bound = '1';
-          up.addEventListener('click', () => {
-            fsz = Math.min(130, Number(localStorage.getItem('alisio_fsz') || '100') + 8);
-            root.style.fontSize = fsz + '%';
-            localStorage.setItem('alisio_fsz', String(fsz));
+          up.dataset.bound = "1";
+          up.addEventListener("click", () => {
+            fsz = Math.min(
+              130,
+              Number(localStorage.getItem("alisio_fsz") || "100") + 8,
+            );
+            root.style.fontSize = fsz + "%";
+            localStorage.setItem("alisio_fsz", String(fsz));
           });
         }
         if (dn && !dn.dataset.bound) {
-          dn.dataset.bound = '1';
-          dn.addEventListener('click', () => {
-            fsz = Math.max(85, Number(localStorage.getItem('alisio_fsz') || '100') - 8);
-            root.style.fontSize = fsz + '%';
-            localStorage.setItem('alisio_fsz', String(fsz));
+          dn.dataset.bound = "1";
+          dn.addEventListener("click", () => {
+            fsz = Math.max(
+              85,
+              Number(localStorage.getItem("alisio_fsz") || "100") - 8,
+            );
+            root.style.fontSize = fsz + "%";
+            localStorage.setItem("alisio_fsz", String(fsz));
           });
         }
         if (th && !th.dataset.bound) {
-          th.dataset.bound = '1';
-          th.addEventListener('click', () => {
-            const isDark = root.getAttribute('data-theme') === 'dark';
-            const next = isDark ? 'light' : 'dark';
-            root.setAttribute('data-theme', next);
-            localStorage.setItem('alisio_theme', next);
+          th.dataset.bound = "1";
+          th.addEventListener("click", () => {
+            const isDark = root.getAttribute("data-theme") === "dark";
+            const next = isDark ? "light" : "dark";
+            root.setAttribute("data-theme", next);
+            localStorage.setItem("alisio_theme", next);
           });
         }
 
-        const installBtn = document.getElementById('btn_install_app') as HTMLButtonElement | null;
+        const installBtn = document.getElementById(
+          "btn_install_app",
+        ) as HTMLButtonElement | null;
         if (installBtn && !installBtn.dataset.bound) {
-          installBtn.dataset.bound = '1';
-          window.addEventListener('beforeinstallprompt', (e: Event) => {
+          installBtn.dataset.bound = "1";
+          window.addEventListener("beforeinstallprompt", (e: Event) => {
             e.preventDefault();
             (window as any).__alisioPrompt = e;
             installBtn.hidden = false;
           });
-          installBtn.addEventListener('click', async () => {
+          installBtn.addEventListener("click", async () => {
             const p = (window as any).__alisioPrompt;
             if (!p) return;
             p.prompt();
@@ -161,20 +249,20 @@ const navItems = [
           });
         }
 
-        if ('serviceWorker' in navigator && !(window as any).__alisioSwReg) {
+        if ("serviceWorker" in navigator && !(window as any).__alisioSwReg) {
           (window as any).__alisioSwReg = true;
-          navigator.serviceWorker.register('/sw.js').catch(() => {});
+          navigator.serviceWorker.register(`${base}sw.js`).catch(() => {});
         }
       }
-      document.addEventListener('astro:before-swap', (ev: any) => {
+      document.addEventListener("astro:before-swap", (ev: any) => {
         const doc = ev.newDocument?.documentElement;
         if (!doc) return;
-        const t = localStorage.getItem('alisio_theme');
-        if (t) doc.setAttribute('data-theme', t);
-        const f = localStorage.getItem('alisio_fsz');
-        if (f) doc.style.fontSize = f + '%';
+        const t = localStorage.getItem("alisio_theme");
+        if (t) doc.setAttribute("data-theme", t);
+        const f = localStorage.getItem("alisio_fsz");
+        if (f) doc.style.fontSize = f + "%";
       });
-      document.addEventListener('astro:page-load', initLayoutControls);
+      document.addEventListener("astro:page-load", initLayoutControls);
     </script>
   </body>
 </html>

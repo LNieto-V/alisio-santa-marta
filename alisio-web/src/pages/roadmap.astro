@@ -2,6 +2,7 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import trl from '../data/trl.json';
 import identidad from '../data/identidad.json';
+import { withBase } from '../lib/url';
 
 const nextTrl = trl.hitos[0]?.trl ?? trl.actual + 1;
 const evidencias = Object.entries(trl.evidencia);
@@ -9,9 +10,9 @@ const evidencias = Object.entries(trl.evidencia);
 <BaseLayout title="Ciencia · Roadmap TRL" active="ciencia">
   <main class="container">
     <nav class="subnav" aria-label="Sección científica">
-      <a href="/metricas/">Métricas y chip ESP32-S3</a>
-      <a href="/campo-trl5/">Validación TRL 5 (Condensación)</a>
-      <a href="/roadmap/" class="active">Avance TRL e historia</a>
+      <a href={withBase('/metricas/')}>Métricas y chip ESP32-S3</a>
+      <a href={withBase('/campo-trl5/')}>Validación TRL 5 (Condensación)</a>
+      <a href={withBase('/roadmap/')} class="active">Avance TRL e historia</a>
     </nav>
 
     <span class="eyebrow">Madurez tecnológica · Identidad y naturaleza</span>

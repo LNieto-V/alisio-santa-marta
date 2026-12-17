@@ -2,6 +2,7 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import metricas from '../data/metricas.json';
 import simulaciones from '../data/simulaciones.json';
+import { withBase } from '../lib/url';
 
 const mV1 = metricas.versiones['brisa-v1'];
 const versiones = Object.entries(metricas.versiones);
@@ -9,9 +10,9 @@ const versiones = Object.entries(metricas.versiones);
 <BaseLayout title="Ciencia · Métricas" active="ciencia">
   <main class="container">
     <nav class="subnav" aria-label="Sección científica">
-      <a href="/metricas/" class="active">Métricas y chip ESP32-S3</a>
-      <a href="/campo-trl5/">Validación TRL 5 (Condensación)</a>
-      <a href="/roadmap/">Avance TRL e historia</a>
+      <a href={withBase('/metricas/')} class="active">Métricas y chip ESP32-S3</a>
+      <a href={withBase('/campo-trl5/')}>Validación TRL 5 (Condensación)</a>
+      <a href={withBase('/roadmap/')}>Avance TRL e historia</a>
     </nav>
 
     <span class="eyebrow">Evidencia cuantitativa · M7</span>

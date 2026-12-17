@@ -3,6 +3,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import metricas from '../data/metricas.json';
 import simulaciones from '../data/simulaciones.json';
 import trl from '../data/trl.json';
+import { withBase } from '../lib/url';
 
 const mV1 = metricas.versiones['brisa-v1'];
 const v0Alerts = simulaciones.versiones['brisa-v0'].resumen.horas_alerta;
@@ -20,13 +21,13 @@ const dl = simulaciones.esp32.find((x) => x.model === 'DLinear' && x.precision =
           Los sensores comunes confunden esa niebla con humo. <strong>Alisio</strong> aprende a distinguirlos para cuidar el aire y la batería solar.
         </p>
         <div style="display:flex;gap:12px;flex-wrap:wrap">
-          <a class="btn pri" href="/en-vivo/">Ver el aire hoy</a>
-          <a class="btn" href="/laboratorio/">Jugar con la humedad</a>
+          <a class="btn pri" href={withBase('/en-vivo/')}>Ver el aire hoy</a>
+          <a class="btn" href={withBase('/laboratorio/')}>Jugar con la humedad</a>
         </div>
       </div>
 
       <div>
-        <img class="hero-art" src="/hero-santa-marta.webp" width="960" height="540" alt="Nodo solar Alisio frente a la bahía de Santa Marta y la Sierra Nevada" />
+        <img class="hero-art" src={withBase('/hero-santa-marta.webp')} width="960" height="540" alt="Nodo solar Alisio frente a la bahía de Santa Marta y la Sierra Nevada" />
       </div>
     </div>
   </section>
@@ -85,17 +86,17 @@ const dl = simulaciones.esp32.find((x) => x.model === 'DLinear' && x.precision =
     </div>
 
     <div class="grid3">
-      <a class="card" href="/en-vivo/" style="text-decoration:none;color:inherit;margin:0">
+      <a class="card" href={withBase('/en-vivo/')} style="text-decoration:none;color:inherit;margin:0">
         <span class="eyebrow">Tiempo real</span>
         <h3 style="margin-top:6px">Estaciones y nodo solar</h3>
         <p class="tip" style="margin:0">Mira el aire de UNIMAG y Tayrona hoy y sigue la batería del nodo en campo.</p>
       </a>
-      <a class="card" href="/laboratorio/" style="text-decoration:none;color:inherit;margin:0">
+      <a class="card" href={withBase('/laboratorio/')} style="text-decoration:none;color:inherit;margin:0">
         <span class="eyebrow">Simulador</span>
         <h3 style="margin-top:6px">Explorar escenarios</h3>
         <p class="tip" style="margin:0">Prueba qué pasa si cambias las reglas del nodo y compara las versiones del modelo.</p>
       </a>
-      <a class="card" href="/metricas/" style="text-decoration:none;color:inherit;margin:0">
+      <a class="card" href={withBase('/metricas/')} style="text-decoration:none;color:inherit;margin:0">
         <span class="eyebrow">Jóvenes investigadores</span>
         <h3 style="margin-top:6px">Evidencia y avance TRL {trl.actual}</h3>
         <p class="tip" style="margin:0">{mV1.utilidad.falsas_alertas_evitadas_7d} de {v0Alerts} h de falsas alertas evitadas y {Math.round(dl.ratio).toLocaleString('es-CO')}× ahorro energético.</p>
