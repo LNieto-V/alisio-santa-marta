@@ -112,27 +112,37 @@ const versionesList = Object.values(simulaciones.versiones);
         document.getElementById('wf_lost')!.textContent = `${lost} h`;
         document.getElementById('wf_peak_err')!.textContent = `+${maxErr.toFixed(1)} µg/m³ (${peakRow.rh_pct.toFixed(0)} % RH)`;
 
-        const W = 960, H = 260, L = 40, R = 16, T = 24, B = 22, maxY = 90;
+        const W = 960, H = 260, L = 44, R = 16, T = 24, B = 22, maxY = 90;
         const x = (t: number) => L + (t / 168) * (W - L - R);
         const y = (v: number) => H - B - (Math.min(v, maxY) / maxY) * (H - T - B);
         const pOpt = rows.map((r: any, i: number) => `${i ? 'L' : 'M'}${x(r.t_h).toFixed(1)},${y(yOpt[i]).toFixed(1)}`).join(' ');
         const pReal = rows.map((r: any, i: number) => `${i ? 'L' : 'M'}${x(r.t_h).toFixed(1)},${y(r.pm25_sisaire).toFixed(1)}`).join(' ');
         const pErr = rows.map((r: any, i: number) => `${i ? 'L' : 'M'}${x(r.t_h).toFixed(1)},${y(errs[i]).toFixed(1)}`).join(' ');
+        const yMid = y(45).toFixed(1);
         const xp = x(peakRow.t_h);
         const ypOpt = y(yOpt[peakIdx]);
         const ypReal = y(peakRow.pm25_sisaire);
         const ypErr = y(maxErr);
-        const anchorEnd = xp > W * 0.58;
-        const lblX = anchorEnd ? xp - 10 : xp + 10;
-        const lblY = Math.max(T + 18, ypOpt - 8);
+        const anchorEnd = xp > W * 0.56;
+        const peakTxt = `Pico: +${maxErr.toFixed(1)} µg/m³ (${peakRow.rh_pct.toFixed(1)} % RH)`;
+        const boxW = Math.min(265, Math.max(200, peakTxt.length * 7.6));
+        const boxX = anchorEnd ? Math.max(L + 4, xp - boxW - 10) : Math.min(W - R - boxW - 4, xp + 10);
+        const boxY = Math.max(T + 4, Math.min(ypOpt - 28, H - B - 32));
         svgWf!.innerHTML = `
+          <line x1="${L}" y1="${T}" x2="${W - R}" y2="${T}" stroke="var(--line)" stroke-width="1"/>
+          <line x1="${L}" y1="${yMid}" x2="${W - R}" y2="${yMid}" stroke="var(--line)" stroke-width="1"/>
+          <line x1="${L}" y1="${H - B}" x2="${W - R}" y2="${H - B}" stroke="var(--line)" stroke-width="1"/>
+          <text x="${L - 6}" y="${T + 4}" font-size="11.5" fill="var(--muted)" text-anchor="end">90</text>
+          <text x="${L - 6}" y="${Number(yMid) + 4}" font-size="11.5" fill="var(--muted)" text-anchor="end">45</text>
+          <text x="${L - 6}" y="${H - B + 4}" font-size="11.5" fill="var(--muted)" text-anchor="end">0</text>
           <line x1="${L}" y1="${y(th).toFixed(1)}" x2="${W - R}" y2="${y(th).toFixed(1)}" stroke="var(--coral)" stroke-dasharray="5,4"/>
           <path d="${pOpt}" fill="none" stroke="var(--ochre)" stroke-width="2"/>
           <path d="${pReal}" fill="none" stroke="var(--accent)" stroke-width="2.4"/>
           <path d="${pErr}" fill="none" stroke="var(--coral)" stroke-width="1.8" stroke-dasharray="5,4"/>
           <line x1="${xp.toFixed(1)}" y1="${ypReal.toFixed(1)}" x2="${xp.toFixed(1)}" y2="${ypOpt.toFixed(1)}" stroke="var(--coral)" stroke-width="1.8" stroke-dasharray="2,2"/>
           <circle cx="${xp.toFixed(1)}" cy="${ypErr.toFixed(1)}" r="5" fill="var(--coral)"/>
-          <text x="${lblX.toFixed(1)}" y="${lblY.toFixed(1)}" font-size="13.5" fill="var(--coral)" font-weight="700" text-anchor="${anchorEnd ? 'end' : 'start'}">Pico error: +${maxErr.toFixed(1)} µg/m³ (${peakRow.rh_pct.toFixed(1)} % RH)</text>
+          <rect x="${boxX.toFixed(1)}" y="${boxY.toFixed(1)}" width="${boxW.toFixed(0)}" height="24" rx="6" fill="var(--surface-2)" stroke="var(--coral)" stroke-width="1"/>
+          <text x="${(boxX + 8).toFixed(1)}" y="${(boxY + 16).toFixed(1)}" font-size="12.5" fill="var(--ink)" font-weight="700">${peakTxt}</text>
         `;
       }
 
