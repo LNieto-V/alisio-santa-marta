@@ -23,7 +23,12 @@ const versionesList = Object.values(simulaciones.versiones);
         <div class="kpi"><small>Episodios reales perdidos (Brisa)</small><strong id="wf_lost">–</strong></div>
         <div class="kpi"><small>Error máximo por humedad</small><strong id="wf_peak_err">–</strong></div>
       </div>
-      <svg id="svg_wf" class="chart" viewBox="0 0 960 220" role="img" aria-label="Simulación What-If de umbral y humedad"></svg>
+      <div class="chart-legend" aria-hidden="true">
+        <span class="legend-item" style="color:var(--accent)"><span class="legend-line" style="background:var(--accent)"></span>PM2.5 real</span>
+        <span class="legend-item" style="color:var(--ochre)"><span class="legend-line" style="background:var(--ochre)"></span>Óptico</span>
+        <span class="legend-item" style="color:var(--coral)"><span class="legend-line dashed"></span>Error por humedad</span>
+      </div>
+      <svg id="svg_wf" class="chart" viewBox="0 0 960 260" role="img" aria-label="Simulación What-If de umbral y humedad"></svg>
     </div>
 
     <div class="card">
@@ -107,7 +112,7 @@ const versionesList = Object.values(simulaciones.versiones);
         document.getElementById('wf_lost')!.textContent = `${lost} h`;
         document.getElementById('wf_peak_err')!.textContent = `+${maxErr.toFixed(1)} µg/m³ (${peakRow.rh_pct.toFixed(0)} % RH)`;
 
-        const W = 960, H = 220, L = 44, R = 16, T = 24, B = 24, maxY = 90;
+        const W = 960, H = 260, L = 40, R = 16, T = 24, B = 22, maxY = 90;
         const x = (t: number) => L + (t / 168) * (W - L - R);
         const y = (v: number) => H - B - (Math.min(v, maxY) / maxY) * (H - T - B);
         const pOpt = rows.map((r: any, i: number) => `${i ? 'L' : 'M'}${x(r.t_h).toFixed(1)},${y(yOpt[i]).toFixed(1)}`).join(' ');
@@ -117,20 +122,17 @@ const versionesList = Object.values(simulaciones.versiones);
         const ypOpt = y(yOpt[peakIdx]);
         const ypReal = y(peakRow.pm25_sisaire);
         const ypErr = y(maxErr);
-        const anchorEnd = xp > W * 0.64;
+        const anchorEnd = xp > W * 0.58;
         const lblX = anchorEnd ? xp - 10 : xp + 10;
-        const lblY = Math.max(T + 22, ypOpt - 6);
+        const lblY = Math.max(T + 18, ypOpt - 8);
         svgWf!.innerHTML = `
-          <line x1="${L}" y1="${y(th).toFixed(1)}" x2="${W - R}" y2="${y(th).toFixed(1)}" stroke="#C24D2C" stroke-dasharray="5,4"/>
-          <path d="${pOpt}" fill="none" stroke="#B97D1E" stroke-width="1.8"/>
-          <path d="${pReal}" fill="none" stroke="#146C78" stroke-width="2.2"/>
-          <path d="${pErr}" fill="none" stroke="#9F2D20" stroke-width="1.6" stroke-dasharray="4,3"/>
-          <line x1="${xp.toFixed(1)}" y1="${ypReal.toFixed(1)}" x2="${xp.toFixed(1)}" y2="${ypOpt.toFixed(1)}" stroke="#9F2D20" stroke-width="1.6" stroke-dasharray="2,2"/>
-          <circle cx="${xp.toFixed(1)}" cy="${ypErr.toFixed(1)}" r="4.5" fill="#9F2D20"/>
-          <text x="${lblX.toFixed(1)}" y="${lblY.toFixed(1)}" font-size="11.5" fill="#9F2D20" font-weight="700" text-anchor="${anchorEnd ? 'end' : 'start'}">Pico error: +${maxErr.toFixed(1)} µg/m³ (${peakRow.rh_pct.toFixed(1)} % RH)</text>
-          <text x="${L + 6}" y="15" font-size="11.5" fill="#146C78" font-weight="700">― PM2.5 real</text>
-          <text x="${L + 108}" y="15" font-size="11.5" fill="#B97D1E" font-weight="700">― Óptico</text>
-          <text x="${L + 186}" y="15" font-size="11.5" fill="#9F2D20" font-weight="700">-- Error por humedad</text>
+          <line x1="${L}" y1="${y(th).toFixed(1)}" x2="${W - R}" y2="${y(th).toFixed(1)}" stroke="var(--coral)" stroke-dasharray="5,4"/>
+          <path d="${pOpt}" fill="none" stroke="var(--ochre)" stroke-width="2"/>
+          <path d="${pReal}" fill="none" stroke="var(--accent)" stroke-width="2.4"/>
+          <path d="${pErr}" fill="none" stroke="var(--coral)" stroke-width="1.8" stroke-dasharray="5,4"/>
+          <line x1="${xp.toFixed(1)}" y1="${ypReal.toFixed(1)}" x2="${xp.toFixed(1)}" y2="${ypOpt.toFixed(1)}" stroke="var(--coral)" stroke-width="1.8" stroke-dasharray="2,2"/>
+          <circle cx="${xp.toFixed(1)}" cy="${ypErr.toFixed(1)}" r="5" fill="var(--coral)"/>
+          <text x="${lblX.toFixed(1)}" y="${lblY.toFixed(1)}" font-size="13.5" fill="var(--coral)" font-weight="700" text-anchor="${anchorEnd ? 'end' : 'start'}">Pico error: +${maxErr.toFixed(1)} µg/m³ (${peakRow.rh_pct.toFixed(1)} % RH)</text>
         `;
       }
 
@@ -151,10 +153,10 @@ const versionesList = Object.values(simulaciones.versiones);
         const pA = vA.series.t_h.map((t: number, i: number) => `${i ? 'L' : 'M'}${x(t).toFixed(1)},${yV(vA.series.V_bat[i]).toFixed(1)}`).join(' ');
         const pB = vB.series.t_h.map((t: number, i: number) => `${i ? 'L' : 'M'}${x(t).toFixed(1)},${yV(vB.series.V_bat[i]).toFixed(1)}`).join(' ');
         document.getElementById('svg_m5')!.innerHTML = `
-          <path d="${pA}" fill="none" stroke="#146C78" stroke-width="2.4"/>
-          <path d="${pB}" fill="none" stroke="#C24D2C" stroke-width="2.0" stroke-dasharray="6,4"/>
-          <text x="${L + 6}" y="16" font-size="12" fill="#146C78" font-weight="700">― ${idA}</text>
-          <text x="${L + 160}" y="16" font-size="12" fill="#C24D2C" font-weight="700">-- ${idB}</text>
+          <path d="${pA}" fill="none" stroke="var(--accent)" stroke-width="2.4"/>
+          <path d="${pB}" fill="none" stroke="var(--coral)" stroke-width="2.0" stroke-dasharray="6,4"/>
+          <text x="${L + 6}" y="16" font-size="13" fill="var(--accent)" font-weight="700">― ${idA}</text>
+          <text x="${L + 160}" y="16" font-size="13" fill="var(--coral)" font-weight="700">-- ${idB}</text>
         `;
       }
 
