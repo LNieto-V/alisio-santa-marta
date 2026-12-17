@@ -104,13 +104,15 @@ const dl = simulaciones.esp32.find((x) => x.model === 'DLinear' && x.precision =
   </main>
 
   <script>
-    import { fetchLiveSisaire, gFactor } from '../lib/sisaire';
+    import { fetchLiveSisaire, getCachedSisaire, gFactor, type HourlyPoint } from '../lib/sisaire';
 
     function initHome() {
       const slRh = document.getElementById('d_rh') as HTMLInputElement | null;
       if (!slRh) return;
 
+      let rafDemo = 0;
       const updateDemo = () => {
+        rafDemo = 0;
         const rh = Number(slRh.value);
         const pm = 12;
         document.getElementById('d_rh_lbl')!.textContent = `${rh} %`;
@@ -130,47 +132,59 @@ const dl = simulaciones.esp32.find((x) => x.model === 'DLinear' && x.precision =
           ex.textContent = `A ${rh} % de humedad, la lectura (${y.toFixed(1)} µg/m³) no cruza el umbral de alerta.`;
         }
       };
-      slRh.addEventListener('input', updateDemo);
+      slRh.addEventListener('input', () => {
+        if (!rafDemo) rafDemo = requestAnimationFrame(updateDemo);
+      });
       updateDemo();
 
-      (async () => {
+      const applyLive = (pts: HourlyPoint[]) => {
         const badge = document.getElementById('hero_live_badge');
         if (!badge) return;
-        try {
-          const pts = await fetchLiveSisaire('UNIMAG', 96);
-          const last = [...pts].reverse().find((p) => p.pm25 !== null && p.rh_pct !== null);
-          if (last) {
-            document.getElementById('hero_pm')!.textContent = `${last.pm25!.toFixed(1)} µg/m³`;
-            document.getElementById('hero_rh')!.textContent = `${last.rh_pct!.toFixed(1)} %`;
-            document.getElementById('hero_ts')!.textContent = last.timestamp.slice(0, 16);
-            badge.className = 'badge';
-            badge.textContent = 'En línea';
+        const last = [...pts].reverse().find((p) => p.pm25 !== null && p.rh_pct !== null);
+        if (!last) return;
+        document.getElementById('hero_pm')!.textContent = `${last.pm25!.toFixed(1)} µg/m³`;
+        document.getElementById('hero_rh')!.textContent = `${last.rh_pct!.toFixed(1)} %`;
+        document.getElementById('hero_ts')!.textContent = last.timestamp.slice(0, 16);
+        badge.className = 'badge';
+        badge.textContent = 'En línea';
 
-            const sem = document.getElementById('hero_semaforo')!;
-            const st = document.getElementById('hero_semaforo_title')!;
-            const sb = document.getElementById('hero_semaforo_sub')!;
-            const yOpt = last.pm25! * gFactor(last.rh_pct!);
-            if (last.pm25! >= 35) {
-              sem.className = 'verdict-card bad';
-              st.textContent = 'Humo o polvo alto en la zona';
-              sb.textContent = 'Conviene reducir actividad intensa al aire libre.';
-            } else if (yOpt >= 35) {
-              sem.className = 'verdict-card warn';
-              st.textContent = 'Niebla costera · aire real limpio';
-              sb.textContent = 'La humedad inflaría un sensor común, pero el aire está bien.';
-            } else {
-              sem.className = 'verdict-card';
-              st.textContent = 'Aire limpio en la bahía';
-              sb.textContent = 'Condiciones saludables para disfrutar al aire libre.';
-            }
-          }
-        } catch {
-          badge.className = 'badge warn';
-          badge.textContent = 'Modo local';
-          document.getElementById('hero_semaforo_title')!.textContent = 'Sin conexión con SISAIRE en este momento';
-          document.getElementById('hero_semaforo_sub')!.textContent = 'Puedes explorar los datos reales guardados en «En vivo» y «Explorar».';
+        const sem = document.getElementById('hero_semaforo')!;
+        const st = document.getElementById('hero_semaforo_title')!;
+        const sb = document.getElementById('hero_semaforo_sub')!;
+        const yOpt = last.pm25! * gFactor(last.rh_pct!);
+        if (last.pm25! >= 35) {
+          sem.className = 'verdict-card bad';
+          st.textContent = 'Humo o polvo alto en la zona';
+          sb.textContent = 'Conviene reducir actividad intensa al aire libre.';
+        } else if (yOpt >= 35) {
+          sem.className = 'verdict-card warn';
+          st.textContent = 'Niebla costera · aire real limpio';
+          sb.textContent = 'La humedad inflaría un sensor común, pero el aire está bien.';
+        } else {
+          sem.className = 'verdict-card';
+          st.textContent = 'Aire limpio en la bahía';
+          sb.textContent = 'Condiciones saludables para disfrutar al aire libre.';
         }
-      })();
+      };
+
+      const cachedPts = getCachedSisaire('UNIMAG', 96);
+      if (cachedPts) {
+        applyLive(cachedPts);
+      } else {
+        (async () => {
+          const badge = document.getElementById('hero_live_badge');
+          if (!badge) return;
+          try {
+            const pts = await fetchLiveSisaire('UNIMAG', 96);
+            applyLive(pts);
+          } catch {
+            badge.className = 'badge warn';
+            badge.textContent = 'Modo local';
+            document.getElementById('hero_semaforo_title')!.textContent = 'Sin conexión con SISAIRE en este momento';
+            document.getElementById('hero_semaforo_sub')!.textContent = 'Puedes explorar los datos reales guardados en «En vivo» y «Explorar».';
+          }
+        })();
+      }
     }
 
     document.addEventListener('astro:page-load', initHome);

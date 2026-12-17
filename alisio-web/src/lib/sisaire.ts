@@ -15,6 +15,26 @@ export interface HourlyPoint {
 }
 
 export const SISAIRE_ENDPOINT = 'https://www.datos.gov.co/resource/g4t8-zkc3.json';
+const CACHE_TTL_MS = 5 * 60 * 1000;
+const memCache = new Map<string, { ts: number; data: HourlyPoint[] }>();
+
+export function getCachedSisaire(station: StationId = 'UNIMAG', hours = 168): HourlyPoint[] | null {
+  const key = `${station}:${hours}`;
+  const now = Date.now();
+  const inMem = memCache.get(key);
+  if (inMem && now - inMem.ts < CACHE_TTL_MS) return inMem.data;
+  try {
+    const raw = sessionStorage.getItem(`alisio_sisaire_${key}`);
+    if (raw) {
+      const parsed = JSON.parse(raw) as { ts: number; data: HourlyPoint[] };
+      if (parsed && now - parsed.ts < CACHE_TTL_MS && Array.isArray(parsed.data)) {
+        memCache.set(key, parsed);
+        return parsed.data;
+      }
+    }
+  } catch { /* sin sessionStorage */ }
+  return null;
+}
 
 const BOUNDS: Record<string, [number, number]> = {
   'PM2.5': [0, 250],
@@ -34,8 +54,13 @@ export function gFactor(rhPct: number, kappa = 0.38): number {
 
 export async function fetchLiveSisaire(
   station: StationId = 'UNIMAG',
-  hours = 168
+  hours = 168,
+  force = false
 ): Promise<HourlyPoint[]> {
+  if (!force) {
+    const cached = getCachedSisaire(station, hours);
+    if (cached) return cached;
+  }
   const limit = Math.min(Math.max(hours * 6, 300), 4000);
   const params = new URLSearchParams({
     $select: 'nombre_est,msfl_code,med_concentracion_estandar,med_fecha_inicio',
@@ -86,6 +111,13 @@ export async function fetchLiveSisaire(
         vviento_ms: avg(m.VViento),
       };
     });
+
+  const key = `${station}:${hours}`;
+  const entry = { ts: Date.now(), data: ordered };
+  memCache.set(key, entry);
+  try {
+    sessionStorage.setItem(`alisio_sisaire_${key}`, JSON.stringify(entry));
+  } catch { /* sin cuota */ }
 
   return ordered;
 }

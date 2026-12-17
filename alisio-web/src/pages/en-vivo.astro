@@ -123,12 +123,12 @@ import gemeloTrl6 from '../data/gemelo_trl6.json';
   </script>
 
   <script>
-    import { fetchLiveSisaire, gFactor, type HourlyPoint, type StationId } from '../lib/sisaire';
+    import { fetchLiveSisaire, getCachedSisaire, gFactor, type HourlyPoint, type StationId } from '../lib/sisaire';
     import { trainRidgeArxLive } from '../lib/ridgeArx';
 
-    let playerTimer: any = null;
+    let playerRaf: number | null = null;
     document.addEventListener('astro:before-swap', () => {
-      if (playerTimer) { clearInterval(playerTimer); playerTimer = null; }
+      if (playerRaf !== null) { cancelAnimationFrame(playerRaf); playerRaf = null; }
     });
 
     function initEnVivo() {
@@ -240,15 +240,27 @@ import gemeloTrl6 from '../data/gemelo_trl6.json';
           .join('');
       }
 
-      async function loadLive() {
+      async function loadLive(force = false) {
         const btn = document.getElementById('btn_fetch_live') as HTMLButtonElement;
         const pill = document.getElementById('live_status_pill')!;
         const st = (document.getElementById('sel_station') as HTMLSelectElement).value as StationId;
         const hrs = Number((document.getElementById('sel_hours') as HTMLSelectElement).value);
+        if (!force) {
+          const cached = getCachedSisaire(st, hrs);
+          if (cached) {
+            currentSeries = cached;
+            renderChart(currentSeries);
+            const last = currentSeries[currentSeries.length - 1];
+            document.getElementById('live_meta')!.textContent = `Estación ${st}: ${currentSeries.length} horas (último dato: ${last?.timestamp ?? '–'})`;
+            pill.className = 'badge';
+            pill.textContent = `En línea (${st})`;
+            return;
+          }
+        }
         btn.disabled = true;
         pill.textContent = 'Consultando';
         try {
-          currentSeries = await fetchLiveSisaire(st, hrs);
+          currentSeries = await fetchLiveSisaire(st, hrs, force);
           renderChart(currentSeries);
           const last = currentSeries[currentSeries.length - 1];
           document.getElementById('live_meta')!.textContent = `Estación ${st}: ${currentSeries.length} horas (último dato: ${last?.timestamp ?? '–'})`;
@@ -265,7 +277,9 @@ import gemeloTrl6 from '../data/gemelo_trl6.json';
         }
       }
 
-      document.getElementById('btn_fetch_live')?.addEventListener('click', loadLive);
+      document.getElementById('btn_fetch_live')?.addEventListener('click', () => loadLive(true));
+      document.getElementById('sel_station')?.addEventListener('change', () => loadLive(false));
+      document.getElementById('sel_hours')?.addEventListener('change', () => loadLive(false));
       document.getElementById('btn_train_live')?.addEventListener('click', () => {
         try {
           const res = trainRidgeArxLive(currentSeries, bestMae);
@@ -281,6 +295,8 @@ import gemeloTrl6 from '../data/gemelo_trl6.json';
       loadLive();
 
       let idx = 0;
+      let sliderRaf = 0;
+      let lastTick = 0;
       function drawPlayer(i: number) {
         idx = Math.max(0, Math.min(i, initVentana.length - 1));
         const r = initVentana[idx];
@@ -293,15 +309,28 @@ import gemeloTrl6 from '../data/gemelo_trl6.json';
         document.getElementById('p_verdict')!.textContent =
           r.pm25_sisaire >= 35 ? 'Alerta real · transmitiendo LoRaWAN' : r.pm25_optico >= 35 ? `Falsa alerta por humedad bloqueada (${r.rh_pct.toFixed(0)} %)` : 'Aire limpio · radio en reposo';
       }
-      document.getElementById('p_slider')?.addEventListener('input', (e) => drawPlayer(Number((e.target as HTMLInputElement).value)));
+      document.getElementById('p_slider')?.addEventListener('input', (e) => {
+        const val = Number((e.target as HTMLInputElement).value);
+        if (!sliderRaf) {
+          sliderRaf = requestAnimationFrame(() => { sliderRaf = 0; drawPlayer(val); });
+        }
+      });
       document.getElementById('p_play')?.addEventListener('click', () => {
         const b = document.getElementById('p_play')!;
-        if (playerTimer) { clearInterval(playerTimer); playerTimer = null; b.textContent = 'Reproducir'; return; }
+        if (playerRaf !== null) { cancelAnimationFrame(playerRaf); playerRaf = null; b.textContent = 'Reproducir'; return; }
         b.textContent = 'Pausar';
-        playerTimer = setInterval(() => drawPlayer((idx + 1) % initVentana.length), 100);
+        lastTick = performance.now();
+        const step = (now: number) => {
+          if (now - lastTick >= 90) {
+            lastTick = now;
+            drawPlayer((idx + 1) % initVentana.length);
+          }
+          playerRaf = requestAnimationFrame(step);
+        };
+        playerRaf = requestAnimationFrame(step);
       });
       document.getElementById('p_reset')?.addEventListener('click', () => {
-        if (playerTimer) { clearInterval(playerTimer); playerTimer = null; document.getElementById('p_play')!.textContent = 'Reproducir'; }
+        if (playerRaf !== null) { cancelAnimationFrame(playerRaf); playerRaf = null; document.getElementById('p_play')!.textContent = 'Reproducir'; }
         drawPlayer(0);
       });
       drawPlayer(0);

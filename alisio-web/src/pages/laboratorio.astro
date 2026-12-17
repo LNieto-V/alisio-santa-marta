@@ -87,7 +87,9 @@ const versionesList = Object.values(simulaciones.versiones);
       if (!svgWf) return;
       const SIM = (window as any).__ALISIO_SIM__;
 
+      let rafWf = 0;
       function renderWhatIf() {
+        rafWf = 0;
         const th = Number((document.getElementById('wf_th') as HTMLInputElement).value);
         const kappa = Number((document.getElementById('wf_ka') as HTMLInputElement).value) / 100;
         document.getElementById('wf_th_lbl')!.textContent = `${th} µg/m³`;
@@ -177,7 +179,9 @@ const versionesList = Object.values(simulaciones.versiones);
           renderM5();
         });
       });
-      ['wf_th', 'wf_ka'].forEach((id) => document.getElementById(id)?.addEventListener('input', renderWhatIf));
+      ['wf_th', 'wf_ka'].forEach((id) => document.getElementById(id)?.addEventListener('input', () => {
+        if (!rafWf) rafWf = requestAnimationFrame(renderWhatIf);
+      }));
       ['sel_va', 'sel_vb'].forEach((id) => document.getElementById(id)?.addEventListener('change', renderM5));
       renderWhatIf();
       renderM5();
