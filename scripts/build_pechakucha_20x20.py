@@ -111,7 +111,7 @@ def build_pechakucha() -> None:
               </div>
               <div class="hero-frame"><img src="{img_hero}" alt="Bahía de Santa Marta" /></div>
             </div>""",
-            "¿Cuántas veces le harían caso a una alarma de humo… que grita cuando no hay humo? Eso pasa cada madrugada en Santa Marta: la humedad del mar engaña a los sensores de aire, dispara cientos de alertas falsas y apaga la batería. Soy Luis Mateo Nieto, y hoy les traigo Alisio.",
+            "¿Cuántas veces le harían caso a una alarma de humo… que suena cuando no hay humo? Eso pasa cada madrugada en Santa Marta: la humedad del mar confunde a los sensores de aire, dispara falsas alarmas y vacía la batería. Soy Luis Mateo Nieto, y hoy les presento Alisio.",
         ),
         (
             "dark",
@@ -128,7 +128,7 @@ def build_pechakucha() -> None:
               <strong>Decisor real:</strong> {_e(identidad['usuario'])}.<br/>
               <strong>Inspiración natural:</strong> el <em>colibrí en torpor</em> duerme de noche para ahorrar energía; Alisio silencia el radio y solo despierta si hay polvo real.
             </div>""",
-            "Esto no es teoría: en datos reales de Santa Marta, un sensor sin filtro dispara ciento noventa y dos falsas alarmas en UNIMAG y doscientas treinta en TAYRONA. El equipo del campus pierde confianza y batería. Por eso, igual que un colibrí en la noche, Alisio guarda energía hasta que de verdad hay peligro.",
+            "Esto pasa de verdad en nuestra ciudad: en datos de la universidad salieron ciento noventa y dos alarmas falsas, y en Tayrona doscientas treinta. Así cualquiera deja de creerle al sensor. Por eso, igual que un colibrí que duerme de noche para ahorrar fuerzas, Alisio guarda batería hasta que hay peligro real.",
         ),
         (
             "deal",
@@ -150,7 +150,7 @@ def build_pechakucha() -> None:
               <div><strong>Uso 2 · Batería real:</strong> calibración térmica KiBaM</div>
               <div><strong>Uso 3 · Due diligence:</strong> auditable el 22 de diciembre</div>
             </div>""",
-            "Sharks, hoy pido cuarenta Horas-Mentor PROTOPIA a cambio del doce por ciento de mi Roadmap: tres coma tres horas por cada uno por ciento. No les vendo una idea en papel: les traigo TRL cuatro verificado, veinte pruebas en verde y un plan claro para probar el nodo físico en campo.",
+            "Por eso hoy les pido cuarenta horas de mentoría a cambio del doce por ciento de participación en el siguiente paso de este proyecto. No les traigo una idea suelta: ya está probado en computador con veinte pruebas aprobadas, y esas horas van directo a probar el aparato real en la calle.",
         ),
         (
             "light",
@@ -167,7 +167,7 @@ def build_pechakucha() -> None:
                 <div class="step-card"><span>4</span><div><strong>Relé LoRaWAN + FPIC</strong><small>Filtra antes de transmitir (35/32)</small></div></div>
               </div>
             </div>""",
-            "El motor detrás de Alisio une cuatro piezas físicas sencillas: cómo entra el polvo a la cámara, cómo la humedad infla la lectura al pasar del ochenta y cinco por ciento, una batería de dos tanques KiBaM y los interruptores que protegen el radio y la energía.",
+            "¿Cómo lo logramos? Con cuatro piezas muy simples: primero medimos el polvo que entra al sensor; segundo, descontamos el agua que se pega por la humedad; tercero, cuidamos la batería como dos tanques de reserva; y cuarto, decidimos si vale la pena encender la radio para avisar.",
         ),
         (
             "dark",
@@ -183,7 +183,7 @@ def build_pechakucha() -> None:
               <div class="rk"><span class="dot green"></span><strong>S5 · Cosecha solar diaria</strong><p>Nubosidad puntual → FPIC la absorbe.</p></div>
               <div class="rk"><span class="dot amber"></span><strong>S6 · T* fijo en FPIC</strong><p>−20 % sol fijo + nubes → 1 corte en 30 d.</p></div>
             </div>""",
-            "Un buen fundador no esconde sus puntos débiles. Mapeamos seis supuestos críticos. Los dos en rojo son los que nos llevan a pedir su mentoría: condensación real sobre noventa y siete por ciento y calor sobre la batería. Cada supuesto ya tiene su versión asignada en la hoja de ruta.",
+            "Ahora, prefiero ser totalmente honesto con ustedes: hay dos cosas que todavía no hemos medido en la calle. Qué pasa cuando caen gotas reales de agua por encima del noventa y siete por ciento de humedad, y cómo envejece la batería con el calor de Santa Marta.",
         ),
         (
             "dark",
@@ -201,7 +201,7 @@ def build_pechakucha() -> None:
               <div><strong>Control FPIC</strong><span><code>p1_modelo/control_fpic.py</code></span></div>
               <div><strong>Paridad MATLAB</strong><span><code>MS26_E16_06_*.m</code></span></div>
             </div>""",
-            "Todo número que ven hoy sale directo de código reproducible. Mantenemos un registro modular único en p1_modelo, con su pareja en MATLAB R2026b y veinte pruebas automáticas que validan identidad, física, literatura, métricas, madurez y control FPIC.",
+            "Lo bueno es que aquí no hay cuentas escondidas. Todo lo que ven en pantalla sale directo de programas ordenados, comprobados en dos herramientas distintas y vigilados por veinte pruebas automáticas. Si alguien quiere repetir nuestros resultados hoy mismo, le salen los mismos números.",
         ),
         (
             "dark",
@@ -219,7 +219,7 @@ def build_pechakucha() -> None:
             <div class="dark-card" style="margin-top:20px;text-align:center">
               Ninguna versión sobrescribe a la anterior: <strong>v0</strong>, <strong>v1</strong> y <strong>v1.2</strong> corren lado a lado en el mismo simulador para demostrar cada mejora.
             </div>""",
-            "Así crecemos sin humo: la semilla v0 probó la física, v1 metió el filtro higroscópico al chip, y hoy v1.2 añade control adaptativo FPIC. Con su inversión pasamos a v2 en campo real para confirmar TRL cinco y luego a v3 con gemelo digital horario.",
+            "Lo construimos paso a paso: primero entendimos por qué fallaba el sensor; después metimos el filtro de humedad dentro del propio aparato; y hoy ajustamos cada cuánto manda mensajes. Con su apoyo damos el siguiente paso: salir a probarlo afuera y conectarlo en vivo cada hora.",
         ),
         (
             "light",
@@ -236,7 +236,7 @@ def build_pechakucha() -> None:
               <span>Saturación: <strong>0,143 Wh/ciclo</strong></span>
               <span class="coral-c">Semana húmeda: <strong>15,5 % falsas alertas</strong></span>
             </div>""",
-            "En el Atlas encontramos dos fronteras solares claras: bajo cero coma cero cinco vatios-hora el nodo no alcanza ni a mirar, y sobre cero coma ciento cuarenta y tres la batería se satura. En una semana húmeda real, la niebla disparó quince coma cinco por ciento de alertas falsas.",
+            "También miramos cuánto sol necesita para vivir. Si hay muy poca luz no alcanza ni a despertar, y si sobra sol la batería simplemente se llena. Pero lo más llamativo apareció en una semana húmeda real: la sola niebla provocó más de quince alertas falsas de cada cien horas.",
         ),
         (
             "light",
@@ -252,7 +252,7 @@ def build_pechakucha() -> None:
               <span>Barrido ida = vuelta (sin biestabilidad espuria)</span>
               <span>Si suavizas mal el escalón, el modelo miente</span>
             </div>""",
-            "Aquí se ve la parte no suave: a los ochenta y cinco por ciento de humedad la lectura pega un brinco como un interruptor. Si en el papel suavizamos ese escalón, la computadora nos engaña. Y con honestidad reportamos que el barrido de ida y vuelta resultó simétrico.",
+            "Y ojo con este detalle: cuando la humedad cruza el ochenta y cinco por ciento, la lectura no sube despacito, pega un brinco como si prendieran un interruptor. Si ignoramos ese salto en el diseño, uno cree que el aparato va a aguantar… y en la madrugada real se apaga.",
         ),
         (
             "light",
@@ -269,7 +269,7 @@ def build_pechakucha() -> None:
               <span>Δ alertas: <strong>{mat_v1['diff_alertas_vs_python']}</strong></span>
               <span>Paso h vs h/2: <strong>0,95 mV</strong></span>
             </div>""",
-            "Verificamos por dos caminos independientes: Simulink contra ode45, y Brisa v1 en MATLAB contra Python. La diferencia en voltaje es de apenas catorce millonésimas de voltio y cero diferencia en alertas. Aquí no hay trucos de redondeo.",
+            "Para no quedarnos con la duda, hicimos todas las cuentas en dos programas diferentes, por separado. ¿El resultado? El voltaje coincidió hasta en catorce millonésimas de voltio y las alertas fueron exactamente las mismas. Así sabemos que no hay ningún error oculto.",
         ),
         (
             "light",
@@ -286,7 +286,7 @@ def build_pechakucha() -> None:
                 <div class="metric-pill"><small>Estabilidad |λ| (&lt; 1)</small><strong>{abs(verif['lambda_default_analitico']):.3f} · T* = {cfg['T_star_min']:.1f} m</strong></div>
               </div>
             </div>""",
-            "Esta es la innovación clave de v1.2. En treinta días nublados, transmitir fijo cada quince minutos apaga la estación cinco veces. Con control FPIC y suavidad tres, la batería se mantiene cerca del sesenta y cinco por ciento con cero apagones y cuatro veces más suavidad que un control clásico.",
+            "Y aquí viene la gran mejora de hoy. Si está nublado todo el mes y la estación manda datos cada quince minutos, se apaga cinco veces. Con nuestro ajuste suave, el aparato habla un poco más espaciado cuando baja la batería: cero apagones y un ritmo cuatro veces más tranquilo.",
         ),
         (
             "light",
@@ -316,7 +316,7 @@ def build_pechakucha() -> None:
               <span>Instalable como App (PWA)</span>
               <span>Manual incluido (<code>/manual/</code>)</span>
             </div>""",
-            "No les traigo solo un PDF: así se ve Alisio funcionando hoy en el navegador y en celular. Tienen la vista principal con el semáforo del aire, datos oficiales de SISAIRE en vivo con la curva de error sugerida por mi bina E02, y el simulador interactivo de control FPIC.",
+            "Y todo esto no se quedó guardado en diapositivas: así se ve Alisio hoy desde un celular. Cualquiera puede ver el semáforo del aire en la entrada, consultar las estaciones reales de la ciudad y jugar con el control de batería para entender cómo funciona.",
         ),
         (
             "light",
@@ -333,7 +333,7 @@ def build_pechakucha() -> None:
                 <div class="metric-pill"><small>Contraste externo .bib</small><strong>Petters &amp; Manwell</strong></div>
               </div>
             </div>""",
-            "Probamos todo con casi seis mil horas reales de SISAIRE: calibramos en UNIMAG y validamos sin reentrenar en TAYRONA. Eliminamos ciento noventa y dos y doscientas treinta falsas alarmas sin perder un solo episodio real, contrastando contra Petters y Manwell.",
+            "Todo lo probamos con casi seis mil horas reales medidas en Santa Marta: ajustamos el sistema con los datos de la universidad y luego lo pusimos a prueba en Tayrona sin hacer trampa. Quitamos todas las falsas alarmas y no se nos escapó ni un solo día de aire malo.",
         ),
         (
             "dark",
@@ -348,7 +348,7 @@ def build_pechakucha() -> None:
                 <div class="dark-card bad-border"><strong>¿Y si solo subes el umbral a 40?</strong><br/>Pierdes <strong>{lost_u40} %</strong> de episodios reales en UNIMAG y <strong>{lost_t40} %</strong> en TAYRONA.</div>
               </div>
             </div>""",
-            "Aquí está nuestra ventaja competitiva. Subir el umbral a cuarenta para ahorrar batería es un error: te hace perder más de la mitad de las alertas reales. En cambio, pensar dentro del chip ESP32-S3 cuesta seis coma cuatro microjulios: más de siete mil veces menos energía que encender el radio.",
+            "Algunos me preguntan: ¿por qué no subir la alarma para que no moleste? Porque así te pierdes más de la mitad de las alertas verdaderas. En cambio, dejar que el pequeño chip piense antes de hablar gasta más de siete mil veces menos batería que encender la radio.",
         ),
         (
             "dark",
@@ -361,7 +361,7 @@ def build_pechakucha() -> None:
               <div class="dark-card win-border"><h3>✓ Hoy verificado · TRL 4</h3><p>Laboratorio, SISAIRE real, paridad MATLAB/Python, FPIC ×2 y 20/20 pruebas automáticas en verde.</p></div>
               <div class="dark-card amber-border"><h3>→ Meta activa · TRL 5 y 6</h3><p>Condensación &gt; 97 % RH usa hoy un ensayo calibrado preliminar; desgaste térmico permanece en <code>null</code> hasta medir campo real.</p></div>
             </div>""",
-            "Sharks, se los digo directo: hoy estamos en TRL cuatro verificado, no TRL cinco. Una simulación no reemplaza la lluvia real sobre el lente. Por eso su inversión va justo a cerrar esa brecha en campo y pasar con evidencia limpia a TRL cinco y seis.",
+            "Quiero ser muy claro con ustedes: hoy todo funciona muy bien en laboratorio y en computador, pero todavía no hemos dejado el sensor afuera bajo la lluvia real. Por eso decimos con honestidad en qué punto estamos: el próximo paso es probarlo en campo.",
         ),
         (
             "light",
@@ -374,7 +374,7 @@ def build_pechakucha() -> None:
               <div class="step-big"><small>PONENCIA 2027-I</small><strong>IEEE LATINCOM / ColCom</strong><p>Resumen de 250 palabras listo (fechas por confirmar).</p></div>
               <div class="step-big accent-c"><small>DIVULGACIÓN</small><strong>LinkedIn listo</strong><p><em>«Un sensor que no grita en las noches húmedas.»</em></p></div>
             </div>""",
-            "Este proyecto no se queda guardado en una carpeta: ya tenemos el plan de artículo para HardwareX o Sensors, la ponencia objetivo para IEEE LATINCOM o ColCom, y una pieza de divulgación lista para LinkedIn en lenguaje sencillo.",
+            "La idea es que esto le sirva a más ciudades costeras como la nuestra. Ya tenemos listo el borrador del artículo científico, el resumen para un congreso internacional y una publicación pensada para que cualquier persona en redes sociales entienda por qué esto importa.",
         ),
         (
             "dark",
@@ -389,7 +389,7 @@ def build_pechakucha() -> None:
             <div class="dark-card" style="margin-top:14px;text-align:center">
               <strong>Declaración de IA auditable:</strong> qué decidí yo y qué delegué a la IA en cada versión (<code>v0.1.0 → v1.2.0</code>).
             </div>""",
-            "Creemos en ciencia abierta de verdad: todo el código vive en GitHub bajo licencia MIT, los documentos bajo Creative Commons, CITATION versión uno punto dos punto cero listo para generar DOI en Zenodo el veintidós, y declaración transparente del uso de IA.",
+            "Además, todo lo dejamos abierto para que cualquier estudiante, escuela o alcaldía pueda usarlo gratis. El código está público, tiene su guía de uso sencilla, está listo para registrarse con sello oficial este martes y contamos abiertamente cómo nos apoyamos en inteligencia artificial.",
         ),
         (
             "dark",
@@ -403,7 +403,7 @@ def build_pechakucha() -> None:
               <div class="rk"><span class="dot amber"></span><strong>3 · FPIC (6/7 en ±20 %)</strong><p>−20 % sol fijo + nubes.<br/><em>Detector:</em> T_max efectivo en 64 min.</p></div>
               <div class="rk"><span class="dot amber"></span><strong>4 · Cambio de polvo</strong><p>Deriva estacional.<br/><em>Detector:</em> monitoreo Ridge-ARX.</p></div>
             </div>""",
-            "Anticipando las preguntas más duras: si hay gotas sobre noventa y siete por ciento, lo veremos en campo-trl5; si el calor afecta la batería, caerá el voltaje antes de lo previsto; si falta sol extremo, FPIC topa en seis de siete casos; y si cambia el polvo, Ridge-ARX nos avisa.",
+            "¿Qué podría salir mal? Cuatro cosas: lluvia pegada al sensor, calor desgastando la batería, un mes demasiado nublado seguido —donde ya sabemos que toca cuidar el ritmo máximo— o polvo distinto en otra época del año. Para las cuatro ya sabemos cómo darnos cuenta a tiempo.",
         ),
         (
             "dark",
@@ -418,7 +418,7 @@ def build_pechakucha() -> None:
               <div><span class="sk">CAPITAL</span>Eficiencia 7 738×, PWA funcional en línea y ruta real a TRL 5/6.</div>
               <div><span class="sk">ÁGORA</span>Ciencia abierta MIT/CC BY, artículo IMRyD y DOI en Zenodo.</div>
             </div>""",
-            "Cada uno de ustedes gana algo real: Faro protege al equipo del campus; Axioma recibe física trazable; Épsilon ve pruebas dobles y límites claros; Capital respalda una ventaja energética de siete mil veces; y Ágora impulsa ciencia abierta lista para publicar.",
+            "En resumen, cada uno aquí gana algo concreto: una herramienta fácil para cuidar a la comunidad, cuentas claras sin trucos, pruebas hechas por partida doble, un ahorro gigante de batería y un proyecto abierto listo para compartir con el mundo.",
         ),
         (
             "deal",
@@ -436,7 +436,7 @@ def build_pechakucha() -> None:
               <div class="deal-rate">Due diligence verificable el <strong>martes 22 de diciembre</strong> · 20/20 pruebas · PWA · DOI Zenodo</div>
             </div>
             <div class="cta-line">Turno 12 · Tanque B · <strong>¿Quién invierte en Alisio?</strong></div>""",
-            "Sharks, cierro con la misma claridad con la que empecé: pido cuarenta Horas-Mentor PROTOPIA por el doce por ciento de mi Roadmap para validar Alisio en campo real y proteger el aire de Santa Marta sin falsas alarmas ni apagones. ¿Quién entra conmigo?",
+            "Cierro como empecé: no queremos un sensor que grite por la niebla ni que se apague cuando más se necesita. Les pido cuarenta horas de mentoría por el doce por ciento del proyecto para llevar Alisio a la calle en Santa Marta. ¿Quién se anima a acompañarme?",
         ),
     ]
 
