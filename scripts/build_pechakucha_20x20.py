@@ -1,4 +1,4 @@
-"""Genera la presentación oficial Pecha-Kucha 20×20 (6:40 min) para Shark Tank PROTOPIA (E16 · v1.2.0)."""
+"""Genera la presentación Pecha-Kucha 20×20 con estética y ritmo real de Shark Tank (E16 · v1.2.0)."""
 
 from __future__ import annotations
 
@@ -82,355 +82,372 @@ def build_pechakucha() -> None:
         for lvl in range(1, 10)
     )
 
-    # 20 láminas oficiales según sección 4.5 de W3-2_Guia_Shark_Tank_PROTOPIA_MS_2026-II
     slides_spec = [
         (
+            "dark",
             "Shark Faro",
-            "Gancho · 1/20",
-            "Alisio by VeltSystem",
+            "01 · EL GANCHO",
+            "De noche, la humedad engaña al sensor y apaga la estación.",
             f"""
-            <div class="cover-grid">
+            <div class="cover-split">
               <div>
-                <div class="pill">Pecha-Kucha 20×20 · Turno 12 · Tanque B · 10:06–10:16</div>
-                <div class="brand-row">
-                  <img src="{img_logo}" alt="Logo Alisio" class="logo-big" />
+                <div class="brand-lockup">
+                  <img src="{img_logo}" alt="Logo Alisio" />
                   <div>
-                    <h1>Alisio <span class="thin">by VeltSystem</span></h1>
-                    <p class="sub">Modelo Brisa <strong>v1.2.0</strong> · Aire limpio y batería viva en Santa Marta</p>
+                    <div class="brand-kicker">SHARK TANK PROTOPIA · TURNO 12 · TANQUE B</div>
+                    <div class="brand-title">Alisio <span>by VeltSystem</span></div>
                   </div>
                 </div>
-                <p class="hero-copy">Cómo evitar que un sensor solar de calidad del aire «grite» alertas falsas por niebla nocturna y se apague en semanas nubladas.</p>
-                <div class="meta-bar">
-                  <span><strong>{_e(identidad['autor'])}</strong> (E16)</span>
-                  <span>Unimagdalena · Maestría en Ingeniería</span>
-                  <span><strong>TRL {trl['actual']}</strong> verificado → meta TRL 5</span>
+                <p class="hero-line">Hacemos que un sensor solar de aire en Santa Marta <strong>deje de gritar falsas alarmas</strong> y <strong>sobreviva semanas nubladas</strong>.</p>
+                <div class="tag-strip">
+                  <span>Modelo Brisa <strong>v1.2.0</strong></span>
+                  <span>{_e(identidad['autor'])} · E16</span>
+                  <span class="gold">TRL {trl['actual']} verificado → Meta TRL 5</span>
                 </div>
               </div>
-              <div class="media-card"><img src="{img_hero}" alt="Bahía de Santa Marta" /></div>
+              <div class="hero-frame"><img src="{img_hero}" alt="Bahía de Santa Marta" /></div>
             </div>""",
-            "Buenos días. En Santa Marta, cuando la humedad nocturna pasa del 85 %, la niebla engaña a los sensores económicos de aire y descarga su batería solar. Soy Luis Mateo Nieto y les presento Alisio v1.2.0: una solución probada con datos reales para que el sensor hable solo cuando importa.",
+            "Buenos días, Sharks. Imaginen una estación solar cuidando el aire de Santa Marta. A las dos de la madrugada el aire está limpio, pero la humedad supera el 85 %. El sensor se confunde con la niebla, grita falsas alarmas y vacía su batería. Soy Luis Mateo Nieto y esto es Alisio.",
         ),
         (
+            "dark",
             "Shark Faro",
-            "Decisión · 2/20",
-            "La Pregunta Faro y quién decide",
+            "02 · EL DOLOR",
+            "¿Quién paga el error cuando el aire está limpio?",
             f"""
-            <div class="quote-box">«{_e(identidad['proposito'])}»</div>
-            <div class="grid3">
-              <div class="kpi-box"><small>Quién decide</small><strong>Equipo del campus</strong><span>Regla de envío del ESP32-S3</span></div>
-              <div class="kpi-box"><small>Qué no queremos</small><strong>Apagones ni falsas</strong><span>Cortes &lt; 3,30 V o ruido por niebla</span></div>
-              <div class="kpi-box"><small>Inspiración natural</small><strong>Torpor del colibrí</strong><span>Ahorra energía de noche y despierta si urge</span></div>
-            </div>""",
-            "Nuestro usuario real es el equipo de monitoreo de calidad del aire del campus, que debe programar una regla segura en el chip ESP32-S3. Igual que un colibrí duerme de noche para ahorrar energía, Alisio apaga el radio en calma y despierta solo ante polvo real.",
-        ),
-        (
-            "Shark Capital",
-            "El pedido · 3/20",
-            "Nuestro pedido al Tanque PROTOPIA",
-            """
-            <div class="ask-banner">
-              <div class="ask-main">Pido <strong>40 HMP</strong> por el <strong>12 %</strong> de mi Roadmap</div>
-              <div class="ask-sub">Valoración implícita: <strong>3,33 HMP por cada 1 %</strong> · Respaldado por TRL 4 verificado y 20/20 pruebas en verde</div>
+            <div class="big-stat-row">
+              <div class="big-stat"><div class="num coral">{u35['falsas_alertas_v0']}</div><div class="lbl">falsas alertas en UNIMAG</div></div>
+              <div class="big-stat"><div class="num coral">{t35['falsas_alertas_v0']}</div><div class="lbl">falsas alertas en TAYRONA</div></div>
+              <div class="big-stat"><div class="num gold">3,30 V</div><div class="lbl">corte donde el nodo se apaga</div></div>
             </div>
-            <div class="grid3" style="margin-top:14px">
-              <div class="kpi-box"><small>Para qué van las HMP</small><strong>Campo real &gt; 97 % RH</strong><span>Validación nocturna junto a referencia</span></div>
-              <div class="kpi-box"><small>Qué gana el Council</small><strong>Voz en v2 y v3</strong><span>Calibración térmica KiBaM y gemelo</span></div>
-              <div class="kpi-box"><small>Due diligence · 22 dic</small><strong>100 % verificable</strong><span>Código abierto, PWA y 20 pruebas</span></div>
+            <div class="dark-card">
+              <strong>Decisor real:</strong> {_e(identidad['usuario'])}.<br/>
+              <strong>Inspiración natural:</strong> el <em>colibrí en torpor</em> duerme de noche para ahorrar energía; Alisio silencia el radio y solo despierta si hay polvo real.
             </div>""",
-            "Hoy pido cuarenta Horas-Mentor PROTOPIA a cambio del doce por ciento de mi Roadmap: tres coma tres horas por cada uno por ciento. Ese valor se sostiene en TRL 4 verificado y veinte pruebas automáticas. Las horas irán a validar el sensor físico en noches húmedas reales sobre noventa y siete por ciento.",
+            "Esto no es teoría: en datos reales de Santa Marta, un sensor sin filtro dispara ciento noventa y dos falsas alarmas en UNIMAG y doscientas treinta en TAYRONA. El equipo del campus pierde confianza y batería. Por eso, igual que un colibrí en la noche, Alisio guarda energía hasta que de verdad hay peligro.",
         ),
         (
+            "deal",
+            "Shark Capital",
+            "03 · LA OFERTA",
+            "Buscamos un socio para dar el salto a campo real.",
+            """
+            <div class="deal-card">
+              <div class="deal-eyebrow">PEDIDO DE INVERSIÓN · PROTOPIA</div>
+              <div class="deal-numbers">
+                <div class="deal-val"><span class="gold">40</span><small>HMP (Horas-Mentor)</small></div>
+                <div class="deal-div">×</div>
+                <div class="deal-val"><span class="teal">12%</span><small>de mi Roadmap</small></div>
+              </div>
+              <div class="deal-rate">Valoración implícita: <strong>3,33 HMP por cada 1 %</strong> · Respaldo: <strong>TRL 4 verificado + 20/20 pruebas OK</strong></div>
+            </div>
+            <div class="deal-uses">
+              <div><strong>Uso 1 · Campo TRL 5:</strong> pruebas nocturnas reales &gt; 97 % RH</div>
+              <div><strong>Uso 2 · Batería real:</strong> calibración térmica KiBaM</div>
+              <div><strong>Uso 3 · Due diligence:</strong> auditable el 22 de diciembre</div>
+            </div>""",
+            "Sharks, hoy pido cuarenta Horas-Mentor PROTOPIA a cambio del doce por ciento de mi Roadmap: tres coma tres horas por cada uno por ciento. No les vendo una idea en papel: les traigo TRL cuatro verificado, veinte pruebas en verde y un plan claro para probar el nodo físico en campo.",
+        ),
+        (
+            "light",
             "Shark Axioma",
-            "Modelo · 4/20",
-            "Arquitectura híbrida: planta física + relés",
+            "04 · CÓMO FUNCIONA",
+            "Cuatro piezas físicas conectadas, cero magia negra.",
             f"""
-            <div class="split-fig">
-              <div class="fig-wrap"><img src="{img_a0}" alt="Diagrama Simulink A0" /></div>
-              <div class="side-stack">
-                <div class="kpi-box"><small>Aire y humedad</small><strong>Nazaroff + κ-Köhler</strong><span>Corte por tramos en RH = 85 %</span></div>
-                <div class="kpi-box"><small>Batería solar</small><strong>KiBaM (q₁, q₂)</strong><span>Corte/rearme BMS: 3,30 / 3,65 V</span></div>
-                <div class="kpi-box"><small>Alerta LoRaWAN</small><strong>Relé 35 / 32 µg/m³</strong><span>Filtra C_hat = y_opt / g(RH) en v1</span></div>
+            <div class="split-ev">
+              <div class="fig-frame"><img src="{img_a0}" alt="Diagrama Simulink A0" /></div>
+              <div class="ev-stack">
+                <div class="step-card"><span>1</span><div><strong>Cámara Nazaroff</strong><small>El polvo real entra al sensor</small></div></div>
+                <div class="step-card"><span>2</span><div><strong>Humedad κ-Köhler</strong><small>El agua infla la lectura (&gt; 85 %)</small></div></div>
+                <div class="step-card"><span>3</span><div><strong>Batería KiBaM (q₁, q₂)</strong><small>Corte/rearme BMS: 3,30 / 3,65 V</small></div></div>
+                <div class="step-card"><span>4</span><div><strong>Relé LoRaWAN + FPIC</strong><small>Filtra antes de transmitir (35/32)</small></div></div>
               </div>
             </div>""",
-            "Nuestro modelo híbrido une cuatro bloques claros: la dinámica de la cámara de Nazaroff, la ley higroscópica kappa-Köhler por tramos al ochenta y cinco por ciento, una batería KiBaM de dos tanques y dos interruptores con histéresis para la batería y el radio LoRaWAN.",
+            "El motor detrás de Alisio une cuatro piezas físicas sencillas: cómo entra el polvo a la cámara, cómo la humedad infla la lectura al pasar del ochenta y cinco por ciento, una batería de dos tanques KiBaM y los interruptores que protegen el radio y la energía.",
         ),
         (
+            "dark",
             "Shark Axioma",
-            "Supuestos · 5/20",
-            "Seis supuestos críticos (S1–S6) y qué pasa si fallan",
+            "05 · SUPUESTOS CRÍTICOS",
+            "Sabemos exactamente dónde puede romperse el modelo.",
             """
-            <table class="tbl compact">
-              <thead><tr><th>ID</th><th>Supuesto estructural</th><th>Impacto si falla</th><th>Versión que lo aborda</th></tr></thead>
-              <tbody>
-                <tr><td><strong>S1</strong></td><td>Actividad de agua acotada (a_w ≤ 0,97)</td><td>Subestima falsas alertas en condensación real</td><td>v2 (campo TRL 5)</td></tr>
-                <tr><td><strong>S2</strong></td><td>Capacidad KiBaM constante (sin calor)</td><td>Degradación térmica anticipa corte BMS</td><td>v2 (null hoy)</td></tr>
-                <tr><td><strong>S3</strong></td><td>Cámara óptica bien mezclada</td><td>Obstrucción del ventilador retrasa picos</td><td>v3 (Sombra Digital)</td></tr>
-                <tr><td><strong>S4</strong></td><td>Pesos DLinear int8 estacionarios</td><td>Deriva estacional cambia error MAE</td><td>Reentrenamiento ARX</td></tr>
-                <tr><td><strong>S5</strong></td><td>Cosecha solar agregada diaria (Poincaré)</td><td>Nubosidad severa baja el balance nominal</td><td>FPIC v1.2 (±20 %)</td></tr>
-                <tr><td><strong>S6</strong></td><td>Estimación nominal de T* en FPIC</td><td>−20 % solar fijo + nubes causa 1 corte</td><td>v2 (T* adaptativo)</td></tr>
-              </tbody>
-            </table>""",
-            "No escondemos los límites: documentamos seis supuestos críticos. Los más sensibles son el corte de humedad al noventa y siete por ciento, el desgaste térmico de la batería que sigue en null, y la estimación de T estrella en días muy nublados. Cada uno tiene su versión asignada.",
+            <div class="risk-grid6">
+              <div class="rk"><span class="dot red"></span><strong>S1 · Humedad &gt; 97 %</strong><p>Gotas reales divergen → se prueba en campo v2.</p></div>
+              <div class="rk"><span class="dot red"></span><strong>S2 · Calor en batería</strong><p>Deriva térmica aún en <code>null</code> → campo v2.</p></div>
+              <div class="rk"><span class="dot amber"></span><strong>S3 · Flujo del ventilador</strong><p>Obstrucción cambia la respuesta → Sombra v3.</p></div>
+              <div class="rk"><span class="dot amber"></span><strong>S4 · Aerosoles por época</strong><p>Deriva estacional → reentrenamiento ARX.</p></div>
+              <div class="rk"><span class="dot green"></span><strong>S5 · Cosecha solar diaria</strong><p>Nubosidad puntual → FPIC la absorbe.</p></div>
+              <div class="rk"><span class="dot amber"></span><strong>S6 · T* fijo en FPIC</strong><p>−20 % sol fijo + nubes → 1 corte en 30 d.</p></div>
+            </div>""",
+            "Un buen fundador no esconde sus puntos débiles. Mapeamos seis supuestos críticos. Los dos en rojo son los que nos llevan a pedir su mentoría: condensación real sobre noventa y siete por ciento y calor sobre la batería. Cada supuesto ya tiene su versión asignada en la hoja de ruta.",
         ),
         (
+            "dark",
             "Shark Axioma",
-            "Trazabilidad · 6/20",
-            "Mapa ecuación → código en arquitectura modular M0",
+            "06 · NO ES HUMO, ES CÓDIGO",
+            "Una sola fuente de verdad. Veinte pruebas en verde.",
             """
-            <table class="tbl">
-              <thead><tr><th>Componente</th><th>Código Python (Fuente única)</th><th>MATLAB / Pruebas</th></tr></thead>
-              <tbody>
-                <tr><td>Registro modular (M0)</td><td><code>p1_modelo/registry.py</code> + <code>models/brisa_v*.py</code></td><td><code>test_p3_2_registro.py</code></td></tr>
-                <tr><td>Motor RK4 + relés</td><td><code>p1_modelo/solver.py :: simulate_node()</code></td><td><code>MS26_E16_06_brisa_v1_validacion.m</code></td></tr>
-                <tr><td>Control adaptativo FPIC</td><td><code>p1_modelo/control_fpic.py</code></td><td><code>test_p3_8_control_fpic.py</code></td></tr>
-                <tr><td>Contraste literatura</td><td><code>models/lit_petters2007.py</code>, <code>lit_manwell1993.py</code></td><td><code>test_p3_3_literatura.py</code></td></tr>
-                <tr><td>Flujo SISAIRE continuo</td><td><code>sisaire_sync.py</code>, <code>auto_trainer.py</code></td><td><code>test_p3_6_continuo.py</code></td></tr>
-              </tbody>
-            </table>
-            <div class="pill-row"><span>20 / 20 pruebas automáticas en verde</span><span>Cero números inventados en interfaz</span><span>ID y script por cada figura</span></div>""",
-            "Cada ecuación tiene su función exacta en Python y su prueba en MATLAB. Usamos un registro modular único en p1_modelo: nada se duplica en el tablero. Veinte pruebas automáticas verifican identidad, física, literatura, métricas, TRL y control FPIC sin un solo valor inválido.",
+            <div class="big-hero-num">
+              <div class="num-mega teal">20 / 20</div>
+              <div class="mega-sub">pruebas automáticas aprobadas sin un solo <code>NaN</code></div>
+            </div>
+            <div class="code-pills">
+              <div><strong>Registro M0</strong><span><code>p1_modelo/registry.py</code></span></div>
+              <div><strong>Motor RK4</strong><span><code>p1_modelo/solver.py</code></span></div>
+              <div><strong>Control FPIC</strong><span><code>p1_modelo/control_fpic.py</code></span></div>
+              <div><strong>Paridad MATLAB</strong><span><code>MS26_E16_06_*.m</code></span></div>
+            </div>""",
+            "Todo número que ven hoy sale directo de código reproducible. Mantenemos un registro modular único en p1_modelo, con su pareja en MATLAB R2026b y veinte pruebas automáticas que validan identidad, física, literatura, métricas, madurez y control FPIC.",
         ),
         (
+            "dark",
             "Shark Axioma",
-            "Roadmap · 7/20",
-            "Evolución versionada sin rupturas: v0 → v3",
+            "07 · HOJA DE RUTA",
+            "De la semilla a la nube sin romper una sola versión.",
             """
-            <div class="road-grid">
-              <div class="road-card done"><small>brisa-v0 · 0.1.0</small><strong>Semilla</strong><span>Simulink + relé crudo · TRL 3</span></div>
-              <div class="road-card done"><small>brisa-v1 · 1.0.0</small><strong>Filtro borde</strong><span>C_hat + 6,40 µJ · TRL 4</span></div>
-              <div class="road-card now"><small>brisa-v1.2 · 1.2.0</small><strong>ACTUAL (Feria)</strong><span>Control FPIC · TRL 4</span></div>
-              <div class="road-card next"><small>brisa-v2 · 2.0.0</small><strong>Campo real</strong><span>RH &gt; 97 % + térmico · TRL 5</span></div>
-              <div class="road-card"><small>brisa-v3 · 3.0.0</small><strong>Gemelo Digital</strong><span>Ingesta horaria · TRL 6</span></div>
+            <div class="road-track">
+              <div class="rnode done"><small>v0.1.0</small><strong>Semilla</strong><span>Simulink · TRL 3</span></div>
+              <div class="rnode done"><small>v1.0.0</small><strong>Filtro Chip</strong><span>6,40 µJ · TRL 4</span></div>
+              <div class="rnode now"><small>v1.2.0 · HOY</small><strong>FPIC</strong><span>0 cortes · TRL 4</span></div>
+              <div class="rnode next"><small>v2.0.0</small><strong>Campo Real</strong><span>&gt;97 % RH · TRL 5</span></div>
+              <div class="rnode"><small>v3.0.0</small><strong>Gemelo</strong><span>Horario · TRL 6</span></div>
             </div>
-            <div class="card-lg" style="margin-top:16px">
-              <p style="margin:0"><strong>Disciplina SemVer:</strong> nunca sobrescribimos resultados previos. <code>v0</code>, <code>v1</code> y <code>v1.2</code> corren en paralelo dentro del mismo selector para que cualquier revisor compruebe qué mejoró en cada salto.</p>
+            <div class="dark-card" style="margin-top:20px;text-align:center">
+              Ninguna versión sobrescribe a la anterior: <strong>v0</strong>, <strong>v1</strong> y <strong>v1.2</strong> corren lado a lado en el mismo simulador para demostrar cada mejora.
             </div>""",
-            "Así evoluciona nuestro modelo sin romper nada: de la semilla v0 pasamos al filtro higroscópico en el chip v1, y hoy presentamos v1.2 con control adaptativo FPIC. El siguiente salto, v2, busca validar condensación real en campo para alcanzar TRL 5.",
+            "Así crecemos sin humo: la semilla v0 probó la física, v1 metió el filtro higroscópico al chip, y hoy v1.2 añade control adaptativo FPIC. Con su inversión pasamos a v2 en campo real para confirmar TRL cinco y luego a v3 con gemelo digital horario.",
         ),
         (
+            "light",
             "Shark Épsilon",
-            "Atlas · 8/20",
-            "Fenómeno suave: cosecha solar y saturación de batería",
+            "08 · ATLAS · ENERGÍA",
+            "Las dos fronteras donde la batería vive o se apaga.",
             f"""
-            <div class="grid2">
-              <div class="fig-wrap"><img src="{img_a1}" alt="Codim 1 suave A1" /><div class="cap">A1 · Barrido de cosecha solar (codim 1 suave)</div></div>
-              <div class="fig-wrap"><img src="{img_a5}" alt="Galería de regímenes A5" /><div class="cap">A5 · Tres regímenes reales en Santa Marta</div></div>
+            <div class="dual-fig">
+              <div class="fig-frame"><img src="{img_a1}" alt="A1 Codim 1 suave" /><div class="cap">A1 · Cosecha solar (codim 1 suave)</div></div>
+              <div class="fig-frame"><img src="{img_a5}" alt="A5 Galería regímenes" /><div class="cap">A5 · Tres semanas reales en Santa Marta</div></div>
             </div>
-            <div class="pill-row"><span>Inanición: &lt; 0,05 Wh/ciclo</span><span>Saturación: 0,143 Wh/ciclo</span><span>Semana húmeda: 15,5 % falsas alertas</span></div>""",
-            "En el Atlas, al mover la energía solar vemos dos fronteras claras: bajo cero coma cero cinco vatios-hora el nodo no alcanza a muestrear, y sobre cero coma ciento cuarenta y tres satura la batería. En una semana húmeda real, la niebla disparó quince coma cinco por ciento de falsas alertas.",
+            <div class="chip-bar">
+              <span>Inanición: <strong>&lt; 0,05 Wh/ciclo</strong></span>
+              <span>Saturación: <strong>0,143 Wh/ciclo</strong></span>
+              <span class="coral-c">Semana húmeda: <strong>15,5 % falsas alertas</strong></span>
+            </div>""",
+            "En el Atlas encontramos dos fronteras solares claras: bajo cero coma cero cinco vatios-hora el nodo no alcanza ni a mirar, y sobre cero coma ciento cuarenta y tres la batería se satura. En una semana húmeda real, la niebla disparó quince coma cinco por ciento de alertas falsas.",
         ),
         (
+            "light",
             "Shark Épsilon",
-            "Atlas · 9/20",
-            "Fenómeno no suave: salto del 85 % RH y mapa codim 2",
+            "09 · ATLAS · NO SUAVE",
+            "El salto del 85 % de humedad manda en el sistema.",
             f"""
-            <div class="grid2">
-              <div class="fig-wrap"><img src="{img_a2}" alt="Codim 1 no suave A2" /><div class="cap">A2 · Efecto del escalón al 85 % de humedad</div></div>
-              <div class="fig-wrap"><img src="{img_a4}" alt="Codim 2 no suave A4" /><div class="cap">A4 · Mapa humedad vs umbral de alerta</div></div>
+            <div class="dual-fig">
+              <div class="fig-frame"><img src="{img_a2}" alt="A2 Codim 1 no suave" /><div class="cap">A2 · Escalón del 85 % de humedad</div></div>
+              <div class="fig-frame"><img src="{img_a4}" alt="A4 Codim 2 no suave" /><div class="cap">A4 · Mapa humedad vs umbral</div></div>
             </div>
-            <div class="pill-row"><span>Barrido ida = vuelta (sin biestabilidad solar espuria)</span><span>La humedad &gt; 85 % domina las falsas transmisiones</span></div>""",
-            "Las láminas A2 y A4 muestran el corazón no suave del problema: el escalón del ochenta y cinco por ciento de humedad. Cuando el umbral es bajo y la humedad sube, las transmisiones falsas se disparan. Además, reportamos con honestidad que el barrido de ida y vuelta resultó simétrico.",
+            <div class="chip-bar">
+              <span>Barrido ida = vuelta (sin biestabilidad espuria)</span>
+              <span>Si suavizas mal el escalón, el modelo miente</span>
+            </div>""",
+            "Aquí se ve la parte no suave: a los ochenta y cinco por ciento de humedad la lectura pega un brinco como un interruptor. Si en el papel suavizamos ese escalón, la computadora nos engaña. Y con honestidad reportamos que el barrido de ida y vuelta resultó simétrico.",
         ),
         (
+            "light",
             "Shark Épsilon",
-            "Verificación ×2 · 10/20",
-            "Verificado por dos vías: Simulink, MATLAB R2026b y Python",
+            "10 · DOBLE AUDITORÍA",
+            "Mismos números en Simulink, MATLAB R2026b y Python.",
             f"""
-            <div class="grid2">
-              <div class="fig-wrap"><img src="{img_v1}" alt="Simulink vs ode45 V1" /><div class="cap">V1 · Simulink vs ode45 (error en microvoltios)</div></div>
-              <div class="fig-wrap"><img src="{img_v3}" alt="MATLAB vs Python V3" /><div class="cap">V3 · Brisa v1: MATLAB R2026b vs Python RK4</div></div>
+            <div class="dual-fig">
+              <div class="fig-frame"><img src="{img_v1}" alt="V1 Simulink vs ode45" /><div class="cap">V1 · Simulink vs ode45</div></div>
+              <div class="fig-frame"><img src="{img_v3}" alt="V3 MATLAB vs Python" /><div class="cap">V3 · Brisa v1: MATLAB R2026b vs Python RK4</div></div>
             </div>
-            <div class="pill-row"><span>MAE V_bat: {mat_v1['mae_Vbat_vs_python']:.2e} V</span><span>Δ alertas: {mat_v1['diff_alertas_vs_python']}</span><span>Robustez paso h vs h/2: 0,95 mV</span></div>""",
-            "Probamos nuestras cuentas por dos caminos independientes: primero Simulink frente a ode45, y luego Brisa v1 en MATLAB R2026b frente a Python RK4. La diferencia de voltaje es de apenas catorce millonésimas de voltio y cero diferencia en alertas, superando las pruebas de paso h contra h medios.",
+            <div class="chip-bar">
+              <span>Error voltaje: <strong>{mat_v1['mae_Vbat_vs_python']:.2e} V</strong></span>
+              <span>Δ alertas: <strong>{mat_v1['diff_alertas_vs_python']}</strong></span>
+              <span>Paso h vs h/2: <strong>0,95 mV</strong></span>
+            </div>""",
+            "Verificamos por dos caminos independientes: Simulink contra ode45, y Brisa v1 en MATLAB contra Python. La diferencia en voltaje es de apenas catorce millonésimas de voltio y cero diferencia en alertas. Aquí no hay trucos de redondeo.",
         ),
         (
+            "light",
             "Shark Épsilon",
-            "Control FPIC · 11/20",
-            "Intervención v1.2: FPIC evita cortes y suaviza el ritmo",
+            "11 · EL GOLPE DE GRACIA (v1.2)",
+            "FPIC baja los apagones de 5 a 0 y suaviza el ritmo 4×.",
             f"""
-            <div class="split-fig">
-              <div class="fig-wrap"><img src="{img_c1}" alt="Control FPIC C1" /><div class="cap">C1 · Caso base vs clásico P vs histéresis vs FPIC (300 DPI)</div></div>
-              <div class="side-stack">
-                <div class="kpi-box"><small>Caso base (15 min)</small><strong class="bad">{s['base_fijo_rapido']['resumen']['cortes_bms']} cortes BMS</strong><span>0/7 robustos en ±20 %</span></div>
-                <div class="kpi-box"><small>Clásico P (N = 0)</small><strong>±{s['clasico_p']['resumen']['std_T_min']:.1f} min</strong><span>Oscilación brusca</span></div>
-                <div class="kpi-box hi-box"><small>FPIC (N = 3 · T* = {cfg['T_star_min']:.1f} m)</small><strong class="good">0 cortes · |λ| = {abs(verif['lambda_default_analitico']):.3f}</strong><span>4× más suave (±{s['fpic']['resumen']['std_T_min']:.1f} min)</span></div>
+            <div class="split-ev">
+              <div class="fig-frame"><img src="{img_c1}" alt="C1 Control FPIC" /><div class="cap">C1 · 30 días nublados · Caso base vs Clásico P vs Histéresis vs FPIC</div></div>
+              <div class="ev-stack">
+                <div class="metric-pill bad-p"><small>Base fijo (15 min)</small><strong>{s['base_fijo_rapido']['resumen']['cortes_bms']} cortes BMS</strong></div>
+                <div class="metric-pill"><small>Clásico P (N = 0)</small><strong>±{s['clasico_p']['resumen']['std_T_min']:.1f} min</strong></div>
+                <div class="metric-pill win-p"><small>FPIC · v1.2 (N = 3)</small><strong>0 cortes · ±{s['fpic']['resumen']['std_T_min']:.1f} min</strong></div>
+                <div class="metric-pill"><small>Estabilidad |λ| (&lt; 1)</small><strong>{abs(verif['lambda_default_analitico']):.3f} · T* = {cfg['T_star_min']:.1f} m</strong></div>
               </div>
             </div>""",
-            "Esta es nuestra nueva lámina de control. En treinta días nublados, transmitir fijo cada quince minutos apaga la batería cinco veces. Con FPIC y suavidad N igual a tres, mantenemos la carga cerca del sesenta y cinco por ciento con cero apagones, cuatro veces más suave que un control proporcional clásico.",
+            "Esta es la innovación clave de v1.2. En treinta días nublados, transmitir fijo cada quince minutos apaga la estación cinco veces. Con control FPIC y suavidad tres, la batería se mantiene cerca del sesenta y cinco por ciento con cero apagones y cuatro veces más suavidad que un control clásico.",
         ),
         (
+            "dark",
             "Shark Capital",
-            "Dashboard P3 · 12/20",
-            "Alisio PWA: un producto usable por cualquier persona",
+            "12 · PRODUCTO REAL",
+            "Listo en el bolsillo: App Web instalable (PWA).",
             """
-            <div class="grid2">
-              <div class="card-lg">
-                <h3>Ocho rutas activas e instalables (PWA)</h3>
-                <ul class="clean-list">
-                  <li><strong>Hoy (/):</strong> semáforo del aire simple para todo público.</li>
-                  <li><strong>En vivo (/en-vivo/):</strong> SISAIRE en tiempo real y pico de error con % RH (bina E02).</li>
-                  <li><strong>Explorar y Control (/control/):</strong> simulador FPIC interactivo (M4).</li>
-                  <li><strong>Ciencia y Manual (/manual/):</strong> métricas, TRL y guía cotidiana.</li>
-                </ul>
+            <div class="pwa-hero">
+              <div class="pwa-url">lnieto-v.github.io/alisio-santa-marta/</div>
+              <div class="pwa-grid">
+                <div><strong>Hoy (/)</strong><span>Semáforo ciudadano simple</span></div>
+                <div><strong>En vivo (/en-vivo/)</strong><span>SISAIRE real + pico % RH (bina E02)</span></div>
+                <div><strong>Control (/control/)</strong><span>Simulador interactivo FPIC (M4)</span></div>
+                <div><strong>Manual (/manual/)</strong><span>Guía cotidiana + uso offline</span></div>
               </div>
-              <div class="card-lg accent-soft">
-                <h3>En línea y sin costo de servidor</h3>
-                <p class="mono-big">lnieto-v.github.io/alisio-santa-marta/</p>
-                <p>Desplegado en GitHub Pages, con caché offline, <code>0</code> hallazgos en auditoría UX (<code>detect.js</code>) y respaldo HTML autocontenido.</p>
-              </div>
+            </div>
+            <div class="dark-card" style="text-align:center;margin-top:16px">
+              Cero costo de servidor (GitHub Pages) · <strong>0 hallazgos</strong> en auditoría UX (<code>detect.js</code>) · Respaldo HTML offline incluido.
             </div>""",
-            "Alisio no es un archivo estático: es una aplicación web instalable en celular con ocho rutas en GitHub Pages. Incluye datos oficiales de SISAIRE en vivo, la curva de error sugerida por mi bina E02, el simulador interactivo de control FPIC y un manual escrito para cualquier persona.",
+            "No les traigo solo un PDF: les traigo un producto vivo. Alisio es una aplicación web instalable en cualquier celular, conectada a datos oficiales en tiempo real, con la curva de error sugerida por mi bina E02, el simulador de control FPIC y un manual para todo público.",
         ),
         (
+            "light",
             "Shark Capital",
-            "Literatura · 13/20",
-            "Datos reales UNIMAG/TAYRONA y contraste externo",
+            "13 · DATOS REALES",
+            "Entrenado en UNIMAG. Probado sin trampa en TAYRONA.",
             f"""
-            <div class="split-fig">
-              <div class="fig-wrap"><img src="{img_v0}" alt="Entrenamiento con datos reales V0" /><div class="cap">V0 · Entrenamiento en UNIMAG y validación 0-shot en TAYRONA</div></div>
-              <div class="side-stack">
-                <div class="kpi-box"><small>UNIMAG ({u35['n_horas']} h)</small><strong>{u35['falsas_alertas_v0']} → 0 falsas</strong><span>0 episodios reales perdidos</span></div>
-                <div class="kpi-box"><small>TAYRONA ({t35['n_horas']} h)</small><strong>{t35['falsas_alertas_v0']} → 0 falsas</strong><span>Validación sin reentrenar</span></div>
-                <div class="kpi-box"><small>Referentes .bib</small><strong>Petters &amp; Manwell</strong><span>DOIs verificados en tests P3.3</span></div>
+            <div class="split-ev">
+              <div class="fig-frame"><img src="{img_v0}" alt="V0 datos reales" /><div class="cap">V0 · Series oficiales SISAIRE (sin datos inventados)</div></div>
+              <div class="ev-stack">
+                <div class="metric-pill win-p"><small>UNIMAG · {u35['n_horas']} h</small><strong>{u35['falsas_alertas_v0']} → 0 falsas</strong></div>
+                <div class="metric-pill win-p"><small>TAYRONA · {t35['n_horas']} h</small><strong>{t35['falsas_alertas_v0']} → 0 falsas</strong></div>
+                <div class="metric-pill"><small>Alertas reales perdidas</small><strong>0 en ambas</strong></div>
+                <div class="metric-pill"><small>Contraste externo .bib</small><strong>Petters &amp; Manwell</strong></div>
               </div>
             </div>""",
-            "No usamos series inventadas. Calibramos en casi tres mil horas de la estación UNIMAG y validamos sin reentrenar en TAYRONA. Eliminamos ciento noventa y dos falsas alertas en UNIMAG y doscientas treinta en TAYRONA, contrastando siempre contra los modelos clásicos de Petters y Manwell.",
+            "Probamos todo con casi seis mil horas reales de SISAIRE: calibramos en UNIMAG y validamos sin reentrenar en TAYRONA. Eliminamos ciento noventa y dos y doscientas treinta falsas alarmas sin perder un solo episodio real, contrastando contra Petters y Manwell.",
         ),
         (
+            "dark",
             "Shark Capital",
-            "Métricas · 14/20",
-            "Por qué filtrar en el chip y no subir el umbral",
+            "14 · LA VENTAJA INJUSTA",
+            "Pensar en el chip cuesta 7 738 veces menos que hablar por radio.",
             f"""
-            <div class="split-fig">
-              <div class="fig-wrap"><img src="{img_v2}" alt="Puente energético ESP32-S3 V2" /><div class="cap">V2 · Costo de inferencia ESP32-S3 vs radio LoRaWAN</div></div>
-              <div class="side-stack">
-                <div class="kpi-box"><small>Subir umbral a 40 µg/m³</small><strong class="bad">−{lost_u40} % / −{lost_t40} %</strong><span>Pierde alertas reales en ambas</span></div>
-                <div class="kpi-box"><small>DLinear int8 (ESP32-S3)</small><strong>6,40 µJ</strong><span>7 738× menos que LoRaWAN</span></div>
-                <div class="kpi-box"><small>Radio LoRaWAN</small><strong>49,5 mJ / envío</strong><span>Pensar cuesta casi nada</span></div>
+            <div class="split-ev">
+              <div class="fig-frame"><img src="{img_v2}" alt="V2 puente ESP32-S3" /></div>
+              <div class="ev-stack">
+                <div class="big-stat left"><div class="num teal">7 738×</div><div class="lbl">más barato pensar (6,40 µJ) que transmitir (49,5 mJ)</div></div>
+                <div class="dark-card bad-border"><strong>¿Y si solo subes el umbral a 40?</strong><br/>Pierdes <strong>{lost_u40} %</strong> de episodios reales en UNIMAG y <strong>{lost_t40} %</strong> en TAYRONA.</div>
               </div>
             </div>""",
-            "¿Por qué no subir simplemente el umbral a cuarenta para ahorrar pila? Porque perderíamos más de la mitad de las alertas reales en UNIMAG y sesenta y cinco por ciento en TAYRONA. En cambio, filtrar en el chip cuesta seis coma cuatro microjulios: más de siete mil veces menos que transmitir.",
+            "Aquí está nuestra ventaja competitiva. Subir el umbral a cuarenta para ahorrar batería es un error: te hace perder más de la mitad de las alertas reales. En cambio, pensar dentro del chip ESP32-S3 cuesta seis coma cuatro microjulios: más de siete mil veces menos energía que encender el radio.",
         ),
         (
+            "dark",
             "Shark Capital",
-            "TRL · 15/20",
-            "Madurez tecnológica honesta: TRL 4 verificado → meta TRL 5",
+            "15 · TRL HONESTO",
+            "No vendemos humo: TRL 4 verificado, TRL 5 es la meta.",
             f"""
             <div class="trl-row">{trl_pills}</div>
-            <div class="grid2" style="margin-top:16px">
-              <div class="card-lg">
-                <h3>Verificado hoy (TRL 4)</h3>
-                <p>Laboratorio, datos oficiales SISAIRE, paridad Python/MATLAB R2026b, control FPIC verificado ×2 y 20/20 pruebas automáticas en verde.</p>
-              </div>
-              <div class="card-lg accent-soft">
-                <h3>Meta activa (TRL 5 → TRL 6)</h3>
-                <p>La prueba &gt; 97 % RH usa hoy un ensayo calibrado preliminar; no declaramos TRL 5 hasta medir con el nodo físico en campo. Desgaste térmico sigue en <code>null</code>.</p>
-              </div>
+            <div class="two-dark" style="margin-top:20px">
+              <div class="dark-card win-border"><h3>✓ Hoy verificado · TRL 4</h3><p>Laboratorio, SISAIRE real, paridad MATLAB/Python, FPIC ×2 y 20/20 pruebas automáticas en verde.</p></div>
+              <div class="dark-card amber-border"><h3>→ Meta activa · TRL 5 y 6</h3><p>Condensación &gt; 97 % RH usa hoy un ensayo calibrado preliminar; desgaste térmico permanece en <code>null</code> hasta medir campo real.</p></div>
             </div>""",
-            "Hoy declaramos con honestidad TRL cuatro verificado, no TRL cinco. Una simulación calibrada no reemplaza el campo real. Por eso nuestro hito TRL cinco exige instalar el sensor físico en una noche de condensación sobre noventa y siete por ciento, y el desgaste térmico sigue en por calcular.",
+            "Sharks, se los digo directo: hoy estamos en TRL cuatro verificado, no TRL cinco. Una simulación no reemplaza la lluvia real sobre el lente. Por eso su inversión va justo a cerrar esa brecha en campo y pasar con evidencia limpia a TRL cinco y seis.",
         ),
         (
+            "light",
             "Shark Ágora",
-            "Ciencia abierta · 16/20",
-            "Artículo IMRyD y ponencia en preparación",
-            f"""
-            <div class="grid2">
-              <div class="card-lg">
-                <h3>Plan de artículo científico (IMRyD)</h3>
-                <p><strong>Revistas objetivo:</strong> <em>HardwareX</em> (Elsevier) o <em>Sensors</em> (MDPI).</p>
-                <p><strong>Figuras principales:</strong> verificación cruzada <code>V3</code> y control adaptativo <code>C1</code> (300 DPI).</p>
-                <p><strong>Ponencia objetivo:</strong> <strong>IEEE LATINCOM / ColCom</strong> (2027-I).</p>
-              </div>
-              <div class="card-lg accent-soft">
-                <h3>Divulgación para todo público</h3>
-                <p><strong>Post de LinkedIn listo:</strong></p>
-                <p style="font-size:1.05rem;font-weight:700">«Un sensor que no grita en las noches húmedas.»</p>
-                <p>Cero ecuaciones, enfocado en gestores ambientales de Santa Marta.</p>
-              </div>
-            </div>""",
-            "Para llevar este trabajo fuera del aula ya tenemos el portafolio P4: el plan de artículo para Sensors o HardwareX con las figuras V3 y C1, la ponencia objetivo para IEEE LATINCOM o ColCom, y un post listo para LinkedIn en lenguaje cotidiano.",
-        ),
-        (
-            "Shark Ágora",
-            "Repositorio · 17/20",
-            "Código abierto, licencias y plan DOI en Zenodo",
+            "16 · ESCALA CIENTÍFICA",
+            "Del campus a revistas indexadas y congresos IEEE.",
             """
-            <div class="grid2">
-              <div class="kpi-box"><small>Repositorio público</small><strong style="font-size:1.05rem">github.com/LNieto-V/alisio-santa-marta</strong><span>Con licencias MIT (código) y CC BY 4.0 (docs)</span></div>
-              <div class="kpi-box"><small>Cita estándar</small><strong>CITATION.cff v1.2.0</strong><span>Listo para activar DOI en Zenodo el 22 dic</span></div>
-            </div>
-            <div class="card-lg" style="margin-top:14px">
-              <h3>Transparencia de IA y reproducibilidad</h3>
-              <p>Declaración auditable por versión en <code>p4_ciencia_abierta/declaracion_ia.md</code> (<code>v0.1.0 → v1.2.0</code>), Dossier P1 de 4 páginas, Tarjeta de Identidad y Manual de Usuario.</p>
+            <div class="three-cards">
+              <div class="step-big"><small>ARTÍCULO Q1/Q2</small><strong>HardwareX / Sensors</strong><p>Compensación en el borde + control FPIC con figuras <code>V3</code> y <code>C1</code>.</p></div>
+              <div class="step-big"><small>PONENCIA 2027-I</small><strong>IEEE LATINCOM / ColCom</strong><p>Resumen de 250 palabras listo (fechas por confirmar).</p></div>
+              <div class="step-big accent-c"><small>DIVULGACIÓN</small><strong>LinkedIn listo</strong><p><em>«Un sensor que no grita en las noches húmedas.»</em></p></div>
             </div>""",
-            "Todo es abierto y reproducible: el repositorio en GitHub tiene licencias MIT y Creative Commons, archivo CITATION versión uno punto dos punto cero listo para generar DOI en Zenodo el martes veintidós, y una declaración transparente de qué decidí yo y qué delegué a la IA.",
+            "Este proyecto no se queda guardado en una carpeta: ya tenemos el plan de artículo para HardwareX o Sensors, la ponencia objetivo para IEEE LATINCOM o ColCom, y una pieza de divulgación lista para LinkedIn en lenguaje sencillo.",
         ),
         (
+            "dark",
+            "Shark Ágora",
+            "17 · CIENCIA ABIERTA",
+            "Abierto, citable y auditable desde el primer día.",
+            """
+            <div class="open-grid">
+              <div class="dark-card"><h3>Repositorio público</h3><div class="mono-teal">github.com/LNieto-V/alisio-santa-marta</div><p>Licencias <strong>MIT</strong> (código) y <strong>CC BY 4.0</strong> (documentos y láminas).</p></div>
+              <div class="dark-card"><h3>Cita y DOI</h3><div class="mono-teal">CITATION.cff v1.2.0</div><p>Release listo para generar <strong>DOI permanente en Zenodo</strong> el 22 de diciembre.</p></div>
+            </div>
+            <div class="dark-card" style="margin-top:14px;text-align:center">
+              <strong>Declaración de IA auditable:</strong> qué decidí yo y qué delegué a la IA en cada versión (<code>v0.1.0 → v1.2.0</code>).
+            </div>""",
+            "Creemos en ciencia abierta de verdad: todo el código vive en GitHub bajo licencia MIT, los documentos bajo Creative Commons, CITATION versión uno punto dos punto cero listo para generar DOI en Zenodo el veintidós, y declaración transparente del uso de IA.",
+        ),
+        (
+            "dark",
             "Shark Épsilon",
-            "Riesgos · 18/20",
-            "Anticipamos a los demonios: qué puede fallar",
+            "18 · DUE DILIGENCE / DEMONIOS",
+            "Cuatro cosas que pueden fallar y cómo las atrapamos.",
             """
-            <div class="grid2">
-              <div class="kpi-box"><small>Riesgo 1 · Condensación &gt; 97 % RH</small><strong>Gotas sobre el lente</strong><span>Cómo lo sabríamos: error real en /campo-trl5/</span></div>
-              <div class="kpi-box"><small>Riesgo 2 · Calor costero</small><strong>Deriva térmica KiBaM</strong><span>Cómo lo sabríamos: voltaje cae antes de 3,30 V</span></div>
-              <div class="kpi-box"><small>Riesgo 3 · FPIC (6/7 en ±20 %)</small><strong>−20 % sol fijo + nubes</strong><span>Cómo lo sabríamos: T_max efectivo acotado a 64 min</span></div>
-              <div class="kpi-box"><small>Riesgo 4 · Cambio de aerosoles</small><strong>Deriva estacional ML</strong><span>Cómo lo sabríamos: monitoreo continuo Ridge-ARX</span></div>
+            <div class="risk-grid4">
+              <div class="rk"><span class="dot red"></span><strong>1 · Gotas &gt; 97 % RH</strong><p>Lente empañado.<br/><em>Detector:</em> error real en <code>/campo-trl5/</code>.</p></div>
+              <div class="rk"><span class="dot red"></span><strong>2 · Calor costero</strong><p>Deriva térmica KiBaM.<br/><em>Detector:</em> caída antes de 3,30 V.</p></div>
+              <div class="rk"><span class="dot amber"></span><strong>3 · FPIC (6/7 en ±20 %)</strong><p>−20 % sol fijo + nubes.<br/><em>Detector:</em> T_max efectivo en 64 min.</p></div>
+              <div class="rk"><span class="dot amber"></span><strong>4 · Cambio de polvo</strong><p>Deriva estacional.<br/><em>Detector:</em> monitoreo Ridge-ARX.</p></div>
             </div>""",
-            "Anticipando a los demonios, estos son cuatro riesgos reales: gotas sobre el lente sobre noventa y siete por ciento, calor sobre la batería, caída solar extrema donde FPIC llega a seis de siete escenarios, y cambio estacional del polvo. Para todos ya definimos cómo detectarlos.",
+            "Anticipando las preguntas más duras: si hay gotas sobre noventa y siete por ciento, lo veremos en campo-trl5; si el calor afecta la batería, caerá el voltaje antes de lo previsto; si falta sol extremo, FPIC topa en seis de siete casos; y si cambia el polvo, Ridge-ARX nos avisa.",
         ),
         (
+            "dark",
             "Todos",
-            "El Council · 19/20",
-            "Qué gana cada Shark si invierte en Alisio",
+            "19 · POR QUÉ ESTE COUNCIL",
+            "Qué se lleva cada Shark si entra al trato hoy.",
             """
-            <div class="council-grid">
-              <div class="c-item"><strong>Shark Faro:</strong> una regla clara y verificada para que el campus no apague su red ni alarme en vano.</div>
-              <div class="c-item"><strong>Shark Axioma:</strong> modelo híbrido con supuestos explícitos, registro M0 y hoja de ruta limpia v0 → v3.</div>
-              <div class="c-item"><strong>Shark Épsilon:</strong> verificación ×2 en MATLAB/Python, FPIC |Δλ| ≤ 4,9e-10 y riesgos declarados.</div>
-              <div class="c-item"><strong>Shark Capital:</strong> ahorro energético de 7 738×, PWA funcional y ruta concreta hacia TRL 5/6.</div>
-              <div class="c-item"><strong>Shark Ágora:</strong> ciencia abierta real con MIT, CC BY 4.0, artículo IMRyD y DOI en Zenodo.</div>
+            <div class="council-rows">
+              <div><span class="sk">FARO</span>Una decisión clara y honesta para que el campus no apague su red ni alarme en vano.</div>
+              <div><span class="sk">AXIOMA</span>Modelo híbrido trazable, supuestos S1–S6 y hoja de ruta limpia v0 → v3.</div>
+              <div><span class="sk">ÉPSILON</span>Paridad MATLAB/Python, FPIC |Δλ| ≤ 4,9e-10 y límites sin maquillar.</div>
+              <div><span class="sk">CAPITAL</span>Eficiencia 7 738×, PWA funcional en línea y ruta real a TRL 5/6.</div>
+              <div><span class="sk">ÁGORA</span>Ciencia abierta MIT/CC BY, artículo IMRyD y DOI en Zenodo.</div>
             </div>""",
-            "Cada Shark gana algo concreto: el Faro tiene una decisión simple para el campus; Axioma, ecuaciones limpias; Épsilon, pruebas dobles sin maquillar límites; Capital, eficiencia energética brutal y producto real; y Ágora, ciencia abierta lista para publicar y citar.",
+            "Cada uno de ustedes gana algo real: Faro protege al equipo del campus; Axioma recibe física trazable; Épsilon ve pruebas dobles y límites claros; Capital respalda una ventaja energética de siete mil veces; y Ágora impulsa ciencia abierta lista para publicar.",
         ),
         (
+            "deal",
             "Shark Faro",
-            "Cierre · 20/20",
-            "Decisión solicitada hoy",
-            """
-            <div class="ask-banner">
-              <div class="ask-main">40 HMP por el 12 % del Roadmap de Alisio</div>
-              <div class="ask-sub">Meta: confirmar TRL 5 con el nodo físico en condensación real (&gt; 97 % RH) y activar la Sombra Digital (TRL 6)</div>
+            "20 · ¿QUIÉN ENTRA?",
+            "No dejemos que la niebla apague Santa Marta.",
+            f"""
+            <div class="deal-card big">
+              <div class="brand-inline"><img src="{img_logo}" alt="Logo" /><span>ALISIO · v1.2.0</span></div>
+              <div class="deal-numbers">
+                <div class="deal-val"><span class="gold">40</span><small>HMP</small></div>
+                <div class="deal-div">por el</div>
+                <div class="deal-val"><span class="teal">12%</span><small>de mi Roadmap</small></div>
+              </div>
+              <div class="deal-rate">Due diligence verificable el <strong>martes 22 de diciembre</strong> · 20/20 pruebas · PWA · DOI Zenodo</div>
             </div>
-            <div class="grid2" style="margin-top:16px">
-              <div class="card-lg"><h3>Lo que verifican el 22 de diciembre</h3><p><code>brisa-v1.2</code>, lámina <code>C1</code>, 20/20 pruebas en verde, Reporte V1, PWA en línea y DOI en Zenodo.</p></div>
-              <div class="card-lg accent-soft"><h3>Gracias · Turno 12 · Tanque B</h3><p>Listo para sus preguntas con evidencia en pantalla.</p></div>
-            </div>""",
-            "Cerrando: pido cuarenta Horas-Mentor PROTOPIA por el doce por ciento de mi Roadmap para llevar Alisio de TRL cuatro verificado a TRL cinco y seis en campo real. Todo lo prometido se audita el martes veintidós. Muchas gracias, quedo listo para sus preguntas.",
+            <div class="cta-line">Turno 12 · Tanque B · <strong>¿Quién invierte en Alisio?</strong></div>""",
+            "Sharks, cierro con la misma claridad con la que empecé: pido cuarenta Horas-Mentor PROTOPIA por el doce por ciento de mi Roadmap para validar Alisio en campo real y proteger el aire de Santa Marta sin falsas alarmas ni apagones. ¿Quién entra conmigo?",
         ),
     ]
 
-    assert len(slides_spec) == 20, f"Deben ser 20 láminas, hay {len(slides_spec)}"
+    assert len(slides_spec) == 20
 
     slides_html = []
     md_lines = [
-        "# Guion Pecha-Kucha 20×20 · Feria Shark Tank PROTOPIA (`E16 · Alisio v1.2.0`)",
+        "# Guion Pecha-Kucha 20×20 · Shark Tank PROTOPIA (`E16 · Alisio v1.2.0`)",
         "",
-        "> **Duración exacta:** `6:40` minutos (`20` láminas × `20` segundos) · **Turno:** 12 · **Tanque:** B (`10:06–10:16`, sáb 19 dic 2026)  ",
-        "> **Presentación visual:** [Presentacion_PechaKucha_20x20_Alisio_E16.html](file:///home/tensei/ms_maestria/p4_ciencia_abierta/pitch_20x20/Presentacion_PechaKucha_20x20_Alisio_E16.html) · **Pedido:** `40 HMP` por el `12 %` del Roadmap (`3.33 HMP / 1 %`).",
+        "> **Duración:** `6:40` min (`20` láminas × `20` s) · **Turno:** 12 · **Tanque:** B (`10:06–10:16`, sáb 19 dic 2026)  ",
+        "> **Presentación:** [Presentacion_PechaKucha_20x20_Alisio_E16.html](file:///home/tensei/ms_maestria/p4_ciencia_abierta/pitch_20x20/Presentacion_PechaKucha_20x20_Alisio_E16.html) · **Oferta:** `40 HMP` por el `12 %` (`3.33 HMP / 1 %`).",
         "",
-        "| # | Tiempo | Shark | Título | Guion hablado (~45–55 palabras) |",
+        "| # | Tiempo | Shark | Titular | Guion hablado (20 s) |",
         "|---:|---|---|---|---|",
     ]
 
-    for idx, (shark, badge, title, body, note) in enumerate(slides_spec, start=1):
+    for idx, (theme, shark, badge, title, body, note) in enumerate(slides_spec, start=1):
         t_range = _fmt_time((idx - 1) * 20)
         act = " active" if idx == 1 else ""
         slides_html.append(
             f"""
-            <section class="slide{act}" data-note="{_e(note)}" data-range="{t_range}" data-shark="{_e(shark)}">
+            <section class="slide {theme}{act}" data-note="{_e(note)}" data-range="{t_range}" data-shark="{_e(shark)}">
               <div class="slide-top">
-                <span class="eyebrow">{_e(badge)}</span>
-                <span class="shark-chip">{_e(shark)} · {t_range}</span>
+                <span class="badge-top">{_e(badge)}</span>
+                <span class="shark-pill">{_e(shark)} · {t_range}</span>
               </div>
               <h2>{_e(title)}</h2>
               <div class="slide-body">{body}</div>
@@ -443,140 +460,239 @@ def build_pechakucha() -> None:
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1" />
-<title>Pecha-Kucha 20×20 · Alisio v1.2.0 (E16)</title>
+<title>Shark Tank 20×20 · Alisio v1.2.0 (E16)</title>
 <style>
   :root {{
-    --bg: #FAF8F4; --surface: #FFFFFF; --surface-2: #F1ECE3; --ink: #132A2E;
-    --muted: #4D6266; --accent: #146C78; --coral: #C85A3A; --ochre: #C28B2C;
-    --line: #DFD8CC; --good: #166534; --bad: #B91C1C;
+    --stage: #0B1C20; --stage-2: #123138; --bg: #FAF8F4; --surface: #FFFFFF;
+    --ink: #132A2E; --muted: #4D6266; --teal: #2BB5C0; --teal-dk: #146C78;
+    --gold: #F2B84B; --coral: #E06B4B; --line: #DFD8CC; --good: #22C55E;
   }}
   * {{ box-sizing: border-box; }}
   body {{
     margin: 0; font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
-    background: #102024; color: var(--ink); min-height: 100vh;
+    background: #061013; color: #fff; min-height: 100vh;
     display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 12px;
   }}
   .toolbar {{
     width: 100%; max-width: 1120px; display: flex; flex-wrap: wrap; gap: 8px;
-    align-items: center; justify-content: space-between; margin-bottom: 8px; color: #E6F0F2;
+    align-items: center; justify-content: space-between; margin-bottom: 8px; color: #CBD9DC;
   }}
-  .toolbar .grp {{ display: flex; gap: 8px; align-items: center; flex-wrap: wrap; font-size: 0.9rem; }}
+  .toolbar .grp {{ display: flex; gap: 8px; align-items: center; flex-wrap: wrap; font-size: 0.88rem; }}
   button {{
-    border: 1px solid rgba(255,255,255,0.22); background: rgba(255,255,255,0.1);
-    color: #fff; padding: 6px 12px; border-radius: 999px; cursor: pointer; font-weight: 600; font-size: 0.84rem;
+    border: 1px solid rgba(255,255,255,0.2); background: rgba(255,255,255,0.08);
+    color: #fff; padding: 6px 12px; border-radius: 999px; cursor: pointer; font-weight: 700; font-size: 0.82rem;
   }}
-  button:hover {{ background: var(--accent); border-color: var(--accent); }}
+  button:hover {{ background: var(--teal-dk); border-color: var(--teal); }}
   .deck {{
-    width: 100%; max-width: 1120px; aspect-ratio: 16 / 9; background: var(--bg);
-    border-radius: 16px; box-shadow: 0 22px 60px rgba(0,0,0,0.45); overflow: hidden;
-    position: relative; display: flex; flex-direction: column;
+    width: 100%; max-width: 1120px; aspect-ratio: 16 / 9;
+    border-radius: 16px; box-shadow: 0 24px 70px rgba(0,0,0,0.65); overflow: hidden;
+    position: relative; background: var(--stage);
   }}
   .slide {{
-    display: none; width: 100%; height: 100%; padding: 28px 42px 34px;
+    display: none; width: 100%; height: 100%; padding: 30px 46px 34px;
     flex-direction: column; justify-content: flex-start;
   }}
   .slide.active {{ display: flex; }}
-  .slide-top {{ display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }}
-  .eyebrow {{ font-size: 0.78rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; color: var(--accent); }}
-  .shark-chip {{
-    font-size: 0.76rem; font-weight: 700; color: var(--ink); background: var(--surface-2);
-    border: 1px solid var(--line); border-radius: 999px; padding: 3px 10px;
+  .slide.dark {{ background: radial-gradient(circle at 85% 15%, #163E47 0%, #0B1C20 62%); color: #F5F9FA; }}
+  .slide.deal {{ background: radial-gradient(circle at 50% 0%, #194A54 0%, #081518 70%); color: #FFFFFF; }}
+  .slide.light {{ background: var(--bg); color: var(--ink); }}
+
+  .slide-top {{ display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }}
+  .badge-top {{
+    font-size: 0.78rem; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: var(--gold);
   }}
-  h1 {{ font-size: 2.35rem; margin: 0; line-height: 1.08; }}
-  .thin {{ font-weight: 400; color: var(--muted); }}
-  h2 {{ font-size: 1.62rem; margin: 0 0 14px; line-height: 1.15; color: var(--ink); }}
-  h3 {{ font-size: 1.02rem; margin: 0 0 8px; color: var(--accent); }}
+  .slide.light .badge-top {{ color: var(--teal-dk); }}
+  .shark-pill {{
+    font-size: 0.76rem; font-weight: 700; padding: 4px 12px; border-radius: 999px;
+    background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); color: #E8F3F5;
+  }}
+  .slide.light .shark-pill {{ background: #ECE6DC; border-color: var(--line); color: var(--ink); }}
+
+  h2 {{ font-size: 2.05rem; margin: 0 0 18px; line-height: 1.12; letter-spacing: -0.02em; max-width: 960px; }}
+  .slide.light h2 {{ font-size: 1.72rem; margin-bottom: 14px; }}
   .slide-body {{ flex: 1; display: flex; flex-direction: column; justify-content: center; }}
-  p, li {{ font-size: 0.94rem; line-height: 1.44; margin: 0 0 7px; }}
-  .cover-grid {{ display: grid; grid-template-columns: 1.25fr 0.95fr; gap: 24px; align-items: center; }}
-  .brand-row {{ display: flex; gap: 14px; align-items: center; margin: 12px 0; }}
-  .logo-big {{ width: 58px; height: 58px; border-radius: 12px; }}
-  .sub {{ color: var(--muted); font-size: 1rem; margin: 4px 0 0; }}
-  .hero-copy {{ font-size: 1.06rem; margin: 14px 0; }}
-  .pill {{
-    display: inline-block; background: var(--surface-2); border: 1px solid var(--line);
-    padding: 4px 12px; border-radius: 999px; font-size: 0.78rem; font-weight: 700; color: var(--accent);
+
+  .cover-split {{ display: grid; grid-template-columns: 1.2fr 0.95fr; gap: 28px; align-items: center; }}
+  .brand-lockup {{ display: flex; align-items: center; gap: 14px; margin-bottom: 16px; }}
+  .brand-lockup img {{ width: 62px; height: 62px; border-radius: 14px; background: #fff; padding: 2px; }}
+  .brand-kicker {{ font-size: 0.72rem; letter-spacing: 0.1em; color: var(--gold); font-weight: 800; }}
+  .brand-title {{ font-size: 2.2rem; font-weight: 800; line-height: 1.05; }}
+  .brand-title span {{ font-weight: 400; color: #9BB8BE; font-size: 1.4rem; }}
+  .hero-line {{ font-size: 1.24rem; line-height: 1.45; color: #D9E8EB; margin: 0 0 18px; }}
+  .hero-frame img {{ width: 100%; border-radius: 14px; border: 1px solid rgba(255,255,255,0.18); display: block; }}
+  .tag-strip {{ display: flex; flex-wrap: wrap; gap: 8px; }}
+  .tag-strip span {{
+    background: rgba(255,255,255,0.09); border: 1px solid rgba(255,255,255,0.18);
+    padding: 5px 12px; border-radius: 999px; font-size: 0.82rem;
   }}
-  .meta-bar {{ display: flex; flex-wrap: wrap; gap: 12px; font-size: 0.84rem; color: var(--muted); margin-top: 10px; }}
-  .media-card img {{ width: 100%; border-radius: 12px; border: 1px solid var(--line); display: block; }}
-  .grid2 {{ display: grid; grid-template-columns: 1fr 1fr; gap: 14px; align-items: center; }}
-  .grid3 {{ display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }}
-  .card-lg {{ background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; }}
-  .accent-soft {{ background: var(--surface-2); }}
-  .quote-box {{
-    background: var(--surface); border: 1px solid var(--line); border-left: 5px solid var(--accent);
-    padding: 18px 22px; border-radius: 10px; font-size: 1.15rem; margin-bottom: 18px; font-weight: 500;
+  .tag-strip span.gold {{ border-color: var(--gold); color: var(--gold); font-weight: 700; }}
+
+  .big-stat-row {{ display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-bottom: 18px; }}
+  .big-stat {{
+    background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.14);
+    border-radius: 14px; padding: 20px; text-align: center;
   }}
-  .ask-banner {{
-    background: linear-gradient(125deg, #132A2E 0%, #146C78 100%); color: #fff;
-    padding: 22px 26px; border-radius: 14px; text-align: center;
+  .big-stat.left {{ text-align: left; }}
+  .num {{ font-size: 3.1rem; font-weight: 900; line-height: 1.02; letter-spacing: -0.03em; }}
+  .num.coral {{ color: var(--coral); }} .num.gold {{ color: var(--gold); }} .num.teal {{ color: var(--teal); }}
+  .lbl {{ font-size: 0.92rem; color: #C5D7DB; margin-top: 6px; }}
+  .big-hero-num {{ text-align: center; margin-bottom: 24px; }}
+  .num-mega {{ font-size: 5rem; font-weight: 900; line-height: 1; letter-spacing: -0.04em; }}
+  .mega-sub {{ font-size: 1.15rem; color: #CBE0E4; margin-top: 8px; }}
+
+  .deal-card {{
+    background: rgba(255,255,255,0.06); border: 2px solid var(--gold);
+    border-radius: 18px; padding: 28px 34px; text-align: center;
+    box-shadow: 0 0 50px rgba(242,184,75,0.12);
   }}
-  .ask-main {{ font-size: 2rem; font-weight: 800; }}
-  .ask-sub {{ font-size: 0.96rem; opacity: 0.92; margin-top: 6px; }}
-  .kpi-box {{
-    background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 13px 15px;
-    display: flex; flex-direction: column; gap: 3px;
+  .deal-card.big {{ padding: 34px 36px; }}
+  .deal-eyebrow {{ font-size: 0.78rem; letter-spacing: 0.14em; color: var(--gold); font-weight: 800; margin-bottom: 10px; }}
+  .deal-numbers {{ display: flex; align-items: center; justify-content: center; gap: 36px; margin: 6px 0 12px; }}
+  .deal-val {{ display: flex; flex-direction: column; align-items: center; }}
+  .deal-val span {{ font-size: 4.4rem; font-weight: 900; line-height: 1; }}
+  .deal-val span.gold {{ color: var(--gold); }} .deal-val span.teal {{ color: var(--teal); }}
+  .deal-val small {{ font-size: 0.98rem; color: #D4E4E8; margin-top: 6px; font-weight: 600; }}
+  .deal-div {{ font-size: 1.8rem; color: #90AEB5; font-weight: 700; }}
+  .deal-rate {{ font-size: 1rem; color: #E2EEF0; }}
+  .deal-uses {{ display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 16px; }}
+  .deal-uses div {{
+    background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.14);
+    border-radius: 10px; padding: 12px 14px; font-size: 0.88rem; text-align: center;
   }}
-  .kpi-box small {{ font-size: 0.72rem; color: var(--muted); font-weight: 700; text-transform: uppercase; }}
-  .kpi-box strong {{ font-size: 1.24rem; color: var(--ink); }}
-  .kpi-box span {{ font-size: 0.82rem; color: var(--muted); }}
-  .hi-box {{ border-color: var(--accent); background: #EDF6F7; }}
-  .split-fig {{ display: grid; grid-template-columns: 1.48fr 0.72fr; gap: 14px; align-items: center; }}
-  .fig-wrap {{ background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 6px; }}
-  .fig-wrap img {{ width: 100%; max-height: 365px; object-fit: contain; display: block; margin: 0 auto; }}
-  .cap {{ font-size: 0.72rem; color: var(--muted); text-align: center; margin-top: 4px; }}
-  .side-stack {{ display: flex; flex-direction: column; gap: 10px; }}
-  .tbl {{ width: 100%; border-collapse: collapse; font-size: 0.84rem; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }}
-  .tbl.compact th, .tbl.compact td {{ padding: 7px 10px; font-size: 0.82rem; }}
-  .tbl th, .tbl td {{ padding: 9px 11px; border-bottom: 1px solid var(--line); text-align: left; }}
-  .tbl th {{ background: var(--surface-2); font-size: 0.76rem; color: var(--muted); }}
-  .pill-row {{ display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; justify-content: center; }}
-  .pill-row span {{
-    background: #EDF6F7; color: var(--accent); border: 1px solid var(--accent);
-    padding: 4px 12px; border-radius: 999px; font-size: 0.8rem; font-weight: 700;
+  .brand-inline {{ display: inline-flex; align-items: center; gap: 10px; font-weight: 800; letter-spacing: 0.1em; color: var(--gold); margin-bottom: 8px; }}
+  .brand-inline img {{ width: 32px; height: 32px; border-radius: 8px; }}
+  .cta-line {{ text-align: center; font-size: 1.3rem; margin-top: 20px; color: #E5F1F3; }}
+
+  .dark-card {{
+    background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.16);
+    border-radius: 12px; padding: 14px 18px; font-size: 0.96rem; line-height: 1.48;
   }}
-  .road-grid {{ display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; }}
-  .road-card {{
-    background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 14px 12px;
-    display: flex; flex-direction: column; gap: 4px; text-align: center;
+  .dark-card h3 {{ margin: 0 0 6px; font-size: 1.04rem; color: var(--gold); }}
+  .dark-card p {{ margin: 0; color: #DCE9EC; }}
+  .dark-card.bad-border {{ border-left: 5px solid var(--coral); }}
+  .dark-card.win-border {{ border-left: 5px solid var(--good); }}
+  .dark-card.amber-border {{ border-left: 5px solid var(--gold); }}
+  .two-dark {{ display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }}
+  .open-grid {{ display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }}
+  .mono-teal {{ font-family: monospace; font-size: 1.05rem; font-weight: 700; color: var(--teal); margin: 4px 0 8px; word-break: break-all; }}
+
+  .split-ev {{ display: grid; grid-template-columns: 1.48fr 0.72fr; gap: 16px; align-items: center; }}
+  .dual-fig {{ display: grid; grid-template-columns: 1fr 1fr; gap: 14px; align-items: center; }}
+  .fig-frame {{ background: #FFFFFF; border: 1px solid var(--line); border-radius: 12px; padding: 6px; }}
+  .fig-frame img {{ width: 100%; max-height: 365px; object-fit: contain; display: block; margin: 0 auto; }}
+  .cap {{ font-size: 0.74rem; color: var(--muted); text-align: center; margin-top: 4px; font-weight: 600; }}
+  .ev-stack {{ display: flex; flex-direction: column; gap: 10px; }}
+  .step-card {{
+    display: flex; align-items: center; gap: 12px; background: #fff; border: 1px solid var(--line);
+    border-radius: 10px; padding: 10px 12px;
   }}
-  .road-card.done {{ background: #E3F2F4; border-color: var(--accent); }}
-  .road-card.now {{ background: var(--accent); color: #fff; border-color: var(--accent); }}
-  .road-card.now small, .road-card.now span {{ color: rgba(255,255,255,0.9); }}
-  .road-card.next {{ border-style: dashed; border-color: var(--ochre); }}
-  .road-card small {{ font-size: 0.72rem; color: var(--muted); font-weight: 700; }}
-  .road-card span {{ font-size: 0.78rem; color: var(--muted); }}
-  .council-grid {{ display: flex; flex-direction: column; gap: 10px; }}
-  .c-item {{
-    background: var(--surface); border: 1px solid var(--line); border-left: 5px solid var(--accent);
-    border-radius: 10px; padding: 11px 16px; font-size: 0.98rem;
+  .step-card span {{
+    width: 28px; height: 28px; border-radius: 50%; background: var(--teal-dk); color: #fff;
+    display: grid; place-items: center; font-weight: 800; flex-shrink: 0;
+  }}
+  .step-card small {{ display: block; color: var(--muted); font-size: 0.78rem; }}
+  .metric-pill {{
+    background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px;
+    display: flex; flex-direction: column; gap: 2px;
+  }}
+  .metric-pill small {{ font-size: 0.72rem; text-transform: uppercase; color: var(--muted); font-weight: 700; }}
+  .metric-pill strong {{ font-size: 1.25rem; color: var(--ink); }}
+  .metric-pill.win-p {{ border-left: 5px solid var(--teal-dk); background: #EDF7F8; }}
+  .metric-pill.bad-p {{ border-left: 5px solid var(--coral); background: #FDF2EE; }}
+  .chip-bar {{ display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 12px; }}
+  .chip-bar span {{
+    background: #fff; border: 1px solid var(--line); padding: 6px 14px; border-radius: 999px;
+    font-size: 0.84rem; font-weight: 600; color: var(--ink);
+  }}
+  .chip-bar span.coral-c {{ border-color: var(--coral); color: #9F3E23; }}
+
+  .risk-grid6 {{ display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }}
+  .risk-grid4 {{ display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }}
+  .rk {{
+    background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.14);
+    border-radius: 12px; padding: 14px 16px; position: relative;
+  }}
+  .rk p {{ margin: 6px 0 0; font-size: 0.86rem; color: #C6D8DC; }}
+  .dot {{ display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; }}
+  .dot.red {{ background: #EF4444; }} .dot.amber {{ background: var(--gold); }} .dot.green {{ background: var(--good); }}
+
+  .code-pills {{ display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }}
+  .code-pills div {{
+    background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.16);
+    border-radius: 10px; padding: 12px; text-align: center;
+  }}
+  .code-pills strong {{ display: block; color: var(--gold); font-size: 0.86rem; margin-bottom: 4px; }}
+  .code-pills span {{ font-size: 0.78rem; color: #DCE9EC; }}
+  .road-track {{ display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; }}
+  .rnode {{
+    background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.16);
+    border-radius: 12px; padding: 18px 12px; text-align: center; display: flex; flex-direction: column; gap: 6px;
+  }}
+  .rnode.done {{ border-color: var(--teal); background: rgba(43,181,192,0.14); }}
+  .rnode.now {{ border: 2px solid var(--gold); background: rgba(242,184,75,0.16); }}
+  .rnode.next {{ border-style: dashed; border-color: var(--gold); }}
+  .rnode small {{ font-size: 0.72rem; color: var(--gold); font-weight: 800; }}
+  .rnode strong {{ font-size: 1.12rem; }}
+  .rnode span {{ font-size: 0.82rem; color: #C5D7DB; }}
+
+  .pwa-hero {{ text-align: center; }}
+  .pwa-url {{
+    display: inline-block; font-family: monospace; font-size: 1.38rem; font-weight: 800;
+    color: var(--teal); background: rgba(43,181,192,0.12); border: 1px solid var(--teal);
+    padding: 10px 24px; border-radius: 999px; margin-bottom: 18px;
+  }}
+  .pwa-grid {{ display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }}
+  .pwa-grid div {{
+    background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.16);
+    border-radius: 12px; padding: 16px 12px; display: flex; flex-direction: column; gap: 6px;
+  }}
+  .pwa-grid strong {{ color: var(--gold); font-size: 0.96rem; }}
+  .pwa-grid span {{ font-size: 0.84rem; color: #D4E4E8; }}
+  .three-cards {{ display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }}
+  .step-big {{
+    background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 22px 18px;
+    display: flex; flex-direction: column; gap: 8px;
+  }}
+  .step-big.accent-c {{ border-top: 5px solid var(--teal-dk); background: #EDF7F8; }}
+  .step-big small {{ font-size: 0.74rem; color: var(--teal-dk); font-weight: 800; letter-spacing: 0.08em; }}
+  .step-big strong {{ font-size: 1.25rem; color: var(--ink); }}
+  .step-big p {{ margin: 0; font-size: 0.9rem; color: var(--muted); }}
+
+  .council-rows {{ display: flex; flex-direction: column; gap: 10px; }}
+  .council-rows div {{
+    background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.15);
+    border-radius: 10px; padding: 12px 18px; font-size: 1rem; display: flex; align-items: center; gap: 14px;
+  }}
+  .sk {{
+    min-width: 92px; text-align: center; background: var(--gold); color: #0B1C20;
+    font-weight: 900; font-size: 0.78rem; padding: 4px 10px; border-radius: 999px; letter-spacing: 0.06em;
   }}
   .trl-row {{ display: grid; grid-template-columns: repeat(9, 1fr); gap: 8px; }}
   .trl-box {{
-    text-align: center; padding: 12px 0; border-radius: 10px; border: 1px solid var(--line);
-    background: var(--surface); font-weight: 800; font-size: 1.05rem; color: var(--muted);
+    text-align: center; padding: 14px 0; border-radius: 10px; border: 1px solid rgba(255,255,255,0.18);
+    background: rgba(255,255,255,0.05); font-weight: 800; font-size: 1.15rem; color: #7E9AA1;
   }}
-  .trl-box.done {{ background: #E3F2F4; color: var(--accent); border-color: var(--accent); }}
-  .trl-box.now {{ background: var(--accent); color: #fff; border-color: var(--accent); }}
-  .trl-box.next {{ border-style: dashed; border-color: var(--ochre); color: var(--ochre); }}
-  .good {{ color: var(--good); }} .bad {{ color: var(--bad); }}
-  .clean-list {{ padding-left: 18px; margin: 0; }}
-  .mono-big {{ font-family: monospace; font-size: 1.02rem; font-weight: 700; color: var(--accent); word-break: break-all; }}
-  code {{ font-family: monospace; font-size: 0.88em; color: var(--accent); }}
-  .progress {{ height: 6px; background: var(--line); width: 100%; position: absolute; bottom: 0; left: 0; }}
-  .progress > div {{ height: 100%; background: var(--accent); transition: width 0.2s linear; }}
-  .slide-timer {{ height: 4px; background: rgba(200,90,58,0.18); width: 100%; position: absolute; top: 0; left: 0; }}
+  .trl-box.done {{ background: rgba(43,181,192,0.22); color: #fff; border-color: var(--teal); }}
+  .trl-box.now {{ background: var(--gold); color: #0B1C20; border-color: var(--gold); }}
+  .trl-box.next {{ border-style: dashed; border-color: var(--teal); color: var(--teal); }}
+
+  code {{ font-family: monospace; color: var(--teal); font-size: 0.9em; }}
+  .slide.light code {{ color: var(--teal-dk); }}
+  .progress {{ height: 6px; background: rgba(255,255,255,0.12); width: 100%; position: absolute; bottom: 0; left: 0; }}
+  .progress > div {{ height: 100%; background: var(--gold); transition: width 0.2s linear; }}
+  .slide-timer {{ height: 4px; background: rgba(224,107,75,0.2); width: 100%; position: absolute; top: 0; left: 0; }}
   .slide-timer > div {{ height: 100%; background: var(--coral); width: 0%; }}
   .notes-panel {{
-    width: 100%; max-width: 1120px; margin-top: 8px; background: rgba(255,255,255,0.09);
-    color: #F4F7F8; padding: 11px 16px; border-radius: 12px; font-size: 0.92rem; line-height: 1.44;
+    width: 100%; max-width: 1120px; margin-top: 8px; background: #0E2328;
+    border: 1px solid rgba(255,255,255,0.12); color: #E8F3F5; padding: 11px 16px;
+    border-radius: 12px; font-size: 0.92rem; line-height: 1.44;
   }}
   @media print {{
     @page {{ size: 13.33in 7.5in; margin: 0; }}
     body {{ background: #fff; padding: 0; display: block; }}
     .toolbar, .notes-panel, .progress, .slide-timer {{ display: none !important; }}
     .deck {{ max-width: none; aspect-ratio: auto; box-shadow: none; border-radius: 0; }}
-    .slide {{ display: flex !important; page-break-after: always; height: 7.5in; }}
+    .slide {{ display: flex !important; page-break-after: always; height: 7.5in; -webkit-print-color-adjust: exact; print-color-adjust: exact; }}
     .slide:last-of-type {{ page-break-after: auto; }}
   }}
 </style>
@@ -584,7 +700,7 @@ def build_pechakucha() -> None:
 <body>
   <div class="toolbar">
     <div class="grp">
-      <strong>Pecha-Kucha 20×20 · Alisio v1.2.0</strong>
+      <strong>Shark Tank 20×20 · Alisio v1.2.0</strong>
       <span id="slide_idx">1 / 20</span>
       <span id="range_lbl">0:00–0:20</span>
       <span id="timer_lbl">20s</span>
