@@ -111,7 +111,7 @@ def build_pechakucha() -> None:
               </div>
               <div class="hero-frame"><img src="{img_hero}" alt="Bahía de Santa Marta" /></div>
             </div>""",
-            "Buenos días, Sharks. Imaginen una estación solar cuidando el aire de Santa Marta. A las dos de la madrugada el aire está limpio, pero la humedad supera el 85 %. El sensor se confunde con la niebla, grita falsas alarmas y vacía su batería. Soy Luis Mateo Nieto y esto es Alisio.",
+            "¿Cuántas veces le harían caso a una alarma de humo… que grita cuando no hay humo? Eso pasa cada madrugada en Santa Marta: la humedad del mar engaña a los sensores de aire, dispara cientos de alertas falsas y apaga la batería. Soy Luis Mateo Nieto, y hoy les traigo Alisio.",
         ),
         (
             "dark",
