@@ -106,6 +106,9 @@ def simulate_node(
     control_mode = str(getattr(mv, "control_mode", "raw_y"))
     use_bms = bool(getattr(mv, "use_bms", True))
     use_lora_events = bool(getattr(mv, "use_lora_events", True))
+    adaptive_period = bool(getattr(mv, "adaptive_period", False))
+    last_day_idx = -1
+    t_period_cur = float(p.get("T_star_min", 45.0))
 
     Qmax = float(p["Q_max"])
     Vmin = float(p["V_min"])
@@ -116,7 +119,7 @@ def simulate_node(
     V_high = float(p["V_high"])
 
     def eval_step_inputs(C_val: float, q1_val: float, q2_val: float, rh_val: float, g_val: float,
-                         al_state: float, bms_state: float):
+                         al_state: float, bms_state: float, t_per_min: float):
         g_rh = _compute_g_rh(rh_val, p, mode=opt_mode)
         y_opt = g_rh * max(C_val, 0.0)
         soc = min(max((q1_val + q2_val) / Qmax, 0.0), 1.0)
@@ -157,15 +160,34 @@ def simulate_node(
                 if control_mode == "corrected"
                 else 0.0
             )
-            I_load = float(p["I_base"]) + i_inf + (float(p["I_tx"]) if al_next > 0.5 else 0.0)
+            i_periodic = (
+                float(p["I_tx"]) * (float(p.get("t_act_min", 5.0)) / max(t_per_min, 1e-6))
+                if adaptive_period
+                else 0.0
+            )
+            I_load = float(p["I_base"]) + i_inf + i_periodic + (float(p["I_tx"]) if al_next > 0.5 else 0.0)
         else:
             I_load = float(p["I_sleep"])
 
         return g_rh, y_opt, sig, soc, V_bat, al_next, bms_next, I_harv, I_load
 
     for i in range(n_steps + 1):
+        if adaptive_period:
+            day_idx = int(t_fine[i] // 24.0)
+            if day_idx != last_day_idx:
+                last_day_idx = day_idx
+                q_tot_cur = q1 + q2
+                q_star_cur = float(p.get("soc_star", 0.65)) * Qmax
+                t_star_v = float(p.get("T_star_min", 45.0))
+                k_t_v = float(p.get("K_T_fpic", 20.0))
+                n_fpic_v = float(p.get("N_fpic", 3.0))
+                t_min_v = float(p.get("T_min_min", 10.0))
+                t_max_v = float(p.get("T_max_min", 120.0))
+                t_hat_v = min(max(t_star_v - k_t_v * (q_tot_cur - q_star_cur), t_min_v), t_max_v)
+                t_period_cur = min(max((t_hat_v + n_fpic_v * t_star_v) / (n_fpic_v + 1.0), t_min_v), t_max_v)
+
         g_rh, y_opt, sig, soc, V_bat, alerta, bms_on, I_harv, I_load = eval_step_inputs(
-            C, q1, q2, rh_fine[i], g_fine[i], alerta, bms_on
+            C, q1, q2, rh_fine[i], g_fine[i], alerta, bms_on, t_period_cur
         )
         out_C[i] = C
         out_y[i] = y_opt

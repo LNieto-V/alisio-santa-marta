@@ -1,5 +1,5 @@
 {
-  "fecha": "2026-12-15",
+  "fecha": "2026-12-18",
   "equipo": "Linux · Python 3.12 (NumPy RK4) + ESP32-S3 HIL",
   "versiones": {
     "brisa-v0": {
@@ -13,10 +13,10 @@
         "def": "Error RK4 vs C*, MAE vs Simulink y sesgo de señal de alerta con RH>=85%"
       },
       "tiempo": {
-        "t50_ms": 45.917,
-        "t95_ms": 69.453,
-        "t50_s": 0.045917,
-        "t95_s": 0.069453,
+        "t50_ms": 45.971,
+        "t95_ms": 47.14,
+        "t50_s": 0.045971,
+        "t95_s": 0.04714,
         "n": 25
       },
       "robustez": {
@@ -47,10 +47,43 @@
         "mae_vbat_vs_matlab_v1": 1.468e-05
       },
       "tiempo": {
-        "t50_ms": 45.177,
-        "t95_ms": 50.785,
-        "t50_s": 0.045177,
-        "t95_s": 0.050785,
+        "t50_ms": 46.746,
+        "t95_ms": 48.114,
+        "t50_s": 0.046746,
+        "t95_s": 0.048114,
+        "n": 25
+      },
+      "robustez": {
+        "R": 1.0,
+        "N": 19,
+        "diff_h_h2_C": 0.057662,
+        "diff_h_h2_V": 0.000951,
+        "ida_vuelta_simetrico": true,
+        "casos": "h, h/2, 3 CI SoC0, +-20% kappa/I_max, barrido ida-vuelta theta_al"
+      },
+      "utilidad": {
+        "cambia_decision": true,
+        "falsas_alertas_evitadas_7d": 26,
+        "horas_alerta_7d": 0,
+        "v_min_7d": 3.84,
+        "unidad": "horas de alerta / V mínimo en semana húmeda UNIMAG"
+      }
+    },
+    "brisa-v1.2": {
+      "error": {
+        "valor": 0.0,
+        "umbral": 0.001,
+        "mae_vbat_vs_simulink": 0.05134,
+        "mae_yopt_vs_simulink": 0.2503,
+        "mae_alerta_rh85_ug_m3": 0.0,
+        "script": "tests/test_p3_4_metricas.py",
+        "def": "Error RK4 vs C*, MAE vs Simulink y sesgo de señal de alerta con RH>=85%"
+      },
+      "tiempo": {
+        "t50_ms": 47.874,
+        "t95_ms": 49.114,
+        "t50_s": 0.047874,
+        "t95_s": 0.049114,
         "n": 25
       },
       "robustez": {
@@ -80,10 +113,10 @@
         "def": "Error RK4 vs C*, MAE vs Simulink y sesgo de señal de alerta con RH>=85%"
       },
       "tiempo": {
-        "t50_ms": 44.708,
-        "t95_ms": 44.942,
-        "t50_s": 0.044708,
-        "t95_s": 0.044942,
+        "t50_ms": 45.909,
+        "t95_ms": 46.778,
+        "t50_s": 0.045909,
+        "t95_s": 0.046778,
         "n": 25
       },
       "robustez": {
@@ -113,10 +146,10 @@
         "def": "Error RK4 vs C*, MAE vs Simulink y sesgo de señal de alerta con RH>=85%"
       },
       "tiempo": {
-        "t50_ms": 44.895,
-        "t95_ms": 45.348,
-        "t50_s": 0.044895,
-        "t95_s": 0.045348,
+        "t50_ms": 45.645,
+        "t95_ms": 46.511,
+        "t50_s": 0.045645,
+        "t95_s": 0.046511,
         "n": 25
       },
       "robustez": {
@@ -224,7 +257,7 @@
   },
   "validacion_trl5": {
     "condensacion_gt97_ensayo": 1.3857,
-    "estado": "trl5_validado_ensayo",
+    "estado": "meta_trl5_ensayo_simulado",
     "simulado": true
   },
   "validacion_matlab_v1": {

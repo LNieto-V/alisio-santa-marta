@@ -49,7 +49,7 @@ LAMINAS_DIR = BASE_DIR / "p2_atlas" / "laminas"
 BOVEDA_DIR = BASE_DIR / "boveda_MS_2026-II"
 DIST_DIR = BASE_DIR / "dist"
 OUTPUT_HTML = P3_DIR / "Alisio_by_VeltSystem_E16.html"
-VERSION_TAG = "v1.1.0-rc"
+VERSION_TAG = "v1.2.0"
 
 
 def _read_csv_dicts(path: Path) -> List[Dict[str, str]]:
@@ -503,12 +503,18 @@ def cmd_build(_args: argparse.Namespace) -> None:
         modelo_continuo = json.loads(modelo_path.read_text(encoding="utf-8"))
     trl5_path = P3_DATA_DIR / "validacion_campo_trl5.json"
     twin_path = P3_DATA_DIR / "gemelo_trl6.json"
+    control_path = P3_DATA_DIR / "control_fpic.json"
     if not trl5_path.exists():
         from p1_modelo.campo_trl5 import analyze_field_csv
         analyze_field_csv(BASE_DIR / "data" / "campo" / "plantilla_campo_trl5.csv", trl5_path)
     if not twin_path.exists():
         from p1_modelo.digital_twin import build_initial_twin_state
         build_initial_twin_state(BASE_DIR / "data" / "campo" / "telemetria_nodo.jsonl", twin_path)
+    if not control_path.exists():
+        from p1_modelo.control_fpic import generate_control_artifacts
+        control_fpic = generate_control_artifacts(out_json=control_path)
+    else:
+        control_fpic = json.loads(control_path.read_text(encoding="utf-8"))
     refs = _parse_bibtex(P3_LIT_DIR / "referencias_MS26_E16.bib")
     grafo = _extraer_grafo_boveda()
 
@@ -526,6 +532,7 @@ def cmd_build(_args: argparse.Namespace) -> None:
         "simulaciones": simulaciones,
         "pipeline_status": pipeline_status,
         "modelo_continuo": modelo_continuo,
+        "control_fpic": control_fpic,
         "refs": refs,
         "grafo": grafo,
         "figs": figs,
@@ -595,8 +602,11 @@ def cmd_package(_args: argparse.Namespace) -> None:
         OUTPUT_HTML,
         P3_DATA_DIR / "validacion_campo_trl5.json",
         P3_DATA_DIR / "gemelo_trl6.json",
+        P3_DATA_DIR / "control_fpic.json",
         P3_DATA_DIR / "modelo_continuo.json",
         P3_DATA_DIR / "pipeline_status.json",
+        BASE_DIR / "MANUAL_USUARIO.md",
+        LAMINAS_DIR / "C1_control_fpic_vs_base.png",
     ]:
         if extra.exists() and extra.resolve() not in seen:
             files_to_pack.append(extra)
@@ -649,6 +659,21 @@ def cmd_watch(args: argparse.Namespace) -> None:
         cmd_simulate(args)
         cmd_build(args)
         time.sleep(interval)
+
+
+def cmd_control_eval(_args: argparse.Namespace) -> Dict[str, Any]:
+    """Ejecuta el módulo de control FPIC (brisa-v1.2), exporta control_fpic.json y lámina C1."""
+    from p1_modelo.control_fpic import generate_control_artifacts
+
+    out_json = P3_DATA_DIR / "control_fpic.json"
+    out_fig = LAMINAS_DIR / "C1_control_fpic_vs_base.png"
+    res = generate_control_artifacts(out_json=out_json, out_fig=out_fig)
+    print(
+        f"[control-eval] T*={res['config']['T_star_min']:.2f} min "
+        f"| lambda_fpic={res['verificacion_x2']['lambda_default_analitico']:.4f} "
+        f"| kibam_2x2={res['verificacion_x2']['kibam_2x2_max_eig_default']:.4f}"
+    )
+    return res
 
 
 def cmd_trl5_eval(_args: argparse.Namespace) -> Dict[str, Any]:
@@ -777,6 +802,7 @@ def main() -> int:
     p_watch = sub.add_parser("watch", help="Ciclo continuo sync -> retrain -> simulate -> build")
     p_watch.add_argument("--interval", type=int, default=3600)
     sub.add_parser("trl5-eval", help="Evalúa datos reales de campo y condensación (RH > 97 pct) para TRL 5")
+    sub.add_parser("control-eval", help="Evalúa control adaptativo FPIC (brisa-v1.2) y genera lámina C1")
     sub.add_parser("twin-status", help="Construye o consulta el estado de la Sombra Digital Nivel 2 (TRL 6)")
     sub.add_parser("simulate", help="Corre modelos en REGISTRY y calcula metricas.json y simulaciones.json")
     sub.add_parser("build", help="Ensambla Alisio_by_VeltSystem_E16.html desde módulos")
@@ -798,6 +824,9 @@ def main() -> int:
         return 0
     if args.cmd == "trl5-eval":
         cmd_trl5_eval(args)
+        return 0
+    if args.cmd == "control-eval":
+        cmd_control_eval(args)
         return 0
     if args.cmd == "twin-status":
         cmd_twin_status(args)
