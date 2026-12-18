@@ -24,20 +24,21 @@ const ensayoDefault = [
   '2026-12-14 17:00:00,11.9,58.4,13.2,97.4,4.04,0,1',
 ].join('\n');
 ---
-<BaseLayout title="Ciencia · Validación TRL 5" active="ciencia">
+<BaseLayout title="Ciencia · Meta TRL 5" active="ciencia">
   <main class="container">
     <nav class="subnav" aria-label="Sección científica">
       <a href={withBase('/metricas/')}>Métricas y chip ESP32-S3</a>
-      <a href={withBase('/campo-trl5/')} class="active">Validación TRL 5 (Condensación)</a>
+      <a href={withBase('/campo-trl5/')} class="active">Meta TRL 5 (Condensación)</a>
       <a href={withBase('/roadmap/')}>Avance TRL e historia</a>
+      <a href={withBase('/manual/')}>Manual de usuario</a>
     </nav>
 
-    <span class="eyebrow">Nivel TRL 5 · {validacionTrl5.fecha_meta}</span>
+    <span class="eyebrow">Meta TRL 5 (actual: TRL 4) · {validacionTrl5.fecha_meta}</span>
     <h1 style="font-size:clamp(1.8rem,4vw,2.5rem);margin:6px 0 10px">Prueba bajo niebla extrema (&gt; 97 % humedad)</h1>
-    <p class="lead">Comprueba qué pasa cuando la humedad casi llega al 100 % y aparecen gotitas sobre el sensor. Aquí ya puedes ver el ensayo calibrado de 24 horas o subir tus propios datos de campo.</p>
+    <p class="lead">Comprueba qué pasa cuando la humedad casi llega al 100 % y aparecen gotitas sobre el sensor. Hoy mostramos un ensayo preliminar calibrado (TRL 4 verificado); cuando lleguen mediciones reales de campo, esta misma vista confirmará el paso a TRL 5.</p>
 
     <div id="trl5_sim_banner" class="sim-banner">
-      Ensayo calibrado de demostración (24 h con 7 horas sobre 97 % de humedad). Cuando conectes datos reales de campo, el sistema los evaluará automáticamente.
+      Ensayo simulado preliminar (meta TRL 5 pendiente de campo real): 24 h calibradas con 7 horas sobre 97 % de humedad. Cuando conectes datos reales del nodo físico, el sistema los evaluará automáticamente.
     </div>
 
     <div class="grid4" style="margin-bottom:18px">

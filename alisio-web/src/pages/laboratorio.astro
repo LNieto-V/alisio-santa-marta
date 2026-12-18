@@ -1,12 +1,18 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import simulaciones from '../data/simulaciones.json';
+import { withBase } from '../lib/url';
 
 const versionIds = Object.keys(simulaciones.versiones);
 const versionesList = Object.values(simulaciones.versiones);
 ---
 <BaseLayout title="Explorar" active="laboratorio">
   <main class="container">
+    <nav class="subnav" aria-label="Sección de exploración">
+      <a href={withBase('/laboratorio/')} class="active">Escenarios y versiones</a>
+      <a href={withBase('/control/')}>Control adaptativo FPIC (M4)</a>
+    </nav>
+
     <span class="eyebrow">Simulación interactiva · Comparador de versiones</span>
     <h1 style="font-size:clamp(1.8rem,4vw,2.6rem);margin:6px 0 18px">Explorar escenarios</h1>
 
@@ -35,6 +41,7 @@ const versionesList = Object.values(simulaciones.versiones);
       <h2>Comparar versiones del modelo (M5)</h2>
       <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px">
         <button class="btn" data-qa="brisa-v0" data-qb="brisa-v1">Brisa v0 vs v1</button>
+        <button class="btn" data-qa="brisa-v1" data-qb="brisa-v1.2">Brisa v1 vs v1.2</button>
         <button class="btn" data-qa="brisa-v1" data-qb="lit-Petters2007">Brisa v1 vs Petters 2007</button>
         <button class="btn" data-qa="brisa-v1" data-qb="lit-Manwell1993">Brisa v1 vs Manwell 1993</button>
         <button class="btn" data-qa="brisa-v1" data-qb="brisa-v1">Prueba A = B</button>

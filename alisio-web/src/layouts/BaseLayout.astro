@@ -105,7 +105,7 @@ const navItems = [
       </div>
       <div class="tip" style="margin-top:4px">
         {identidad.autor} ({identidad.codigo_estudiante}) · Maestría en
-        Ingeniería, Universidad del Magdalena
+        Ingeniería, Universidad del Magdalena · <a href={withBase("/control/")}>Control FPIC</a> · <a href={withBase("/manual/")}>Manual de usuario</a>
       </div>
     </footer>
 
@@ -185,12 +185,19 @@ const navItems = [
           .forEach((a) => {
             const rawHref = a.getAttribute("href") || base;
             const href = rawHref.startsWith(base) ? "/" + rawHref.slice(base.length).replace(/^\/+/, "") : rawHref;
+            const isExplorar = ["/laboratorio/", "/control/"].includes(path);
             const isCiencia = [
               "/metricas/",
               "/campo-trl5/",
               "/roadmap/",
+              "/manual/",
             ].includes(path);
-            const match = href === "/metricas/" ? isCiencia : path === href;
+            const match =
+              href === "/laboratorio/"
+                ? isExplorar
+                : href === "/metricas/"
+                  ? isCiencia
+                  : path === href;
             a.classList.toggle("active", match);
           });
 

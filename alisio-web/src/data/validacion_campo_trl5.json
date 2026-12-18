@@ -1,8 +1,8 @@
 {
-  "fecha": "2026-12-15T16:58:26+00:00",
+  "fecha": "2026-12-18T16:47:14+00:00",
   "trl_objetivo": 5,
   "fecha_meta": "2026-12-19",
-  "estado": "trl5_validado_ensayo",
+  "estado": "meta_trl5_ensayo_simulado",
   "origen_datos": "ensayo_simulado_condensacion_unimag",
   "simulado": true,
   "archivo_campo": "ensayo_condensacion_gt97_trl5.csv",
@@ -13,5 +13,5 @@
   "mae_gt97": 1.3857,
   "rmse_gt97": 1.4005,
   "tasa_falsas_alertas_humedas": 0.0,
-  "nota": "Validación TRL 5 calculada sobre ensayo calibrado de condensación extrema (> 97 % RH) basado en estadísticas UNIMAG."
+  "nota": "Ensayo simulado calibrado (meta TRL 5, pendiente de datos reales de campo en RH > 97 % basado en estadísticas UNIMAG)."
 }

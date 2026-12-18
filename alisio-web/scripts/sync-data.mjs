@@ -20,6 +20,7 @@ const jsonFiles = [
   'pipeline_status.json',
   'validacion_campo_trl5.json',
   'gemelo_trl6.json',
+  'control_fpic.json',
 ];
 
 for (const file of jsonFiles) {

@@ -1,0 +1,104 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { withBase } from '../lib/url';
+---
+<BaseLayout title="Ciencia · Manual de usuario" active="ciencia">
+  <main class="container">
+    <nav class="subnav" aria-label="Sección científica">
+      <a href={withBase('/metricas/')}>Métricas y chip ESP32-S3</a>
+      <a href={withBase('/campo-trl5/')}>Meta TRL 5 (Condensación)</a>
+      <a href={withBase('/roadmap/')}>Avance TRL e historia</a>
+      <a href={withBase('/manual/')} class="active">Manual de usuario</a>
+    </nav>
+
+    <span class="eyebrow">Guía práctica · Para todo público y equipo técnico</span>
+    <h1 style="font-size:clamp(1.8rem,4vw,2.5rem);margin:6px 0 10px">Manual de uso de Alisio</h1>
+    <p class="lead">Cómo leer los datos del aire en Santa Marta, probar reglas de ahorro de batería e instalar Alisio como aplicación en tu celular o computador.</p>
+
+    <div class="grid2">
+      <div class="card">
+        <h2>1. ¿Qué hace Alisio en 30 segundos?</h2>
+        <p>En noches muy húmedas de Santa Marta, la niebla infla las lecturas de los sensores ópticos de polvo fino (PM<sub>2.5</sub>) y dispara alertas falsas que gastan la batería solar.</p>
+        <p>Alisio corrige ese efecto antes de enviar la alerta y ajusta el ritmo de comunicación del sensor (control FPIC) para que la estación no se apague en días nublados.</p>
+      </div>
+
+      <div class="card">
+        <h2>2. Instalarlo como App (PWA)</h2>
+        <ul>
+          <li><strong>Android / Chrome / Edge:</strong> toca el botón <b>Instalar</b> en la barra superior o abre el menú del navegador y elige <em>«Instalar aplicación»</em>.</li>
+          <li><strong>iPhone (Safari):</strong> toca el botón compartir y elige <em>«Agregar a pantalla de inicio»</em>.</li>
+          <li><strong>Sin internet:</strong> una vez abierta, la app guarda sus pantallas principales y las últimas lecturas descargadas.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>3. Recorrido por cada pantalla</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Pestaña</th><th>Para qué sirve</th><th>Qué puedes hacer allí</th></tr></thead>
+          <tbody>
+            <tr>
+              <td><a href={withBase('/')}><strong>Hoy</strong></a></td>
+              <td>Resumen rápido del nodo</td>
+              <td>Ver si hoy habría alertas falsas por humedad, el nivel de batería y el estado del proyecto.</td>
+            </tr>
+            <tr>
+              <td><a href={withBase('/en-vivo/')}><strong>En vivo</strong></a></td>
+              <td>Estaciones reales de SISAIRE</td>
+              <td>Elegir UNIMAG o TAYRONA, actualizar lecturas oficiales y ver el pico máximo de error por humedad.</td>
+            </tr>
+            <tr>
+              <td><a href={withBase('/laboratorio/')}><strong>Explorar</strong></a></td>
+              <td>Simulador «¿Qué pasa si...?»</td>
+              <td>Mover el umbral de aviso y comparar las versiones Brisa v0, v1, v1.2 y modelos de la literatura.</td>
+            </tr>
+            <tr>
+              <td><a href={withBase('/control/')}><strong>Control FPIC</strong></a></td>
+              <td>Ahorro de batería adaptativo</td>
+              <td>Ajustar qué tan suave cambia el intervalo de envío durante rachas de nubosidad de 30 días.</td>
+            </tr>
+            <tr>
+              <td><a href={withBase('/metricas/')}><strong>Ciencia</strong></a></td>
+              <td>Pruebas, TRL y chip ESP32-S3</td>
+              <td>Consultar errores medidos en laboratorio, el avance TRL 4 → meta TRL 5 y subir CSV de campo.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="grid2">
+      <div class="card">
+        <h2>4. Cómo leer las gráficas</h2>
+        <ul>
+          <li><strong>Línea azul (PM<sub>2.5</sub> real):</strong> polvo fino verdadero reportado por la referencia oficial o corregido por Brisa.</li>
+          <li><strong>Línea ocre (Óptico inflado):</strong> lo que marcaría un sensor barato sin filtro cuando sube la humedad.</li>
+          <li><strong>Línea punteada coral (Error por humedad):</strong> la diferencia en µg/m³ entre ambas curvas; el punto marcado indica el pico más alto y su humedad (% RH).</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <h2>5. Avisos honestos de madurez</h2>
+        <ul>
+          <li><strong>TRL 4 verificado:</strong> todo lo probado en laboratorio, datos SISAIRE y verificación cruzada Python/MATLAB ya está validado.</li>
+          <li><strong>Meta TRL 5:</strong> la prueba con humedad extrema (&gt; 97 %) usa hoy un ensayo calibrado de demostración y se confirmará con mediciones de campo del nodo físico.</li>
+          <li><strong>«Por calcular»:</strong> significa que no inventamos datos donde aún no hay mediciones físicas (por ejemplo, desgaste térmico de la batería).</li>
+        </ul>
+      </div>
+    </div>
+
+    <details class="drawer">
+      <summary>6. Uso técnico por terminal (para investigadores y reproducibilidad)</summary>
+      <div class="drawer-body">
+        <p class="tip">Desde la raíz del repositorio <code>ms_maestria</code>, con el entorno virtual activo:</p>
+        <ul>
+          <li><code>python scripts/alisio_cli.py control-eval</code> — genera <code>control_fpic.json</code> y la lámina <code>C1_control_fpic_vs_base.png</code>.</li>
+          <li><code>python scripts/alisio_cli.py simulate</code> — corre todas las versiones registradas (<code>brisa-v0</code>, <code>brisa-v1</code>, <code>brisa-v1.2</code>, <code>lit-*</code>).</li>
+          <li><code>python scripts/alisio_cli.py test</code> — ejecuta todas las pruebas automáticas (identidad, registro, literatura, métricas, TRL, continuo, gemelo y control FPIC).</li>
+          <li><strong>¿SISAIRE no carga?</strong> El portal oficial <code>datos.gov.co</code> puede tardar o limitar consultas; Alisio conserva una copia en caché local de 5 minutos y muestra la última ventana válida.</li>
+        </ul>
+      </div>
+    </details>
+  </main>
+</BaseLayout>

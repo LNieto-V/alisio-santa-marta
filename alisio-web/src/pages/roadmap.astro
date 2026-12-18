@@ -11,8 +11,9 @@ const evidencias = Object.entries(trl.evidencia);
   <main class="container">
     <nav class="subnav" aria-label="Sección científica">
       <a href={withBase('/metricas/')}>Métricas y chip ESP32-S3</a>
-      <a href={withBase('/campo-trl5/')}>Validación TRL 5 (Condensación)</a>
+      <a href={withBase('/campo-trl5/')}>Meta TRL 5 (Condensación)</a>
       <a href={withBase('/roadmap/')} class="active">Avance TRL e historia</a>
+      <a href={withBase('/manual/')}>Manual de usuario</a>
     </nav>
 
     <span class="eyebrow">Madurez tecnológica · Identidad y naturaleza</span>
@@ -28,14 +29,17 @@ const evidencias = Object.entries(trl.evidencia);
       </div>
       <div class="grid3" style="margin-top:18px">
         <div class="panel">
-          <h3>Hoy · TRL {trl.actual}</h3>
+          <h3>Hoy · TRL {trl.actual} (verificado)</h3>
           <p class="tip" style="margin:0">{trl.nota}</p>
         </div>
         {trl.hitos.map((h) => (
           <div class="panel">
-            <h3>Siguiente · TRL {h.trl} ({h.fecha})</h3>
+            <h3>Meta · TRL {h.trl} ({h.fecha})</h3>
             <p class="tip"><b>Meta:</b> {h.entregable}</p>
             <p class="tip"><b>Cómo se prueba:</b> {h.criterio}</p>
+            {h.evidencia_preliminar && (
+              <p class="tip"><b>Ensayo preliminar:</b> <code>{h.evidencia_preliminar}</code></p>
+            )}
             <span class="badge warn">Riesgo: {h.riesgo}</span>
           </div>
         ))}

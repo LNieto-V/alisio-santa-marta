@@ -1,0 +1,279 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import controlData from '../data/control_fpic.json';
+import { withBase } from '../lib/url';
+
+const cfg = controlData.config;
+const verif = controlData.verificacion_x2;
+const series = controlData.series;
+const rob = controlData.robustez_20pct;
+const order = ['base_fijo_rapido', 'clasico_p', 'clasico_histeresis', 'fpic'] as const;
+---
+<BaseLayout title="Explorar · Control FPIC" active="laboratorio">
+  <main class="container">
+    <nav class="subnav" aria-label="Sección de exploración">
+      <a href={withBase('/laboratorio/')}>Escenarios y versiones</a>
+      <a href={withBase('/control/')} class="active">Control adaptativo FPIC (M4)</a>
+    </nav>
+
+    <span class="eyebrow">Módulo de control · Brisa v1.2 (FPIC)</span>
+    <h1 style="font-size:clamp(1.8rem,4vw,2.6rem);margin:6px 0 10px">¿Cada cuánto debe hablar el sensor?</h1>
+    <p class="lead">En días nublados, si la estación envía datos cada 15 minutos sin descanso, la batería se vacía y el equipo se apaga. Con el control suave <strong>FPIC</strong>, Alisio ajusta solo el ritmo de envío (como un celular en ahorro de energía) para cuidar la carga sin perder alertas.</p>
+
+    <div class="card">
+      <h2>Prueba la perilla de control en una semana nublada (30 días)</h2>
+      <p class="tip">Mueve qué tan suave responde el sistema (<code>N</code>) o el ritmo objetivo (<code>T*</code>). Entre los días 11 y 15 simulamos una racha de nubosidad extra.</p>
+      <div class="grid2">
+        <div class="ctrl">
+          <label for="fpic_n"><span>Suavidad del control (N)</span><span class="mono" id="fpic_n_lbl">{cfg.N_default.toFixed(1)}</span></label>
+          <input id="fpic_n" type="range" min="0" max="10" step="0.5" value={cfg.N_default} />
+        </div>
+        <div class="ctrl">
+          <label for="fpic_ts"><span>Ritmo objetivo T* (min entre envíos)</span><span class="mono" id="fpic_ts_lbl">{cfg.T_star_min.toFixed(1)} min</span></label>
+          <input id="fpic_ts" type="range" min="20" max="90" step="0.5" value={cfg.T_star_min.toFixed(1)} />
+        </div>
+        <div class="ctrl">
+          <label for="fpic_sol"><span>Nubosidad días 11–15</span><span class="mono" id="fpic_sol_lbl"></span></label>
+          <input id="fpic_sol" type="range" min="-30" max="20" step="5" value="-20" />
+        </div>
+        <div class="ctrl">
+          <label for="fpic_soc0"><span>Carga inicial de batería</span><span class="mono" id="fpic_soc0_lbl"></span></label>
+          <input id="fpic_soc0" type="range" min="35" max="90" step="5" value="50" />
+        </div>
+      </div>
+
+      <div class="grid4" style="margin-bottom:14px" aria-live="polite">
+        <div class="kpi"><small>Estabilidad |λ| (&lt; 1 es estable)</small><strong id="fpic_lam">–</strong></div>
+        <div class="kpi"><small>Cortes evitados (vs. base 15 min)</small><strong id="fpic_saved">–</strong></div>
+        <div class="kpi"><small>Voltaje mínimo (FPIC)</small><strong id="fpic_vmin">–</strong></div>
+        <div class="kpi"><small>Ritmo medio de envío (FPIC)</small><strong id="fpic_tmean">–</strong></div>
+      </div>
+
+      <div class="chart-legend" aria-hidden="true">
+        <span class="legend-item" style="color:var(--accent)"><span class="legend-line" style="background:var(--accent)"></span>FPIC (Brisa v1.2)</span>
+        <span class="legend-item" style="color:var(--coral)"><span class="legend-line" style="background:var(--coral)"></span>Base fijo (15 min)</span>
+        <span class="legend-item" style="color:var(--ochre)"><span class="legend-line dashed"></span>Clásico P (N=0)</span>
+        <span class="legend-item" style="color:var(--muted)"><span class="legend-line dashed"></span>Histéresis (20/90 min)</span>
+      </div>
+      <svg id="svg_fpic_soc" class="chart" viewBox="0 0 960 250" role="img" aria-label="Evolución diaria de carga de la batería por estrategia"></svg>
+      <svg id="svg_fpic_t" class="chart" viewBox="0 0 960 230" role="img" aria-label="Evolución diaria del periodo de envío LoRaWAN" style="margin-top:14px"></svg>
+    </div>
+
+    <div class="card">
+      <h2>Comparación justa: misma batería, misma nubosidad</h2>
+      <p class="tip">Todas las estrategias arrancan al {controlData.soc0_pct} % de carga y atraviesan la misma caída solar de los días 11–15.</p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Estrategia</th>
+              <th>Cortes de batería</th>
+              <th>Voltaje mín.</th>
+              <th>Error vs. meta 65 %</th>
+              <th>Variación de ritmo</th>
+              <th>Envíos (30 d)</th>
+              <th>Energía radio</th>
+              <th>Robustez ±20 %</th>
+            </tr>
+          </thead>
+          <tbody>
+            {order.map((st) => {
+              const r = series[st].resumen;
+              const rb = rob[st];
+              return (
+                <tr>
+                  <td><strong>{controlData.etiquetas[st]}</strong></td>
+                  <td class="mono">{r.cortes_bms}</td>
+                  <td class="mono">{r.v_min.toFixed(3)} V</td>
+                  <td class="mono">{r.mae_soc_star_pct.toFixed(2)} %</td>
+                  <td class="mono">{r.std_T_min.toFixed(2)} min</td>
+                  <td class="mono">{r.envios_totales}</td>
+                  <td class="mono">{r.energia_tx_wh.toFixed(2)} Wh</td>
+                  <td class="mono">{rb.casos_ok}/{rb.total}</td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <details class="drawer">
+      <summary>Verificación ×2 (λ analítico vs. numérico) y prueba de robustez ±20 %</summary>
+      <div class="drawer-body">
+        <p class="tip">
+          Referencia: {controlData.referencia}. Criterio de estabilidad: <code>N &gt; max|λ| − 1 = {cfg.N_crit_ficha.toFixed(2)}</code>.
+          En el modelo KiBaM 2×2 completo (RK4), el valor propio dominante para <code>N = {cfg.N_default.toFixed(0)}</code> es <code>{verif.kibam_2x2_max_eig_default}</code> (diferencia máxima 1D analítico vs. numérico: <code>{verif.max_diff_1d}</code>).
+        </p>
+        <div class="table-wrap" style="margin-bottom:14px">
+          <table>
+            <thead><tr><th>N (FPIC)</th><th>λ analítico</th><th>λ numérico (dif. finitas)</th><th>|λ|</th><th>|Δλ|</th><th>Estado</th></tr></thead>
+            <tbody>
+              {verif.barrido_N.map((row) => (
+                <tr>
+                  <td class="mono">{row.N}</td>
+                  <td class="mono">{row.lambda_analitico}</td>
+                  <td class="mono">{row.lambda_numerico}</td>
+                  <td class="mono">{row.abs_lambda}</td>
+                  <td class="mono">{row.diff}</td>
+                  <td>{row.estable ? 'Estable' : 'Oscila (flip)'}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <p class="tip">
+          <strong>Límite honesto en robustez ±20 %:</strong> FPIC supera {rob.fpic.casos_ok} de {rob.fpic.total} escenarios sin ningún corte del BMS; solo falla (1 corte) cuando se combina una caída solar permanente durante los 30 días con la racha adicional de días 11–15, porque la inducción hacia <code>T*</code> acota el periodo máximo efectivo a <code>((T_max + N·T*)/(N+1))</code>.
+        </p>
+      </div>
+    </details>
+  </main>
+
+  <script define:vars={{ controlInit: controlData }}>
+    window.__ALISIO_CONTROL__ = controlInit;
+  </script>
+
+  <script>
+    function initControlPage() {
+      const svgSoc = document.getElementById('svg_fpic_soc');
+      const svgT = document.getElementById('svg_fpic_t');
+      if (!svgSoc || !svgT) return;
+      const DATA = (window as any).__ALISIO_CONTROL__;
+      const cfg = DATA.config;
+
+      let rafId = 0;
+
+      function runStrategy(strategy: string, nFpic: number, tStar: number, solDropPct: number, soc0Pct: number) {
+        let q = (soc0Pct / 100) * cfg.Q_max;
+        let bmsOn = true;
+        let hystFast = false;
+        let cuts = 0;
+        let vMin = 5.0;
+        const socArr: number[] = [];
+        const tArr: number[] = [];
+        const dropFactor = 1 + solDropPct / 100;
+
+        for (let k = 0; k < 30; k++) {
+          const soc = q / cfg.Q_max;
+          const vCur = cfg.V_min + (cfg.V_max - cfg.V_min) * soc;
+          if (vCur < vMin) vMin = vCur;
+
+          let tk = tStar;
+          if (strategy === 'base') {
+            tk = 15.0;
+          } else if (strategy === 'p' || strategy === 'fpic') {
+            const raw = tStar - cfg.K_T * (q - cfg.q_star);
+            const tHat = Math.min(Math.max(raw, cfg.T_min_min), cfg.T_max_min);
+            if (strategy === 'p') {
+              tk = tHat;
+            } else {
+              tk = Math.min(Math.max((tHat + nFpic * tStar) / (nFpic + 1), cfg.T_min_min), cfg.T_max_min);
+            }
+          } else if (strategy === 'hyst') {
+            if (!hystFast && soc >= 0.68) hystFast = true;
+            else if (hystFast && soc <= 0.62) hystFast = false;
+            tk = hystFast ? 20.0 : 90.0;
+          }
+
+          socArr.push(soc * 100);
+          tArr.push(tk);
+
+          if (bmsOn && vCur <= cfg.V_low) {
+            bmsOn = false;
+            cuts++;
+          } else if (!bmsOn && vCur >= cfg.V_high) {
+            bmsOn = true;
+          }
+
+          const qHarv = cfg.Q_harv_nom * (k >= 10 && k <= 14 ? dropFactor : 1.0);
+          const qLoad = bmsOn ? cfg.Q_base_day + (1440 / tk) * cfg.Q_tx_pkt : cfg.Q_sleep_day;
+          q = Math.min(Math.max((1 - cfg.gamma) * q + qHarv - qLoad, 0), cfg.Q_max);
+        }
+
+        const tMean = tArr.reduce((a, b) => a + b, 0) / tArr.length;
+        return { socArr, tArr, cuts, vMin, tMean };
+      }
+
+      function render() {
+        rafId = 0;
+        const nVal = Number((document.getElementById('fpic_n') as HTMLInputElement).value);
+        const tsVal = Number((document.getElementById('fpic_ts') as HTMLInputElement).value);
+        const solPct = Number((document.getElementById('fpic_sol') as HTMLInputElement).value);
+        const soc0Pct = Number((document.getElementById('fpic_soc0') as HTMLInputElement).value);
+
+        document.getElementById('fpic_n_lbl')!.textContent = nVal.toFixed(1);
+        document.getElementById('fpic_ts_lbl')!.textContent = `${tsVal.toFixed(1)} min`;
+        document.getElementById('fpic_sol_lbl')!.textContent = `${solPct > 0 ? '+' : ''}${solPct} % sol`;
+        document.getElementById('fpic_soc0_lbl')!.textContent = `${soc0Pct} %`;
+
+        const lam = (cfg.lambda_open + nVal * (1 - cfg.gamma)) / (nVal + 1);
+        const absLam = Math.abs(lam);
+        document.getElementById('fpic_lam')!.textContent = `${absLam.toFixed(3)} (${absLam < 1 ? 'Estable' : 'Oscila'})`;
+
+        const rBase = runStrategy('base', nVal, tsVal, solPct, soc0Pct);
+        const rP = runStrategy('p', nVal, tsVal, solPct, soc0Pct);
+        const rHyst = runStrategy('hyst', nVal, tsVal, solPct, soc0Pct);
+        const rFpic = runStrategy('fpic', nVal, tsVal, solPct, soc0Pct);
+
+        document.getElementById('fpic_saved')!.textContent = `${Math.max(0, rBase.cuts - rFpic.cuts)} de ${rBase.cuts}`;
+        document.getElementById('fpic_vmin')!.textContent = `${rFpic.vMin.toFixed(2)} V`;
+        document.getElementById('fpic_tmean')!.textContent = `${rFpic.tMean.toFixed(1)} min`;
+
+        const W = 960, L = 46, R = 18, T = 20, B = 24;
+        const x = (d: number) => L + (d / 29) * (W - L - R);
+
+        // SVG 1: SoC %
+        const H1 = 250;
+        const yS = (v: number) => H1 - B - (Math.min(Math.max(v, 0), 100) / 100) * (H1 - T - B);
+        const mkPath = (arr: number[], yFn: (v: number) => number) =>
+          arr.map((v, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)},${yFn(v).toFixed(1)}`).join(' ');
+
+        const xCloud1 = x(10).toFixed(1);
+        const wCloud = (x(14) - x(10)).toFixed(1);
+
+        svgSoc!.innerHTML = `
+          <rect x="${xCloud1}" y="${T}" width="${wCloud}" height="${H1 - T - B}" fill="var(--surface-2)" opacity="0.7"/>
+          <line x1="${L}" y1="${yS(100)}" x2="${W - R}" y2="${yS(100)}" stroke="var(--line)"/>
+          <line x1="${L}" y1="${yS(50)}" x2="${W - R}" y2="${yS(50)}" stroke="var(--line)"/>
+          <line x1="${L}" y1="${yS(25)}" x2="${W - R}" y2="${yS(25)}" stroke="var(--coral)" stroke-dasharray="4,4"/>
+          <line x1="${L}" y1="${yS(0)}" x2="${W - R}" y2="${yS(0)}" stroke="var(--line)"/>
+          <text x="${L - 6}" y="${yS(100) + 4}" font-size="11.5" fill="var(--muted)" text-anchor="end">100</text>
+          <text x="${L - 6}" y="${yS(50) + 4}" font-size="11.5" fill="var(--muted)" text-anchor="end">50</text>
+          <text x="${L - 6}" y="${yS(25) + 4}" font-size="11.5" fill="var(--coral)" text-anchor="end">BMS</text>
+          <path d="${mkPath(rBase.socArr, yS)}" fill="none" stroke="var(--coral)" stroke-width="2"/>
+          <path d="${mkPath(rP.socArr, yS)}" fill="none" stroke="var(--ochre)" stroke-width="1.6" stroke-dasharray="5,4"/>
+          <path d="${mkPath(rHyst.socArr, yS)}" fill="none" stroke="var(--muted)" stroke-width="1.6" stroke-dasharray="2,3"/>
+          <path d="${mkPath(rFpic.socArr, yS)}" fill="none" stroke="var(--accent)" stroke-width="2.8"/>
+        `;
+
+        // SVG 2: Periodo T(k)
+        const H2 = 230;
+        const yT = (v: number) => H2 - B - (Math.min(Math.max(v, 0), 130) / 130) * (H2 - T - B);
+        svgT!.innerHTML = `
+          <rect x="${xCloud1}" y="${T}" width="${wCloud}" height="${H2 - T - B}" fill="var(--surface-2)" opacity="0.7"/>
+          <line x1="${L}" y1="${yT(120)}" x2="${W - R}" y2="${yT(120)}" stroke="var(--line)"/>
+          <line x1="${L}" y1="${yT(60)}" x2="${W - R}" y2="${yT(60)}" stroke="var(--line)"/>
+          <line x1="${L}" y1="${yT(tsVal)}" x2="${W - R}" y2="${yT(tsVal)}" stroke="var(--accent)" stroke-dasharray="4,4" opacity="0.65"/>
+          <line x1="${L}" y1="${yT(0)}" x2="${W - R}" y2="${yT(0)}" stroke="var(--line)"/>
+          <text x="${L - 6}" y="${yT(120) + 4}" font-size="11.5" fill="var(--muted)" text-anchor="end">120m</text>
+          <text x="${L - 6}" y="${yT(60) + 4}" font-size="11.5" fill="var(--muted)" text-anchor="end">60m</text>
+          <text x="${L - 6}" y="${yT(0) + 4}" font-size="11.5" fill="var(--muted)" text-anchor="end">0m</text>
+          <path d="${mkPath(rBase.tArr, yT)}" fill="none" stroke="var(--coral)" stroke-width="2"/>
+          <path d="${mkPath(rP.tArr, yT)}" fill="none" stroke="var(--ochre)" stroke-width="1.6" stroke-dasharray="5,4"/>
+          <path d="${mkPath(rHyst.tArr, yT)}" fill="none" stroke="var(--muted)" stroke-width="1.6" stroke-dasharray="2,3"/>
+          <path d="${mkPath(rFpic.tArr, yT)}" fill="none" stroke="var(--accent)" stroke-width="2.8"/>
+        `;
+      }
+
+      ['fpic_n', 'fpic_ts', 'fpic_sol', 'fpic_soc0'].forEach((id) => {
+        document.getElementById(id)?.addEventListener('input', () => {
+          if (!rafId) rafId = requestAnimationFrame(render);
+        });
+      });
+
+      render();
+    }
+
+    document.addEventListener('astro:page-load', initControlPage);
+  </script>
+</BaseLayout>

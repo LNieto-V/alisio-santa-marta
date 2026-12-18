@@ -1,13 +1,15 @@
-const CACHE_NAME = 'alisio-pwa-v1.1.0-rc';
+const CACHE_NAME = 'alisio-pwa-v1.2.0';
 const SCOPE = self.registration.scope;
 const toScope = (p) => new URL(p, SCOPE).toString();
 const PRECACHE_URLS = [
   '',
   'en-vivo/',
   'laboratorio/',
+  'control/',
   'metricas/',
   'campo-trl5/',
   'roadmap/',
+  'manual/',
   'manifest.webmanifest',
   'logo-alisio.webp',
   'hero-santa-marta.webp',
