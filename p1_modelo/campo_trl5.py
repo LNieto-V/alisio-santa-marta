@@ -92,8 +92,8 @@ def analyze_field_csv(
         tasa_falsas = None
 
     if is_simulated and len(gt97) >= 1:
-        estado = "trl5_validado_ensayo"
-        nota = "Validación TRL 5 calculada sobre ensayo calibrado de condensación extrema (> 97 % RH) basado en estadísticas UNIMAG."
+        estado = "meta_trl5_ensayo_simulado"
+        nota = "Ensayo simulado calibrado (meta TRL 5, pendiente de datos reales de campo en RH > 97 % basado en estadísticas UNIMAG)."
     elif len(gt97) >= 1:
         estado = "verificado_campo"
         nota = "Validación calculada sobre mediciones reales de campo."

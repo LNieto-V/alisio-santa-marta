@@ -1,14 +1,22 @@
 {
-  "actual": 5,
-  "nota": "TRL 5 alcanzado mediante ensayo calibrado de condensación extrema (RH > 97 %) sobre datos estadísticos de UNIMAG; meta siguiente: TRL 6 en campo real.",
+  "actual": 4,
+  "nota": "TRL 4 verificado en laboratorio y datos reales SISAIRE (UNIMAG y TAYRONA) con paridad Python/MATLAB R2026b. TRL 5 se declara como meta activa respaldada preliminarmente por un ensayo simulado calibrado (RH > 97 %), pendiente de validación con el nodo físico en campo.",
   "evidencia": {
     "1": "README.md#pregunta-faro",
     "2": "p1_modelo/matlab/MS26_E16_02_build_simulink.m",
     "3": "p2_atlas/laminas/V1_verificacion_simulink_vs_ode45.png",
-    "4": "data/reales/metricas_entrenamiento.csv",
-    "5": "data/sinteticos/ensayo_condensacion_gt97_trl5.csv"
+    "4": "data/reales/metricas_entrenamiento.csv"
   },
   "hitos": [
+    {
+      "trl": 5,
+      "entregable": "Validación de condensación extrema (RH > 97 %) y calibración con nodo físico en entorno relevante",
+      "criterio": "Error de predicción (MAE) y tasa de falsas alertas en noches húmedas verificados frente a mediciones reales de campo",
+      "fecha": "2026-12-22",
+      "riesgo": "Lluvias o ausencia de eventos > 97 % RH durante la ventana de prueba",
+      "recurso": "Nodo físico ESP32-S3 + sensor de referencia en campus",
+      "evidencia_preliminar": "data/sinteticos/ensayo_condensacion_gt97_trl5.csv"
+    },
     {
       "trl": 6,
       "entregable": "Sombra digital (Gemelo Digital Nivel 2) alimentada cada hora con PM2.5, RH y voltaje del nodo real",
