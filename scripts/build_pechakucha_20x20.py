@@ -63,6 +63,10 @@ def build_pechakucha() -> None:
     img_v2 = _uri(LAMINAS_DIR / "V2_puente_esp32_energia.png")
     img_v3 = _uri(LAMINAS_DIR / "V3_verificacion_brisa_v1_matlab_vs_python.png")
     img_c1 = _uri(LAMINAS_DIR / "C1_control_fpic_vs_base.png")
+    shots_dir = PITCH_DIR / "capturas"
+    img_shot_home = _uri(shots_dir / "home.png", max_w=1000, quality=82)
+    img_shot_envivo = _uri(shots_dir / "en_vivo.png", max_w=1000, quality=82)
+    img_shot_ctrl = _uri(shots_dir / "control.png", max_w=1000, quality=82)
 
     u_rows = {r["theta_ug_m3"]: r for r in metricas["utilidad_umbrales"]["unimag"]}
     t_rows = {r["theta_ug_m3"]: r for r in metricas["utilidad_umbrales"]["tayrona"]}
@@ -285,24 +289,34 @@ def build_pechakucha() -> None:
             "Esta es la innovación clave de v1.2. En treinta días nublados, transmitir fijo cada quince minutos apaga la estación cinco veces. Con control FPIC y suavidad tres, la batería se mantiene cerca del sesenta y cinco por ciento con cero apagones y cuatro veces más suavidad que un control clásico.",
         ),
         (
-            "dark",
+            "light",
             "Shark Capital",
             "12 · PRODUCTO REAL",
-            "Listo en el bolsillo: App Web instalable (PWA).",
-            """
-            <div class="pwa-hero">
-              <div class="pwa-url">lnieto-v.github.io/alisio-santa-marta/</div>
-              <div class="pwa-grid">
-                <div><strong>Hoy (/)</strong><span>Semáforo ciudadano simple</span></div>
-                <div><strong>En vivo (/en-vivo/)</strong><span>SISAIRE real + pico % RH (bina E02)</span></div>
-                <div><strong>Control (/control/)</strong><span>Simulador interactivo FPIC (M4)</span></div>
-                <div><strong>Manual (/manual/)</strong><span>Guía cotidiana + uso offline</span></div>
+            "Así se ve Alisio PWA funcionando hoy.",
+            f"""
+            <div class="shot-grid3">
+              <div class="shot-card">
+                <div class="shot-bar"><span></span><span></span><span></span><small>/</small></div>
+                <img src="{img_shot_home}" alt="Captura pantalla Hoy de Alisio" />
+                <div class="shot-cap"><strong>Hoy</strong> · Semáforo ciudadano simple</div>
+              </div>
+              <div class="shot-card">
+                <div class="shot-bar"><span></span><span></span><span></span><small>/en-vivo/</small></div>
+                <img src="{img_shot_envivo}" alt="Captura pantalla En vivo SISAIRE" />
+                <div class="shot-cap"><strong>En vivo</strong> · SISAIRE + pico % RH (E02)</div>
+              </div>
+              <div class="shot-card">
+                <div class="shot-bar"><span></span><span></span><span></span><small>/control/</small></div>
+                <img src="{img_shot_ctrl}" alt="Captura pantalla Control FPIC" />
+                <div class="shot-cap"><strong>Control FPIC</strong> · Simulador M4 (v1.2)</div>
               </div>
             </div>
-            <div class="dark-card" style="text-align:center;margin-top:16px">
-              Cero costo de servidor (GitHub Pages) · <strong>0 hallazgos</strong> en auditoría UX (<code>detect.js</code>) · Respaldo HTML offline incluido.
+            <div class="chip-bar" style="margin-top:12px">
+              <span class="url-pill">lnieto-v.github.io/alisio-santa-marta/</span>
+              <span>Instalable como App (PWA)</span>
+              <span>Manual incluido (<code>/manual/</code>)</span>
             </div>""",
-            "No les traigo solo un PDF: les traigo un producto vivo. Alisio es una aplicación web instalable en cualquier celular, conectada a datos oficiales en tiempo real, con la curva de error sugerida por mi bina E02, el simulador de control FPIC y un manual para todo público.",
+            "No les traigo solo un PDF: así se ve Alisio funcionando hoy en el navegador y en celular. Tienen la vista principal con el semáforo del aire, datos oficiales de SISAIRE en vivo con la curva de error sugerida por mi bina E02, y el simulador interactivo de control FPIC.",
         ),
         (
             "light",
@@ -648,6 +662,20 @@ def build_pechakucha() -> None:
   }}
   .pwa-grid strong {{ color: var(--gold); font-size: 0.96rem; }}
   .pwa-grid span {{ font-size: 0.84rem; color: #D4E4E8; }}
+  .shot-grid3 {{ display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; align-items: stretch; }}
+  .shot-card {{
+    background: #fff; border: 1px solid var(--line); border-radius: 12px; overflow: hidden;
+    box-shadow: 0 8px 22px rgba(19,42,46,0.1); display: flex; flex-direction: column;
+  }}
+  .shot-bar {{
+    background: #ECE6DC; padding: 6px 10px; display: flex; align-items: center; gap: 5px;
+    border-bottom: 1px solid var(--line);
+  }}
+  .shot-bar span {{ width: 8px; height: 8px; border-radius: 50%; background: #B8B0A4; display: inline-block; }}
+  .shot-bar small {{ margin-left: 6px; font-family: monospace; font-size: 0.72rem; color: var(--muted); }}
+  .shot-card img {{ width: 100%; height: 290px; object-fit: cover; object-position: top center; display: block; }}
+  .shot-cap {{ padding: 8px 10px; font-size: 0.8rem; text-align: center; color: var(--ink); border-top: 1px solid var(--line); background: #FAF8F4; }}
+  .chip-bar span.url-pill {{ border-color: var(--teal-dk); color: var(--teal-dk); font-family: monospace; font-weight: 800; }}
   .three-cards {{ display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }}
   .step-big {{
     background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 22px 18px;
