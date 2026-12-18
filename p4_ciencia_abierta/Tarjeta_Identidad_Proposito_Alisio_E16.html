@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<title>Tarjeta de Identidad y Propósito · Alisio (E16)</title>
+<style>
+  :root {
+    --bg: #FAF8F4; --surface: #FFFFFF; --surface-2: #F1ECE3; --ink: #132A2E;
+    --muted: #4D6266; --accent: #146C78; --coral: #C85A3A; --ochre: #C28B2C;
+    --line: #DFD8CC; --good: #166534; --bad: #B91C1C;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    background: #E7E2D8; color: var(--ink); font-size: 13px; line-height: 1.42;
+  }
+  .page {
+    width: 8.5in; min-height: 11in; margin: 16px auto; background: var(--bg);
+    box-shadow: 0 10px 30px rgba(19,42,46,0.16); padding: 0.42in 0.48in;
+    display: flex; flex-direction: column; justify-content: space-between;
+  }
+  .hdr {
+    background: linear-gradient(125deg, #132A2E 0%, #146C78 100%);
+    color: #fff; border-radius: 12px; padding: 14px 18px;
+    display: flex; justify-content: space-between; align-items: center; gap: 12px;
+  }
+  .hdr-l { display: flex; align-items: center; gap: 12px; }
+  .hdr-l img { width: 46px; height: 46px; border-radius: 10px; background: #fff; padding: 2px; }
+  .hdr h1 { margin: 0; font-size: 1.38rem; line-height: 1.1; }
+  .hdr p { margin: 3px 0 0; font-size: 0.82rem; opacity: 0.9; }
+  .chips { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+  .chip {
+    background: rgba(255,255,255,0.14); border: 1px solid rgba(255,255,255,0.28);
+    border-radius: 999px; padding: 3px 10px; font-size: 0.74rem; font-weight: 700; white-space: nowrap;
+  }
+  .chip.green { background: rgba(22,101,52,0.38); border-color: #6EE7B7; }
+  .box {
+    background: var(--surface); border: 1px solid var(--line); border-radius: 10px;
+    padding: 11px 14px;
+  }
+  .box.soft { background: var(--surface-2); }
+  .box.purpose { border-left: 5px solid var(--accent); background: #EDF6F7; }
+  .sec-t {
+    font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.05em;
+    color: var(--accent); font-weight: 800; margin: 10px 0 6px;
+  }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .grid4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .mini-pill {
+    background: var(--surface); border: 1px solid var(--line); border-radius: 8px;
+    padding: 7px 10px; text-align: center;
+  }
+  .mini-pill small { display: block; font-size: 0.68rem; color: var(--muted); font-weight: 700; }
+  .mini-pill strong { font-size: 0.82rem; color: var(--ink); }
+  h2 { margin: 0 0 6px; font-size: 0.92rem; color: var(--accent); }
+  p { margin: 0 0 6px; }
+  ul { margin: 0; padding-left: 16px; }
+  li { margin-bottom: 3px; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.76rem; background: var(--surface); }
+  th, td { padding: 5px 7px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+  th { background: var(--surface-2); color: var(--ink); font-weight: 700; }
+  code { font-family: monospace; font-size: 0.88em; color: var(--accent); }
+  .swatches { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-top: 6px; }
+  .sw { border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: var(--surface); }
+  .sw-c { height: 22px; }
+  .sw-t { padding: 4px 6px; font-size: 0.68rem; }
+  .foot {
+    display: flex; justify-content: space-between; font-size: 0.72rem; color: var(--muted);
+    border-top: 1px solid var(--line); padding-top: 7px; margin-top: 8px;
+  }
+  .no-print {
+    width: 8.5in; margin: 12px auto 0; display: flex; justify-content: flex-end; gap: 8px;
+  }
+  .no-print button {
+    background: var(--accent); color: #fff; border: none; border-radius: 999px;
+    padding: 7px 14px; font-weight: 700; cursor: pointer;
+  }
+  @media print {
+    @page { size: letter; margin: 0; }
+    body { background: #fff; }
+    .no-print { display: none !important; }
+    .page { margin: 0; box-shadow: none; width: 100%; min-height: 11in; page-break-after: always; }
+    .page:last-of-type { page-break-after: auto; }
+  }
+</style>
+</head>
+<body>
+<div class="no-print"><button onclick="window.print()">Imprimir / Guardar PDF</button></div>
+<article class="page">
+  <div>
+    <header class="hdr">
+      <div class="hdr-l">
+        <img src="data:image/webp;base64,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" alt="Logo Alisio" />
+        <div>
+          <h1>Alisio <span style="font-weight:400;opacity:0.85">by VeltSystem</span></h1>
+          <p>Modelo físico Brisa v1.2.0 · Nodo AIoT solar de PM₂.₅ en Santa Marta</p>
+          <p>Luis Mateo Nieto Vargas (E16) · Maestría en Ingeniería · Unimagdalena</p>
+        </div>
+      </div>
+      <div class="chips">
+        <span class="chip">E16 · Tríada T6</span>
+        <span class="chip green">Semáforo: Verde</span>
+        <span class="chip">TRL 4 verificado → Meta TRL 5</span>
+      </div>
+    </header>
+
+    <div class="sec-t">Declaración de Identidad y Propósito (34 palabras · límite ≤ 35)</div>
+    <div class="box purpose">
+      <p style="font-size:0.95rem;font-weight:600;margin:0">«Para el equipo de monitoreo del campus que decide la regla de envío del ESP32-S3, Alisio estima autonomía y falsas alertas en noches húmedas frente a KiBaM/κ-Köhler clásicos, verificado con datos SISAIRE.»</p>
+    </div>
+
+    <div class="grid4" style="margin-top:9px">
+      <div class="mini-pill"><small>P1 · MODELO</small><strong>Brisa v1.2.0</strong></div>
+      <div class="mini-pill"><small>P2 · ATLAS</small><strong>A0–A5 · V0–V3 · C1</strong></div>
+      <div class="mini-pill"><small>P3 · DASHBOARD</small><strong>Alisio PWA</strong></div>
+      <div class="mini-pill"><small>P4 · PORTAFOLIO</small><strong>Alisio Open</strong></div>
+    </div>
+
+    <div class="grid2" style="margin-top:10px">
+      <div class="box">
+        <h2>Usuario y decisión que apoya</h2>
+        <p><strong>Usuario:</strong> Equipo de monitoreo de calidad del aire del campus (regla de envío del ESP32-S3).</p>
+        <p><strong>Decisión:</strong> programar en el <code>ESP32-S3</code> la compuerta higroscópica (θ = 35/32 µg/m³) y el periodo de envío adaptativo FPIC (T* = 45.7 min, N = 3) para evitar falsas alertas nocturnas y apagones en días nublados.</p>
+      </div>
+      <div class="box">
+        <h2>Inspiración biomimética</h2>
+        <p><strong>Torpor del colibrí:</strong> en noches frías sin alimento, el colibrí reduce su metabolismo para sobrevivir hasta el alba. Alisio duerme la radio LoRaWAN cuando baja la carga y solo despierta ante polvo real.</p>
+        <p><strong>Dónde se rompe:</strong> el colibrí entra en letargo total; el nodo debe seguir vigilando el aire y despertar de inmediato si un episodio real supera 35 µg/m³.</p>
+      </div>
+      <div class="box">
+        <h2>Valor y diferencial</h2>
+        <ul>
+          <li>Elimina <strong>192</strong> falsas alertas en UNIMAG (2804 h) y <strong>230</strong> en TAYRONA (2875 h) con <strong>0 episodios reales perdidos</strong>.</li>
+          <li>Inferencia <code>DLinear int8</code> en ESP32-S3 cuesta <strong>6,40 µJ</strong> (7 738× menos que transmitir por LoRaWAN: 49,5 mJ).</li>
+          <li>Control FPIC (<code>v1.2</code>): <strong>0</strong> cortes BMS en 30 d nublados vs <strong>5</strong> en base fijo.</li>
+        </ul>
+      </div>
+      <div class="box">
+        <h2>Promesa medible y límites</h2>
+        <ul>
+          <li><strong>20/20 pruebas OK</strong>; paridad MATLAB R2026b (<code>MAE_V = 1.47e-05 V</code>); verificación ×2 FPIC (<code>|Δλ| ≤ 4.9e-10</code>) y robustez <strong>6/7</strong> en ±20 %.</li>
+          <li><strong>Límites honestos:</strong> ensayo <code>RH &gt; 97 %</code> preliminar (meta TRL 5 pendiente de campo) y <code>degradacion_bateria_termica</code> en <code>null</code> («por calcular»).</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="sec-t">Design System · Paleta Costera Santa Marta v1.2.0</div>
+    <div class="box soft">
+      <div class="swatches">
+        <div class="sw"><div class="sw-c" style="background:#FAF8F4"></div><div class="sw-t"><strong>Arena</strong><br>#FAF8F4 · Fondo</div></div>
+        <div class="sw"><div class="sw-c" style="background:#F1ECE3"></div><div class="sw-t"><strong>Piedra</strong><br>#F1ECE3 · Panel</div></div>
+        <div class="sw"><div class="sw-c" style="background:#146C78"></div><div class="sw-t"><strong>Bahía Teal</strong><br>#146C78 · Acento</div></div>
+        <div class="sw"><div class="sw-c" style="background:#C85A3A"></div><div class="sw-t"><strong>Coral</strong><br>#C85A3A · Alerta</div></div>
+        <div class="sw"><div class="sw-c" style="background:#C28B2C"></div><div class="sw-t"><strong>Ocre Solar</strong><br>#C28B2C · Óptico</div></div>
+      </div>
+    </div>
+  </div>
+
+  <footer class="foot">
+    <span>Valores: Ciencia abierta (MIT · CC BY 4.0) · Lenguaje claro · Uso declarado de IA</span>
+    <span>un paquete M&amp;S 2026-II · PROTOPIA</span>
+  </footer>
+</article>
+</body>
+</html>
