@@ -2,6 +2,17 @@
 
 Todos los cambios notables del Paquete Técnico-científico M&S (`MS26_E16`) se documentan en este archivo siguiendo [Keep a Changelog](https://keepachangelog.com/es-ES/1.0.0/) y [Semantic Versioning](https://semver.org/lang/es/).
 
+## [1.2.0] - 2026-12-18
+
+### Agregado (Control FPIC, Manual de Usuario y Portafolio P4)
+- **Modelo P1 `brisa-v1.2` y módulo `p1_modelo/control_fpic.py`:** control adaptativo del periodo de envío LoRaWAN $T(k)$ mediante Inducción al Punto Fijo (FPIC, Angulo y Taborda, 2017) sobre el mapa diario de carga de Poincaré ($T^* = 45.67\text{ min}$, $N = 3$). Verificación $\times 2$ (`|Δλ| ≤ 4.9e-10`, jacobiano KiBaM $2\times 2$ `0.3485 < 1`) y robustez $\pm 20\,\%$ (`6/7` escenarios sin cortes BMS frente a `0/7` en el caso base fijo de `15 min`).
+- **Lámina Atlas P2:** `p2_atlas/laminas/C1_control_fpic_vs_base.png` (`300 DPI`).
+- **Dashboard P3 (`alisio-web`):** ruta interactiva `/control/` (Módulo M4), ruta `/manual/` + `MANUAL_USUARIO.md` en español cotidiano y pruebas `tests/test_p3_8_control_fpic.py` (`20/20` `OK`).
+- **Portafolio P4 y Ficha T2 v2:** post de LinkedIn (`Post_LinkedIn_Alisio_E16.md`), lámina de Feria FPIC (`Lamina_Control_FPIC_Feria_E16.md`), entrada BibTeX `angulo2017fpic` y `MS26_E16_Ficha_T2_v2_Diligenciada.html` (`19/19` recuadros).
+
+### Cambiado
+- **Honestidad de madurez tecnológica (`trl.json`, `campo_trl5.py`, `campo-trl5.astro`, `roadmap.astro`):** se declara **TRL 4 verificado** hoy y **TRL 5 como meta activa** respaldada preliminarmente por el ensayo simulado calibrado (`RH > 97 %`), pendiente de validación física en campo.
+
 ## [1.1.0-rc] - 2026-12-16
 
 ### Agregado (retroalimentación bina `E02` + modo App instalable PWA)

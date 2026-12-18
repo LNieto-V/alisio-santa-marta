@@ -8,7 +8,7 @@
 
 ## 1. Resumen de Ponencia (250 palabras)
 
-- **Evento objetivo:** Simposio / Congreso de Ingeniería Ambiental, IoT y Ciudades Inteligentes del Caribe colombiano *(por confirmar convocatoria vigente 2027-I: ACOFI / IEEE Colombian Conference on Applications of Computational Intelligence)*.
+- **Evento objetivo:** **IEEE LATINCOM** o **ColCom** (Congreso Colombiano de Comunicaciones / IoT) *(por confirmar convocatoria vigente 2027-I)*.
 
 > **Título:** *Compensación higroscópica en el borde para evitar falsas alertas LoRaWAN en nodos solares de PM2.5 en clima costero*
 >
@@ -24,9 +24,9 @@
 
 - **Título tentativo:** *Edge Hygroscopic Compensation for Event-Triggered LoRaWAN PM2.5 Solar Nodes in Humid Coastal Climates*
 - **Revista objetivo (acceso abierto):** *HardwareX* (Elsevier) o *Sensors* (MDPI, sección *Sensor Networks*).
-- **Figura principal publicable:** Composición de dos paneles combinando:
+- **Figura principal publicable:** Composición combinando:
   1. [V3_verificacion_brisa_v1_matlab_vs_python.png](file:///home/tensei/ms_maestria/p2_atlas/laminas/V3_verificacion_brisa_v1_matlab_vs_python.png) (verificación cruzada $\times 2$ de la compuerta $\hat{C} = y_{\text{opt}}/g(\text{RH})$ y ahorro de voltaje KiBaM entre `brisa-v0` y `brisa-v1`).
-  2. [A5_galeria_regimenes_simulink.png](file:///home/tensei/ms_maestria/p2_atlas/laminas/A5_galeria_regimenes_simulink.png) / colisión con la saturación de batería ($H_{\text{sat}} = 0.143\text{ Wh/ciclo}$) e inanición energética ($H_{\min} = 0.05\text{ Wh/ciclo}$).
+  2. [C1_control_fpic_vs_base.png](file:///home/tensei/ms_maestria/p2_atlas/laminas/C1_control_fpic_vs_base.png) (control adaptativo FPIC `brisa-v1.2` vs. caso base y control clásico con verificación $\times 2$ y robustez $\pm 20\,\%$).
 
 | Sección IMRyD | Contenido y evidencia trazable en el repositorio |
 |---|---|
@@ -37,9 +37,14 @@
 
 ---
 
-## 3. Plan de Archivo Abierto y Obtención de DOI (Zenodo)
+## 3. Divulgación (Post de LinkedIn)
+- **Pieza lista (`v1.2.0`):** *«Un sensor que no grita en las noches húmedas.»* en [Post_LinkedIn_Alisio_E16.md](file:///home/tensei/ms_maestria/p4_ciencia_abierta/divulgacion/Post_LinkedIn_Alisio_E16.md).
 
-1. **Estado actual (17 dic 2026):** Repositorio público activo en https://github.com/LNieto-V/alisio-santa-marta con licencias `MIT` (código) y `CC BY 4.0` (documentación/datos), archivo `CITATION.cff` y etiqueta `v1.1.0-rc`.
+---
+
+## 4. Plan de Archivo Abierto y Obtención de DOI (Zenodo)
+
+1. **Estado actual (18 dic 2026):** Repositorio público activo en https://github.com/LNieto-V/alisio-santa-marta con licencias `MIT` (código) y `CC BY 4.0` (documentación/datos), archivo `CITATION.cff` y versión `v1.2.0`.
 2. **Paso 1 (18–20 dic):** Vincular la cuenta GitHub `LNieto-V` con **Zenodo** (`https://zenodo.org/account/settings/github/`) y activar el interruptor para el repositorio `LNieto-V/alisio-santa-marta`.
-3. **Paso 2 (22 dic · Cierre W3-3 Due Diligence):** Publicar el release estable **`v1.1.0`** en GitHub una vez completado el cierre de Feria, generando automáticamente el **DOI permanente de Zenodo**.
+3. **Paso 2 (22 dic · Cierre W3-3 Due Diligence):** Publicar el release estable **`v1.2.0`** en GitHub una vez completado el cierre de Feria, generando automáticamente el **DOI permanente de Zenodo**.
 4. **Paso 3:** Registrar el DOI en `CITATION.cff` y en el pie de página de [alisio-web](file:///home/tensei/ms_maestria/alisio-web/src/layouts/BaseLayout.astro).
