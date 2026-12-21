@@ -49,7 +49,7 @@ LAMINAS_DIR = BASE_DIR / "p2_atlas" / "laminas"
 BOVEDA_DIR = BASE_DIR / "boveda_MS_2026-II"
 DIST_DIR = BASE_DIR / "dist"
 OUTPUT_HTML = P3_DIR / "Alisio_by_VeltSystem_E16.html"
-VERSION_TAG = "v1.2.0"
+VERSION_TAG = "v1.3.0"
 
 
 def _read_csv_dicts(path: Path) -> List[Dict[str, str]]:

@@ -2,6 +2,15 @@
 
 Todos los cambios notables del Paquete Técnico-científico M&S (`MS26_E16`) se documentan en este archivo siguiendo [Keep a Changelog](https://keepachangelog.com/es-ES/1.0.0/) y [Semantic Versioning](https://semver.org/lang/es/).
 
+## [1.3.0] - 2026-12-20
+
+### Agregado (Due Diligence Ficha T3 · DD1–DD4 y Lazo Cerrado Sección 8)
+- **DD1 · Tabla maestra de datos SISAIRE (`datos_fuente`):** `scripts/alisio_cli.py` consolida estación, fuente (`SISAIRE · datos.gov.co (g4t8-zkc3)`), periodo (`01-Mar-2024 → 31-Dec-2025`), horas brutas vs. válidas (`2024/2025`), variables y unidades en `p3_dashboard/data/metricas.json`, visible en `/metricas/` y en el tablero offline.
+- **DD2 · Métricas realistas de falsas alertas y corte 2025 (`utilidad_mensual`):** reemplaza la inversión analítica ideal («0 falsas alertas») por evaluación determinística (semilla `2026`) con incertidumbre del sensor SHT31 (`±2.0 % HR`), aerosol `κ ±15 %` y error residual HIL `int8` (`0.58 µg/m³`). UNIMAG: `192 → 13` falsas (`−93.2 %`, `65/70` reales conservados; corte 2025: `15 → 0`). TAYRONA: `230 → 22` (`−90.4 %`, `28/32` reales conservados; corte 2025: `5 → 1`).
+- **DD3 · Plan de 1 página del nodo mínimo TRL 5:** `p4_ciencia_abierta/Plan_Nodo_Minimo_TRL5_E16.md` con BOM (~USD 96 / ~405 000 COP), cronograma de 4 semanas (Ene–Feb 2027) y criterios medibles para 7 noches húmedas en campo, integrado en `trl.json`, `/campo-trl5/` y el Dossier P1.
+- **Sección 8 · Control adaptativo FPIC-A (S6) y paridad MATLAB R2026b:** estimación diaria de `T*(k)` con EMA (`α = 0.25`) en `p1_modelo/control_fpic.py` eleva la robustez ±20 % de `6/7` a **`7/7`** (`1 → 0` cortes BMS en `solar_-20`), con `t_recup_dias = 2 d`, robustez `3/3` ante ruido (`±30 mV`) y retardo (`1 d`), verificación `h` vs `h/2` en KiBaM 2×2 (`|Δ| = 4.95e-10`) y paridad `p1_modelo/matlab/MS26_E16_07_control_fpic.m` (`ΔSoC ≤ 0.01 %`).
+- **DD4 · Preparación de Release `v1.3.0` y DOI en Zenodo:** `CITATION.cff`, `CHANGELOG.md`, `README.md`, `ponencia_y_articulo_E16.md` y piezas de divulgación alineadas con las cifras auditadas.
+
 ## [1.2.0] - 2026-12-18
 
 ### Agregado (Control FPIC, Manual de Usuario y Portafolio P4)

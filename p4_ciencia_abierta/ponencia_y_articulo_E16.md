@@ -44,7 +44,7 @@
 
 ## 4. Plan de Archivo Abierto y Obtención de DOI (Zenodo)
 
-1. **Estado actual (18 dic 2026):** Repositorio público activo en https://github.com/LNieto-V/alisio-santa-marta con licencias `MIT` (código) y `CC BY 4.0` (documentación/datos), archivo `CITATION.cff` y versión `v1.2.0`.
-2. **Paso 1 (18–20 dic):** Vincular la cuenta GitHub `LNieto-V` con **Zenodo** (`https://zenodo.org/account/settings/github/`) y activar el interruptor para el repositorio `LNieto-V/alisio-santa-marta`.
-3. **Paso 2 (22 dic · Cierre W3-3 Due Diligence):** Publicar el release estable **`v1.2.0`** en GitHub una vez completado el cierre de Feria, generando automáticamente el **DOI permanente de Zenodo**.
+1. **Estado actual (20 dic 2026):** Repositorio público activo en https://github.com/LNieto-V/alisio-santa-marta con licencias `MIT` (código) y `CC BY 4.0` (documentación/datos), archivo `CITATION.cff` y versión `v1.3.0`.
+2. **Paso 1:** Vincular la cuenta GitHub `LNieto-V` con **Zenodo** (`https://zenodo.org/account/settings/github/`) y activar el interruptor para el repositorio `LNieto-V/alisio-santa-marta`.
+3. **Paso 2 (22 dic · Cierre W3-3 Due Diligence):** Publicar el release estable **`v1.3.0`** en GitHub una vez completado el `git push`, generando automáticamente el **DOI permanente de Zenodo**.
 4. **Paso 3:** Registrar el DOI en `CITATION.cff` y en el pie de página de [alisio-web](file:///home/tensei/ms_maestria/alisio-web/src/layouts/BaseLayout.astro).

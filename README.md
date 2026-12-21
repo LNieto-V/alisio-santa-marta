@@ -51,7 +51,10 @@ ms_maestria/
 | Corte y rearme del BMS (histéresis) | Relé de voltaje $3.30\text{ V} / 3.65\text{ V}$ | [`MS26_E16_02_build_simulink.m`](p1_modelo/matlab/MS26_E16_02_build_simulink.m) |
 | Relé de alerta LoRaWAN | Histéresis $35 / 32\ \mu\text{g/m}^3$ (`θ_alerta`) | [`MS26_E16_03_Atlas_codim1.m`](p2_atlas/scripts/MS26_E16_03_Atlas_codim1.m) |
 | Validación y entrenamiento `brisa-v1` (MATLAB) | Compuerta $\hat{C}=y_{\text{opt}}/g(\text{RH})$ + `Ridge-ARX` `t+1h` | [`MS26_E16_06_brisa_v1_validacion.m`](p1_modelo/matlab/MS26_E16_06_brisa_v1_validacion.m) |
+| Control adaptativo FPIC / FPIC-A (Python ↔ MATLAB) | Mapa diario $q(k+1)=P(q(k),T(k))$ + EMA $T^*(k)$ (S6) | [`control_fpic.py`](p1_modelo/control_fpic.py) / [`MS26_E16_07_control_fpic.m`](p1_modelo/matlab/MS26_E16_07_control_fpic.m) |
 | Registro modular Python (M0) | `ModelVersion` + `REGISTRY` | [`p1_modelo/registry.py`](p1_modelo/registry.py) |
+
+- **Plan del nodo mínimo TRL 5 (DD3 · ~USD 96):** [`p4_ciencia_abierta/Plan_Nodo_Minimo_TRL5_E16.md`](p4_ciencia_abierta/Plan_Nodo_Minimo_TRL5_E16.md)
 
 ---
 

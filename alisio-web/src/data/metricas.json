@@ -13,10 +13,10 @@
         "def": "Error RK4 vs C*, MAE vs Simulink y sesgo de señal de alerta con RH>=85%"
       },
       "tiempo": {
-        "t50_ms": 44.448,
-        "t95_ms": 69.023,
-        "t50_s": 0.044448,
-        "t95_s": 0.069023,
+        "t50_ms": 45.579,
+        "t95_ms": 70.642,
+        "t50_s": 0.045579,
+        "t95_s": 0.070642,
         "n": 25
       },
       "robustez": {
@@ -47,10 +47,10 @@
         "mae_vbat_vs_matlab_v1": 1.468e-05
       },
       "tiempo": {
-        "t50_ms": 45.604,
-        "t95_ms": 45.799,
-        "t50_s": 0.045604,
-        "t95_s": 0.045799,
+        "t50_ms": 46.181,
+        "t95_ms": 46.744,
+        "t50_s": 0.046181,
+        "t95_s": 0.046744,
         "n": 25
       },
       "robustez": {
@@ -80,10 +80,10 @@
         "def": "Error RK4 vs C*, MAE vs Simulink y sesgo de señal de alerta con RH>=85%"
       },
       "tiempo": {
-        "t50_ms": 46.356,
-        "t95_ms": 46.613,
-        "t50_s": 0.046356,
-        "t95_s": 0.046613,
+        "t50_ms": 47.81,
+        "t95_ms": 48.104,
+        "t50_s": 0.04781,
+        "t95_s": 0.048104,
         "n": 25
       },
       "robustez": {
@@ -113,10 +113,10 @@
         "def": "Error RK4 vs C*, MAE vs Simulink y sesgo de señal de alerta con RH>=85%"
       },
       "tiempo": {
-        "t50_ms": 45.104,
-        "t95_ms": 45.488,
-        "t50_s": 0.045104,
-        "t95_s": 0.045488,
+        "t50_ms": 45.668,
+        "t95_ms": 61.294,
+        "t50_s": 0.045668,
+        "t95_s": 0.061294,
         "n": 25
       },
       "robustez": {
@@ -146,10 +146,10 @@
         "def": "Error RK4 vs C*, MAE vs Simulink y sesgo de señal de alerta con RH>=85%"
       },
       "tiempo": {
-        "t50_ms": 44.824,
-        "t95_ms": 45.043,
-        "t50_s": 0.044824,
-        "t95_s": 0.045043,
+        "t50_ms": 45.538,
+        "t95_ms": 46.144,
+        "t50_s": 0.045538,
+        "t95_s": 0.046144,
         "n": 25
       },
       "robustez": {

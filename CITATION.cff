@@ -1,8 +1,8 @@
 cff-version: 1.2.0
 message: "Si utilizas este paquete de modelado y simulación, por favor cítalo como se indica a continuación."
 title: "Paquete Técnico-científico M&S v1 (E16): Nodo AIoT de PM2.5 en Santa Marta — batería, humedad y regla de envío LoRaWAN"
-version: 1.2.0
-date-released: 2026-12-18
+version: 1.3.0
+date-released: 2026-12-20
 authors:
   - family-names: "Nieto Vargas"
     given-names: "Luis Mateo"
