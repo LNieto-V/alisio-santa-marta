@@ -342,6 +342,13 @@ def build_dossier(ctx: dict) -> Path:
       {_ftr(3)}
     </article>"""
 
+    plan_nodo = ctx["trl"].get("plan_nodo_trl5", {})
+    bom_rows = "".join(
+        f"<tr><td>{_e(b['componente'])}</td><td>{_e(b['funcion'])}</td><td style='text-align:right'>${b['costo_usd']}</td></tr>"
+        for b in plan_nodo.get("bom", [])
+    )
+    crit_li = "".join(f"<li>{_e(c)}</li>" for c in plan_nodo.get("criterios_exito", []))
+
     p4 = f"""
     <article class="page">
       <div>
@@ -357,15 +364,19 @@ def build_dossier(ctx: dict) -> Path:
             <tr><td><code>brisa-v3</code> (3.0.0)</td><td>Meta campo</td><td>Sombra Digital horaria (<code>alisio-unimag-01</code>)</td><td>Ingesta LoRaWAN continua sin intervención manual</td><td>Meta TRL 6</td></tr>
           </tbody>
         </table>
-        <div class="sec-t">7. Cambios Exactos por Salto de Versión</div>
+        <div class="sec-t">7. Plan del Nodo Mínimo TRL 5 (DD3 · {plan_nodo.get('ventana_despliegue', 'Ene–Feb 2027')})</div>
         <div class="box" style="margin-bottom:8px">
-          <p><strong>Salto v0 → v1 (Implementado):</strong> se sustituye la señal del relé LoRaWAN de <code>y_opt</code> crudo a <code>C_hat = y_opt / g(RH)</code> y se incorpora el costo de cómputo <code>E_inf = 6,40 µJ</code> en KiBaM.</p>
+          <p><strong>Presupuesto estimado:</strong> ~USD {plan_nodo.get('costo_total_usd', 96)} (~{plan_nodo.get('costo_total_cop', 405000):,} COP) · <strong>Prueba:</strong> {plan_nodo.get('duracion_prueba_dias', 7)} días continuos co-ubicado junto a SISAIRE UNIMAG · <strong>Doc:</strong> <code>{_e(plan_nodo.get('documento', 'p4_ciencia_abierta/Plan_Nodo_Minimo_TRL5_E16.md'))}</code></p>
+          <table style="margin-top:4px">
+            <thead><tr><th>Componente</th><th>Función</th><th style="text-align:right">USD</th></tr></thead>
+            <tbody>{bom_rows}</tbody>
+          </table>
+          <ul style="margin-top:6px;font-size:0.74rem">{crit_li}</ul>
         </div>
-        <div class="box" style="margin-bottom:8px">
-          <p><strong>Salto v1 → v1.2 (Implementado hoy):</strong> se añade el mapa diario de Poincaré <code>q(k+1) = P(q(k), T(k))</code> con ley FPIC <code>T(k) = (T_hat(q(k)) + N·T*)/(N + 1)</code>, estabilizando la carga en <code>SoC* = 65 %</code> con <code>|λ| = 0,3485 &lt; 1</code>.</p>
-        </div>
+        <div class="sec-t">8. Cambios Exactos por Salto de Versión</div>
         <div class="box soft">
-          <p style="margin:0"><strong>Salto v1.2 → v2 / v3 (Planificado):</strong> capturar ventana física nocturna en UNIMAG con <code>RH &gt; 97 %</code>, actualizar <code>degradacion_bateria_termica</code> y enlazar telemetría real horaria en <code>/campo-trl5/</code> y <code>/en-vivo/</code>.</p>
+          <p style="margin:0 0 4px"><strong>v0 → v1:</strong> señal del relé LoRaWAN de <code>y_opt</code> a <code>C_hat = y_opt/g(RH)</code> y costo <code>E_inf = 6,40 µJ</code> en KiBaM.</p>
+          <p style="margin:0"><strong>v1 → v1.2:</strong> mapa diario de Poincaré <code>q(k+1) = P(q(k), T(k))</code> con ley FPIC (<code>|λ| = 0,3485 &lt; 1</code>) en <code>SoC* = 65 %</code>.</p>
         </div>
       </div>
       {_ftr(4)}

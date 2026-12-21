@@ -15,7 +15,8 @@
       "fecha": "2026-12-22",
       "riesgo": "Lluvias o ausencia de eventos > 97 % RH durante la ventana de prueba",
       "recurso": "Nodo físico ESP32-S3 + sensor de referencia en campus",
-      "evidencia_preliminar": "data/sinteticos/ensayo_condensacion_gt97_trl5.csv"
+      "evidencia_preliminar": "data/sinteticos/ensayo_condensacion_gt97_trl5.csv",
+      "plan_nodo": "p4_ciencia_abierta/Plan_Nodo_Minimo_TRL5_E16.md"
     },
     {
       "trl": 6,
@@ -33,5 +34,27 @@
       "riesgo": "Mantenimiento de paneles solares y recalibración estacional",
       "recurso": "Red de monitoreo comunitario + soporte VeltSystem"
     }
-  ]
+  ],
+  "plan_nodo_trl5": {
+    "documento": "p4_ciencia_abierta/Plan_Nodo_Minimo_TRL5_E16.md",
+    "costo_total_usd": 96,
+    "costo_total_cop": 405000,
+    "tasa_cop_usd": 4200,
+    "duracion_prueba_dias": 7,
+    "ventana_despliegue": "Ene–Feb 2027",
+    "bom": [
+      { "componente": "Heltec WiFi LoRa 32 V3 (ESP32-S3 + SX1262 915 MHz)", "funcion": "Inferencia int8, control FPIC y enlace LoRaWAN", "costo_usd": 24 },
+      { "componente": "Plantower PMS5003 (alt.: Sensirion SPS30)", "funcion": "Sensor óptico PM2.5 (lectura cruda y_opt)", "costo_usd": 18 },
+      { "componente": "Sensirion SHT31-D (membrana PTFE, ±2 % HR)", "funcion": "Medición de humedad relativa y temperatura", "costo_usd": 8 },
+      { "componente": "Li-ion 18650 3.7 V / 3 500 mAh + portabatería", "funcion": "Almacenamiento KiBaM (Q_max = 3.5 Ah)", "costo_usd": 9 },
+      { "componente": "Panel solar 6 V / 5 W + cargador BMS (CN3791 / DW01A)", "funcion": "Cosecha solar y corte/reconexión 3.30 / 3.65 V", "costo_usd": 18 },
+      { "componente": "INA219 + carcasa IP65 con escudo ventilado", "funcion": "Telemetría V_bat/I_load y protección a intemperie", "costo_usd": 19 }
+    ],
+    "criterios_exito": [
+      "Cobertura ≥ 95 % (≥ 160/168 h) con al menos 3 noches HR > 85 % (y registro de eventos > 97 % si ocurren).",
+      "Reducción de falsas alertas nocturnas ≥ 80 % vs. lectura cruda (brisa-v0) y sensibilidad ≥ 85 % en episodios ≥ 35 µg/m³.",
+      "Exactitud MAE ≤ 3.5 µg/m³ en HR ≤ 97 % y MAE ≤ 6.0 µg/m³ en condensación extrema (HR > 97 %).",
+      "Autonomía energética: 0 cortes BMS (V_bat > 3.30 V) durante 7 días bajo control adaptativo FPIC."
+    ]
+  }
 }

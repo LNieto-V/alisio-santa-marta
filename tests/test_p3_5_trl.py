@@ -26,6 +26,16 @@ class TestP35Trl(unittest.TestCase):
             self.assertGreater(int(h["trl"]), actual)
             self.assertTrue(h["fecha"].strip())
             self.assertTrue(h["criterio"].strip())
+            if int(h["trl"]) == 5:
+                self.assertIn("plan_nodo", h)
+                self.assertTrue((BASE_DIR / h["plan_nodo"]).exists(), f"Falta plan nodo TRL 5: {h['plan_nodo']}")
+
+        plan = data.get("plan_nodo_trl5")
+        self.assertIsNotNone(plan, "Falta plan_nodo_trl5 en trl.json")
+        self.assertGreater(plan["costo_total_usd"], 0)
+        self.assertGreaterEqual(len(plan["bom"]), 5)
+        self.assertGreaterEqual(len(plan["criterios_exito"]), 4)
+        self.assertTrue((BASE_DIR / plan["documento"]).exists())
 
 
 if __name__ == "__main__":

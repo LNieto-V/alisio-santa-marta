@@ -2,6 +2,9 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { withBase } from '../lib/url';
 import validacionTrl5 from '../data/validacion_campo_trl5.json';
+import trl from '../data/trl.json';
+
+const planNodo = (trl as any).plan_nodo_trl5;
 
 const ensayoDefault = [
   'timestamp,pm25_ref,pm25_nodo_raw,pm25_nodo_brisa,rh_pct,v_bat,alerta_lora,evento_lluvia',
@@ -56,6 +59,40 @@ const ensayoDefault = [
       <svg id="svg_trl5" class="chart" viewBox="0 0 960 250" role="img" aria-label="Curva de validación TRL 5"></svg>
       <p id="trl5_note" class="tip" style="margin:10px 0 0">{validacionTrl5.nota}</p>
     </div>
+
+    {planNodo && (
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px">
+          <h2 style="margin:0">Plan del nodo mínimo (hito TRL 5)</h2>
+          <span class="badge">{planNodo.ventana_despliegue} · {planNodo.duracion_prueba_dias} días · ~USD {planNodo.costo_total_usd} (~{planNodo.costo_total_cop.toLocaleString('es-CO')} COP)</span>
+        </div>
+        <p class="tip" style="margin:8px 0 12px">Documento completo: <code>{planNodo.documento}</code>. Lista de materiales (BOM) para validación co-ubicada en campus UNIMAG junto a estación SISAIRE.</p>
+        <div class="table-wrap" style="margin-bottom:14px">
+          <table>
+            <thead><tr><th>Componente</th><th>Función en el nodo</th><th>Costo est. (USD)</th></tr></thead>
+            <tbody>
+              {planNodo.bom.map((b: any) => (
+                <tr>
+                  <td><strong>{b.componente}</strong></td>
+                  <td>{b.funcion}</td>
+                  <td class="mono">${b.costo_usd}</td>
+                </tr>
+              ))}
+              <tr>
+                <td colspan="2"><strong>Total nodo mínimo</strong></td>
+                <td class="mono"><strong>${planNodo.costo_total_usd}</strong></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <h3 style="margin:0 0 8px;font-size:0.98rem">Criterios medibles de éxito ({planNodo.duracion_prueba_dias} noches húmedas)</h3>
+        <ul style="margin:0;padding-left:18px;line-height:1.5">
+          {planNodo.criterios_exito.map((c: string) => (
+            <li>{c}</li>
+          ))}
+        </ul>
+      </div>
+    )}
 
     <details class="drawer">
       <summary>Subir tus propias mediciones de campo (CSV) o descargar plantilla</summary>
