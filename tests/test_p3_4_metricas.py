@@ -62,6 +62,23 @@ class TestP34Metricas(unittest.TestCase):
         self.assertLess(data["validacion_matlab_v1"]["brisa_v1"]["mae_Vbat_vs_python"], 0.01)
         self.assertIsNone(data["pendientes_trl5"]["degradacion_bateria_termica"])
 
+        # Due diligence T3: tabla maestra de datos y falsas alarmas mensuales realistas
+        self.assertIn("datos_fuente", data)
+        est = {e["estacion"]: e for e in data["datos_fuente"]["estaciones"]}
+        self.assertIn("UNIMAG", est)
+        self.assertIn("TAYRONA", est)
+        self.assertGreater(est["UNIMAG"]["horas_2025"], 0)
+        self.assertGreater(est["TAYRONA"]["horas_2025"], 0)
+        self.assertGreaterEqual(len(data["datos_fuente"]["variables"]), 5)
+
+        for st in ("unimag", "tayrona"):
+            u35 = {r["theta_ug_m3"]: r for r in data["utilidad_umbrales"][st]}[35]
+            self.assertLess(u35["falsas_alertas_v1"], u35["falsas_alertas_v0"])
+            self.assertEqual(u35["falsas_alertas_evitadas"], u35["falsas_alertas_v0"] - u35["falsas_alertas_v1"])
+            self.assertIn(st, data["utilidad_mensual"])
+            self.assertGreater(data["utilidad_mensual"][st]["n_horas_2025"], 0)
+            self.assertGreaterEqual(data["utilidad_mensual"][st]["evitadas_2025"], 0)
+
 
 if __name__ == "__main__":
     unittest.main()

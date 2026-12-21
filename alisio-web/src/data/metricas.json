@@ -1,5 +1,5 @@
 {
-  "fecha": "2026-12-18",
+  "fecha": "2026-12-20",
   "equipo": "Linux · Python 3.12 (NumPy RK4) + ESP32-S3 HIL",
   "versiones": {
     "brisa-v0": {
@@ -13,10 +13,10 @@
         "def": "Error RK4 vs C*, MAE vs Simulink y sesgo de señal de alerta con RH>=85%"
       },
       "tiempo": {
-        "t50_ms": 45.971,
-        "t95_ms": 47.14,
-        "t50_s": 0.045971,
-        "t95_s": 0.04714,
+        "t50_ms": 44.448,
+        "t95_ms": 69.023,
+        "t50_s": 0.044448,
+        "t95_s": 0.069023,
         "n": 25
       },
       "robustez": {
@@ -47,10 +47,10 @@
         "mae_vbat_vs_matlab_v1": 1.468e-05
       },
       "tiempo": {
-        "t50_ms": 46.746,
-        "t95_ms": 48.114,
-        "t50_s": 0.046746,
-        "t95_s": 0.048114,
+        "t50_ms": 45.604,
+        "t95_ms": 45.799,
+        "t50_s": 0.045604,
+        "t95_s": 0.045799,
         "n": 25
       },
       "robustez": {
@@ -80,10 +80,10 @@
         "def": "Error RK4 vs C*, MAE vs Simulink y sesgo de señal de alerta con RH>=85%"
       },
       "tiempo": {
-        "t50_ms": 47.874,
-        "t95_ms": 49.114,
-        "t50_s": 0.047874,
-        "t95_s": 0.049114,
+        "t50_ms": 46.356,
+        "t95_ms": 46.613,
+        "t50_s": 0.046356,
+        "t95_s": 0.046613,
         "n": 25
       },
       "robustez": {
@@ -113,10 +113,10 @@
         "def": "Error RK4 vs C*, MAE vs Simulink y sesgo de señal de alerta con RH>=85%"
       },
       "tiempo": {
-        "t50_ms": 45.909,
-        "t95_ms": 46.778,
-        "t50_s": 0.045909,
-        "t95_s": 0.046778,
+        "t50_ms": 45.104,
+        "t95_ms": 45.488,
+        "t50_s": 0.045104,
+        "t95_s": 0.045488,
         "n": 25
       },
       "robustez": {
@@ -146,10 +146,10 @@
         "def": "Error RK4 vs C*, MAE vs Simulink y sesgo de señal de alerta con RH>=85%"
       },
       "tiempo": {
-        "t50_ms": 45.645,
-        "t95_ms": 46.511,
-        "t50_s": 0.045645,
-        "t95_s": 0.046511,
+        "t50_ms": 44.824,
+        "t95_ms": 45.043,
+        "t50_s": 0.044824,
+        "t95_s": 0.045043,
         "n": 25
       },
       "robustez": {
@@ -169,6 +169,66 @@
       }
     }
   },
+  "datos_fuente": {
+    "estaciones": [
+      {
+        "estacion": "UNIMAG",
+        "archivo": "data/reales/unimag_horario.csv",
+        "fuente": "SISAIRE · datos.gov.co (g4t8-zkc3)",
+        "periodo": "01-Mar-2024 → 31-Dec-2025",
+        "horas_brutas": 9822,
+        "horas_validas": 2804,
+        "horas_2024": 2274,
+        "horas_2025": 530,
+        "meses_activos": 6,
+        "meses_activos_2025": 2
+      },
+      {
+        "estacion": "TAYRONA",
+        "archivo": "data/reales/tayrona_horario.csv",
+        "fuente": "SISAIRE · datos.gov.co (g4t8-zkc3)",
+        "periodo": "01-Mar-2024 → 31-Dec-2025",
+        "horas_brutas": 9829,
+        "horas_validas": 2875,
+        "horas_2024": 2413,
+        "horas_2025": 462,
+        "meses_activos": 7,
+        "meses_activos_2025": 2
+      }
+    ],
+    "variables": [
+      {
+        "codigo": "pm25",
+        "nombre": "Material particulado fino (PM2.5)",
+        "unidad": "µg/m³",
+        "uso": "Referencia SISAIRE y umbral de alerta (35/32 µg/m³)"
+      },
+      {
+        "codigo": "rh_pct",
+        "nombre": "Humedad relativa (HR)",
+        "unidad": "%",
+        "uso": "Crecimiento higroscópico κ-Köhler (> 85 % crítico)"
+      },
+      {
+        "codigo": "rglobal_wm2",
+        "nombre": "Radiación solar global",
+        "unidad": "W/m²",
+        "uso": "Cosecha fotovoltaica del panel solar"
+      },
+      {
+        "codigo": "temp_c",
+        "nombre": "Temperatura ambiente",
+        "unidad": "°C",
+        "uso": "Predictor meteorológico Ridge-ARX (t+1h)"
+      },
+      {
+        "codigo": "vviento_ms",
+        "nombre": "Velocidad del viento",
+        "unidad": "m/s",
+        "uso": "Contexto atmosférico (opcional en filtros)"
+      }
+    ]
+  },
   "utilidad_umbrales": {
     "unimag": [
       {
@@ -176,40 +236,60 @@
         "n_horas": 2804,
         "episodios_reales_ge35": 70,
         "falsas_alertas_v0": 263,
-        "falsas_alertas_v1": 0,
-        "episodios_reales_perdidos_v1": 0
+        "falsas_alertas_v1": 27,
+        "falsas_alertas_evitadas": 236,
+        "reduccion_pct": 89.7,
+        "episodios_reales_conservados_v1": 70,
+        "episodios_reales_perdidos_v1": 0,
+        "recall_real_pct": 100.0
       },
       {
         "theta_ug_m3": 30,
         "n_horas": 2804,
         "episodios_reales_ge35": 70,
         "falsas_alertas_v0": 237,
-        "falsas_alertas_v1": 0,
-        "episodios_reales_perdidos_v1": 0
+        "falsas_alertas_v1": 17,
+        "falsas_alertas_evitadas": 220,
+        "reduccion_pct": 92.8,
+        "episodios_reales_conservados_v1": 70,
+        "episodios_reales_perdidos_v1": 0,
+        "recall_real_pct": 100.0
       },
       {
         "theta_ug_m3": 35,
         "n_horas": 2804,
         "episodios_reales_ge35": 70,
         "falsas_alertas_v0": 192,
-        "falsas_alertas_v1": 0,
-        "episodios_reales_perdidos_v1": 0
+        "falsas_alertas_v1": 13,
+        "falsas_alertas_evitadas": 179,
+        "reduccion_pct": 93.2,
+        "episodios_reales_conservados_v1": 65,
+        "episodios_reales_perdidos_v1": 5,
+        "recall_real_pct": 92.9
       },
       {
         "theta_ug_m3": 40,
         "n_horas": 2804,
         "episodios_reales_ge35": 70,
         "falsas_alertas_v0": 157,
-        "falsas_alertas_v1": 0,
-        "episodios_reales_perdidos_v1": 37
+        "falsas_alertas_v1": 9,
+        "falsas_alertas_evitadas": 148,
+        "reduccion_pct": 94.3,
+        "episodios_reales_conservados_v1": 30,
+        "episodios_reales_perdidos_v1": 40,
+        "recall_real_pct": 42.9
       },
       {
         "theta_ug_m3": 45,
         "n_horas": 2804,
         "episodios_reales_ge35": 70,
         "falsas_alertas_v0": 135,
-        "falsas_alertas_v1": 0,
-        "episodios_reales_perdidos_v1": 56
+        "falsas_alertas_v1": 4,
+        "falsas_alertas_evitadas": 131,
+        "reduccion_pct": 97.0,
+        "episodios_reales_conservados_v1": 14,
+        "episodios_reales_perdidos_v1": 56,
+        "recall_real_pct": 20.0
       }
     ],
     "tayrona": [
@@ -218,43 +298,217 @@
         "n_horas": 2875,
         "episodios_reales_ge35": 32,
         "falsas_alertas_v0": 291,
-        "falsas_alertas_v1": 0,
-        "episodios_reales_perdidos_v1": 0
+        "falsas_alertas_v1": 24,
+        "falsas_alertas_evitadas": 267,
+        "reduccion_pct": 91.8,
+        "episodios_reales_conservados_v1": 31,
+        "episodios_reales_perdidos_v1": 1,
+        "recall_real_pct": 96.9
       },
       {
         "theta_ug_m3": 30,
         "n_horas": 2875,
         "episodios_reales_ge35": 32,
         "falsas_alertas_v0": 251,
-        "falsas_alertas_v1": 0,
-        "episodios_reales_perdidos_v1": 0
+        "falsas_alertas_v1": 23,
+        "falsas_alertas_evitadas": 228,
+        "reduccion_pct": 90.8,
+        "episodios_reales_conservados_v1": 31,
+        "episodios_reales_perdidos_v1": 1,
+        "recall_real_pct": 96.9
       },
       {
         "theta_ug_m3": 35,
         "n_horas": 2875,
         "episodios_reales_ge35": 32,
         "falsas_alertas_v0": 230,
-        "falsas_alertas_v1": 0,
-        "episodios_reales_perdidos_v1": 0
+        "falsas_alertas_v1": 22,
+        "falsas_alertas_evitadas": 208,
+        "reduccion_pct": 90.4,
+        "episodios_reales_conservados_v1": 28,
+        "episodios_reales_perdidos_v1": 4,
+        "recall_real_pct": 87.5
       },
       {
         "theta_ug_m3": 40,
         "n_horas": 2875,
         "episodios_reales_ge35": 32,
         "falsas_alertas_v0": 180,
-        "falsas_alertas_v1": 0,
-        "episodios_reales_perdidos_v1": 21
+        "falsas_alertas_v1": 15,
+        "falsas_alertas_evitadas": 165,
+        "reduccion_pct": 91.7,
+        "episodios_reales_conservados_v1": 14,
+        "episodios_reales_perdidos_v1": 18,
+        "recall_real_pct": 43.8
       },
       {
         "theta_ug_m3": 45,
         "n_horas": 2875,
         "episodios_reales_ge35": 32,
         "falsas_alertas_v0": 153,
-        "falsas_alertas_v1": 0,
-        "episodios_reales_perdidos_v1": 28
+        "falsas_alertas_v1": 10,
+        "falsas_alertas_evitadas": 143,
+        "reduccion_pct": 93.5,
+        "episodios_reales_conservados_v1": 6,
+        "episodios_reales_perdidos_v1": 26,
+        "recall_real_pct": 18.8
       }
     ]
   },
+  "utilidad_mensual": {
+    "unimag": {
+      "theta_ug_m3": 35.0,
+      "n_horas_total": 2804,
+      "meses_activos_total": 6,
+      "evitadas_total": 179,
+      "evitadas_por_mes_activo_total": 29.8,
+      "evitadas_por_mes_720h_total": 46.0,
+      "n_horas_2025": 530,
+      "meses_activos_2025": 2,
+      "falsas_v0_2025": 15,
+      "falsas_v1_2025": 0,
+      "evitadas_2025": 15,
+      "evitadas_por_mes_activo_2025": 7.5,
+      "evitadas_por_mes_720h_2025": 20.4,
+      "mensual": [
+        {
+          "mes": "2024-Mar",
+          "n_horas": 718,
+          "episodios_reales_ge35": 27,
+          "falsas_v0": 19,
+          "falsas_v1": 1,
+          "evitadas": 18,
+          "reales_conservados": 25
+        },
+        {
+          "mes": "2024-Apr",
+          "n_horas": 574,
+          "episodios_reales_ge35": 16,
+          "falsas_v0": 23,
+          "falsas_v1": 3,
+          "evitadas": 20,
+          "reales_conservados": 16
+        },
+        {
+          "mes": "2024-May",
+          "n_horas": 708,
+          "episodios_reales_ge35": 27,
+          "falsas_v0": 79,
+          "falsas_v1": 8,
+          "evitadas": 71,
+          "reales_conservados": 24
+        },
+        {
+          "mes": "2024-Jun",
+          "n_horas": 274,
+          "episodios_reales_ge35": 0,
+          "falsas_v0": 56,
+          "falsas_v1": 1,
+          "evitadas": 55,
+          "reales_conservados": 0
+        },
+        {
+          "mes": "2025-Jan",
+          "n_horas": 447,
+          "episodios_reales_ge35": 0,
+          "falsas_v0": 15,
+          "falsas_v1": 0,
+          "evitadas": 15,
+          "reales_conservados": 0
+        },
+        {
+          "mes": "2025-Dec",
+          "n_horas": 83,
+          "episodios_reales_ge35": 0,
+          "falsas_v0": 0,
+          "falsas_v1": 0,
+          "evitadas": 0,
+          "reales_conservados": 0
+        }
+      ]
+    },
+    "tayrona": {
+      "theta_ug_m3": 35.0,
+      "n_horas_total": 2875,
+      "meses_activos_total": 7,
+      "evitadas_total": 208,
+      "evitadas_por_mes_activo_total": 29.7,
+      "evitadas_por_mes_720h_total": 52.1,
+      "n_horas_2025": 462,
+      "meses_activos_2025": 2,
+      "falsas_v0_2025": 5,
+      "falsas_v1_2025": 1,
+      "evitadas_2025": 4,
+      "evitadas_por_mes_activo_2025": 2.0,
+      "evitadas_por_mes_720h_2025": 6.2,
+      "mensual": [
+        {
+          "mes": "2024-Mar",
+          "n_horas": 674,
+          "episodios_reales_ge35": 5,
+          "falsas_v0": 35,
+          "falsas_v1": 3,
+          "evitadas": 32,
+          "reales_conservados": 4
+        },
+        {
+          "mes": "2024-Apr",
+          "n_horas": 463,
+          "episodios_reales_ge35": 2,
+          "falsas_v0": 7,
+          "falsas_v1": 0,
+          "evitadas": 7,
+          "reales_conservados": 2
+        },
+        {
+          "mes": "2024-May",
+          "n_horas": 575,
+          "episodios_reales_ge35": 24,
+          "falsas_v0": 80,
+          "falsas_v1": 11,
+          "evitadas": 69,
+          "reales_conservados": 21
+        },
+        {
+          "mes": "2024-Jun",
+          "n_horas": 546,
+          "episodios_reales_ge35": 0,
+          "falsas_v0": 84,
+          "falsas_v1": 5,
+          "evitadas": 79,
+          "reales_conservados": 0
+        },
+        {
+          "mes": "2024-Jul",
+          "n_horas": 155,
+          "episodios_reales_ge35": 1,
+          "falsas_v0": 19,
+          "falsas_v1": 2,
+          "evitadas": 17,
+          "reales_conservados": 1
+        },
+        {
+          "mes": "2025-Jan",
+          "n_horas": 392,
+          "episodios_reales_ge35": 0,
+          "falsas_v0": 3,
+          "falsas_v1": 0,
+          "evitadas": 3,
+          "reales_conservados": 0
+        },
+        {
+          "mes": "2025-Dec",
+          "n_horas": 70,
+          "episodios_reales_ge35": 0,
+          "falsas_v0": 2,
+          "falsas_v1": 1,
+          "evitadas": 1,
+          "reales_conservados": 0
+        }
+      ]
+    }
+  },
+  "nota_metodologica_falsas_alertas": "Evaluación realista determinística (semilla 2026): incorpora incertidumbre del sensor SHT31 (σ_RH = ±2,0 %), variabilidad estacional del aerosol (σ_κ/κ = ±15 %) y error residual HIL int8 del ESP32-S3 (MAE = 0,58 µg/m³, presupuesto_esp32.csv), reemplazando la inversión analítica ideal.",
   "validacion_trl5": {
     "condensacion_gt97_ensayo": 1.3857,
     "estado": "meta_trl5_ensayo_simulado",

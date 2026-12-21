@@ -190,7 +190,7 @@ def build_tarjeta(ctx: dict) -> Path:
       <div class="box">
         <h2>Valor y diferencial</h2>
         <ul>
-          <li>Elimina <strong>{u35['falsas_alertas_v0']}</strong> falsas alertas en UNIMAG ({u35['n_horas']} h) y <strong>{t35['falsas_alertas_v0']}</strong> en TAYRONA ({t35['n_horas']} h) con <strong>0 episodios reales perdidos</strong>.</li>
+          <li>Evita <strong>{u35['falsas_alertas_evitadas']}</strong> falsas alertas en UNIMAG ({u35['falsas_alertas_v0']} → {u35['falsas_alertas_v1']}, −{u35['reduccion_pct']} %) y <strong>{t35['falsas_alertas_evitadas']}</strong> en TAYRONA ({t35['falsas_alertas_v0']} → {t35['falsas_alertas_v1']}, −{t35['reduccion_pct']} %) conservando <strong>{u35['episodios_reales_conservados_v1']}/{u35['episodios_reales_ge35']}</strong> y <strong>{t35['episodios_reales_conservados_v1']}/{t35['episodios_reales_ge35']}</strong> episodios reales.</li>
           <li>Inferencia <code>DLinear int8</code> en ESP32-S3 cuesta <strong>6,40 µJ</strong> (7 738× menos que transmitir por LoRaWAN: 49,5 mJ).</li>
           <li>Control FPIC (<code>v1.2</code>): <strong>{s['fpic']['resumen']['cortes_bms']}</strong> cortes BMS en 30 d nublados vs <strong>{s['base_fijo_rapido']['resumen']['cortes_bms']}</strong> en base fijo.</li>
         </ul>
@@ -351,7 +351,7 @@ def build_dossier(ctx: dict) -> Path:
           <thead><tr><th>Versión</th><th>Estado</th><th>Ecuaciones / Capacidades</th><th>Evidencia clave</th><th>TRL</th></tr></thead>
           <tbody>
             <tr><td><code>brisa-v0</code> (0.1.0)</td><td>Base cerrada</td><td>Nazaroff + κ-Köhler + KiBaM + relé crudo</td><td>Simulink vs ode45 (V1), 192 falsas en UNIMAG</td><td>TRL 3</td></tr>
-            <tr><td><code>brisa-v1</code> (1.0.0)</td><td>Verificada ×2</td><td>Compuerta <code>C_hat = y_opt/g(RH)</code> + 6,40 µJ ESP32-S3</td><td>0 falsas alertas, paridad MATLAB R2026b (V3)</td><td><strong>TRL 4</strong></td></tr>
+            <tr><td><code>brisa-v1</code> (1.0.0)</td><td>Verificada ×2</td><td>Compuerta <code>C_hat = y_opt/g(RH)</code> + 6,40 µJ ESP32-S3</td><td>−93,2 % falsas en UNIMAG, paridad MATLAB R2026b (V3)</td><td><strong>TRL 4</strong></td></tr>
             <tr><td><code>brisa-v1.2</code> (1.2.0)</td><td><strong>ACTUAL (Feria)</strong></td><td>Control FPIC sobre periodo LoRaWAN <code>T(k)</code></td><td>0 cortes BMS, 6/7 robustez ±20 %, lámina C1, 20/20 OK</td><td><strong>TRL 4</strong></td></tr>
             <tr><td><code>brisa-v2</code> (2.0.0)</td><td>Meta 22 dic</td><td>Condensación real <code>RH &gt; 97 %</code> + ajuste térmico KiBaM</td><td>Medición física en campus frente a referencia</td><td>Meta TRL 5</td></tr>
             <tr><td><code>brisa-v3</code> (3.0.0)</td><td>Meta campo</td><td>Sombra Digital horaria (<code>alisio-unimag-01</code>)</td><td>Ingesta LoRaWAN continua sin intervención manual</td><td>Meta TRL 6</td></tr>
@@ -395,15 +395,19 @@ def build_portafolio(ctx: dict) -> Path:
     trl = ctx["trl"]
     u_rows = m["utilidad_umbrales"]["unimag"]
     t_rows = m["utilidad_umbrales"]["tayrona"]
+    u35 = {r["theta_ug_m3"]: r for r in u_rows}[35]
+    t35 = {r["theta_ug_m3"]: r for r in t_rows}[35]
+    um = m["utilidad_mensual"]["unimag"]
+    tm = m["utilidad_mensual"]["tayrona"]
     s = ctrl["series"]
     rob = ctrl["robustez_20pct"]
 
     u_tr = "".join(
-        f"<tr><td>{r['theta_ug_m3']}</td><td>{r['episodios_reales_ge35']}</td><td>{r['falsas_alertas_v0']}</td><td>{r['falsas_alertas_v1']}</td><td>{r['episodios_reales_perdidos_v1']}</td></tr>"
+        f"<tr><td>{r['theta_ug_m3']}</td><td>{r['falsas_alertas_v0']}</td><td>{r['falsas_alertas_v1']}</td><td>{r['falsas_alertas_evitadas']} ({r['reduccion_pct']} %)</td><td>{r['episodios_reales_conservados_v1']}/{r['episodios_reales_ge35']}</td></tr>"
         for r in u_rows
     )
     t_tr = "".join(
-        f"<tr><td>{r['theta_ug_m3']}</td><td>{r['episodios_reales_ge35']}</td><td>{r['falsas_alertas_v0']}</td><td>{r['falsas_alertas_v1']}</td><td>{r['episodios_reales_perdidos_v1']}</td></tr>"
+        f"<tr><td>{r['theta_ug_m3']}</td><td>{r['falsas_alertas_v0']}</td><td>{r['falsas_alertas_v1']}</td><td>{r['falsas_alertas_evitadas']} ({r['reduccion_pct']} %)</td><td>{r['episodios_reales_conservados_v1']}/{r['episodios_reales_ge35']}</td></tr>"
         for r in t_rows
     )
 
@@ -439,7 +443,7 @@ def build_portafolio(ctx: dict) -> Path:
   <div class="box">
     <p><strong>Evento objetivo:</strong> <strong>IEEE LATINCOM</strong> o <strong>ColCom</strong> (Congreso Colombiano de Comunicaciones / IoT) <em>[por confirmar convocatoria vigente 2027-I]</em> · <strong>Modalidad:</strong> Ponencia oral + demostración PWA.</p>
     <p><strong>Título:</strong> <em>Compensación higroscópica en el borde y control adaptativo FPIC para evitar falsas alertas LoRaWAN en nodos solares de PM₂.₅ en clima costero.</em></p>
-    <p>En ciudades costeras tropicales como Santa Marta, la humedad relativa nocturna supera con frecuencia el 85 %. Bajo estas condiciones, los sensores ópticos de bajo costo sobreestiman la concentración de material particulado fino (PM₂.₅) por crecimiento higroscópico (κ-Köhler), disparando transmisiones LoRaWAN innecesarias que agotan la batería solar. Este trabajo presenta <strong>Alisio</strong> (modelo físico <strong>Brisa v1.2.0</strong>), un paquete técnico-científico híbrido que acopla dinámica de cámara de Nazaroff, κ-Köhler por tramos, batería de dos tanques KiBaM con corte BMS (3,30/3,65 V) y relé LoRaWAN (35/32 µg/m³). Frente a la versión base sin filtro (<code>brisa-v0</code>), <code>brisa-v1</code> ejecuta compensación en un microcontrolador ESP32-S3 (<code>DLinear int8</code>, 6,40 µJ/inferencia, 7 738× más económica que transmitir por radio) y elimina 192 falsas alertas en UNIMAG (2 804 h) y 230 en TAYRONA (2 875 h) sin perder ningún episodio real. Adicionalmente, <code>brisa-v1.2</code> incorpora Control por Inducción al Punto Fijo (FPIC, Angulo &amp; Taborda, 2017) sobre el periodo de envío LoRaWAN, evitando los 5 cortes de batería del esquema fijo en 30 días nublados con variación 4× menor que un control clásico proporcional. El sistema cuenta con paridad Python/MATLAB R2026b, 20 pruebas automáticas y aplicación web abierta PWA.</p>
+    <p>En ciudades costeras tropicales como Santa Marta, la humedad relativa nocturna supera con frecuencia el 85 %. Bajo estas condiciones, los sensores ópticos de bajo costo sobreestiman la concentración de material particulado fino (PM₂.₅) por crecimiento higroscópico (κ-Köhler), disparando transmisiones LoRaWAN innecesarias que agotan la batería solar. Este trabajo presenta <strong>Alisio</strong> (modelo físico <strong>Brisa v1.2.0</strong>), un paquete técnico-científico híbrido que acopla dinámica de cámara de Nazaroff, κ-Köhler por tramos, batería de dos tanques KiBaM con corte BMS (3,30/3,65 V) y relé LoRaWAN (35/32 µg/m³). Frente a la versión base sin filtro (<code>brisa-v0</code>), <code>brisa-v1</code> ejecuta compensación en un microcontrolador ESP32-S3 (<code>DLinear int8</code>, 6,40 µJ/inferencia, 7 738× más económica que transmitir por radio) e incorporando incertidumbre realista de sensor y chip (SHT31 ±2 %, κ ±15 %, HIL 0,58 µg/m³) evita {u35['falsas_alertas_evitadas']} falsas alertas en UNIMAG ({u35['falsas_alertas_v0']} → {u35['falsas_alertas_v1']}, −{u35['reduccion_pct']} %) y {t35['falsas_alertas_evitadas']} en TAYRONA ({t35['falsas_alertas_v0']} → {t35['falsas_alertas_v1']}, −{t35['reduccion_pct']} %), conservando {u35['episodios_reales_conservados_v1']}/{u35['episodios_reales_ge35']} y {t35['episodios_reales_conservados_v1']}/{t35['episodios_reales_ge35']} episodios reales. En el corte 2025 evita {um['evitadas_2025']} falsas alarmas en UNIMAG ({um['n_horas_2025']} h) y {tm['evitadas_2025']} en TAYRONA ({tm['n_horas_2025']} h). Adicionalmente, <code>brisa-v1.2</code> incorpora Control por Inducción al Punto Fijo (FPIC, Angulo &amp; Taborda, 2017) sobre el periodo de envío LoRaWAN, evitando los 5 cortes de batería del esquema fijo en 30 días nublados con variación 4× menor que un control clásico proporcional. El sistema cuenta con paridad Python/MATLAB R2026b, 20 pruebas automáticas y aplicación web abierta PWA.</p>
   </div>
 
   <div class="sec-t">2. Plan de Artículo Científico (Estructura IMRyD)</div>
@@ -456,16 +460,16 @@ def build_portafolio(ctx: dict) -> Path:
   <div class="sec-t">3. Evidencia Cuantitativa Real (SISAIRE + ESP32-S3 HIL + FPIC)</div>
   <div class="grid2">
     <div class="box">
-      <h2>Barrido de umbrales · UNIMAG (2 804 h)</h2>
+      <h2>Barrido de umbrales · UNIMAG ({u35['n_horas']} h)</h2>
       <table>
-        <thead><tr><th>θ (µg/m³)</th><th>Reales ≥35</th><th>Falsas v0</th><th>Falsas v1</th><th>Perdidas v1</th></tr></thead>
+        <thead><tr><th>θ (µg/m³)</th><th>Falsas v0</th><th>Falsas v1</th><th>Evitadas (%)</th><th>Conservados</th></tr></thead>
         <tbody>{u_tr}</tbody>
       </table>
     </div>
     <div class="box">
-      <h2>Barrido de umbrales · TAYRONA (2 875 h)</h2>
+      <h2>Barrido de umbrales · TAYRONA ({t35['n_horas']} h)</h2>
       <table>
-        <thead><tr><th>θ (µg/m³)</th><th>Reales ≥35</th><th>Falsas v0</th><th>Falsas v1</th><th>Perdidas v1</th></tr></thead>
+        <thead><tr><th>θ (µg/m³)</th><th>Falsas v0</th><th>Falsas v1</th><th>Evitadas (%)</th><th>Conservados</th></tr></thead>
         <tbody>{t_tr}</tbody>
       </table>
     </div>
@@ -489,7 +493,7 @@ def build_portafolio(ctx: dict) -> Path:
   <div class="sec-t">4. Pieza de Divulgación Científica · Post de LinkedIn</div>
   <div class="box soft">
     <h2>«Un sensor que no grita en las noches húmedas.»</h2>
-    <p>En Santa Marta, cuando cae la noche y la humedad supera el 85 %, el aire puede estar limpio pero un sensor económico empieza a marcar picos falsos por culpa de las gotitas de agua sobre las partículas. Con <strong>Alisio (Brisa v1.2.0)</strong> filtramos ese error directamente en el chip ESP32-S3 (6,40 µJ) eliminando 192 falsas alertas en UNIMAG y 230 en TAYRONA, y ajustamos cada cuánto transmite la radio con control suave FPIC para evitar apagones en semanas nubladas. Hoy está verificado en TRL 4 y avanza hacia TRL 5 en campo. Pruébalo en <code>https://lnieto-v.github.io/alisio-santa-marta/</code>.</p>
+    <p>En Santa Marta, cuando cae la noche y la humedad supera el 85 %, el aire puede estar limpio pero un sensor económico empieza a marcar picos falsos por culpa de las gotitas de agua sobre las partículas. Con <strong>Alisio (Brisa v1.2.0)</strong> filtramos ese error directamente en el chip ESP32-S3 (6,40 µJ) evitando {u35['falsas_alertas_evitadas']} de {u35['falsas_alertas_v0']} falsas alertas en UNIMAG (−{u35['reduccion_pct']} %) y {t35['falsas_alertas_evitadas']} de {t35['falsas_alertas_v0']} en TAYRONA (−{t35['reduccion_pct']} %) bajo incertidumbre real de sensor y chip, y ajustamos cada cuánto transmite la radio con control suave FPIC para evitar apagones en semanas nubladas. Hoy está verificado en TRL 4 y avanza hacia TRL 5 en campo. Pruébalo en <code>https://lnieto-v.github.io/alisio-santa-marta/</code>.</p>
   </div>
 
   <div class="sec-t">5. Repositorio Abierto, Licencias y Plan DOI en Zenodo</div>

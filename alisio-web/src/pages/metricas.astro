@@ -6,6 +6,9 @@ import { withBase } from '../lib/url';
 
 const mV1 = metricas.versiones['brisa-v1'];
 const versiones = Object.entries(metricas.versiones);
+const datosFuente = (metricas as any).datos_fuente;
+const utilMensual = (metricas as any).utilidad_mensual;
+const notaMetFa = (metricas as any).nota_metodologica_falsas_alertas;
 ---
 <BaseLayout title="Ciencia · Métricas" active="ciencia">
   <main class="container">
@@ -27,8 +30,45 @@ const versiones = Object.entries(metricas.versiones);
     </div>
 
     <div class="card">
-      <h2>¿Cuántas alertas reales se pierden según el umbral?</h2>
-      <p class="tip">Comparación sobre miles de horas reales de Santa Marta para elegir la regla ideal del chip.</p>
+      <h2>Fuente de datos reales (SISAIRE Santa Marta)</h2>
+      <p class="tip">Trazabilidad única de archivos, periodo cubierto, horas brutas vs. horas válidas completas (PM₂.₅, HR y radiación global simultáneas) y unidades.</p>
+      <div class="table-wrap" style="margin-bottom:14px">
+        <table>
+          <thead><tr><th>Estación</th><th>Fuente</th><th>Periodo</th><th>Horas brutas</th><th>Válidas (2024 / 2025)</th><th>Meses activos (2025)</th></tr></thead>
+          <tbody>
+            {datosFuente.estaciones.map((e: any) => (
+              <tr>
+                <td><strong>{e.estacion}</strong><br/><code style="font-size:0.78em">{e.archivo}</code></td>
+                <td>{e.fuente}</td>
+                <td class="mono">{e.periodo}</td>
+                <td class="mono">{e.horas_brutas.toLocaleString('es-CO')}</td>
+                <td class="mono"><strong>{e.horas_validas.toLocaleString('es-CO')}</strong> ({e.horas_2024.toLocaleString('es-CO')} / {e.horas_2025.toLocaleString('es-CO')})</td>
+                <td class="mono">{e.meses_activos} ({e.meses_activos_2025})</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Variable</th><th>Descripción</th><th>Unidad</th><th>Uso en el modelo</th></tr></thead>
+          <tbody>
+            {datosFuente.variables.map((v: any) => (
+              <tr>
+                <td><code>{v.codigo}</code></td>
+                <td>{v.nombre}</td>
+                <td class="mono">{v.unidad}</td>
+                <td>{v.uso}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>¿Cuántas falsas alertas se evitan y cuántas reales se conservan?</h2>
+      <p class="tip">{notaMetFa}</p>
       <div class="ctrl" style="max-width:260px">
         <label for="sel_st">Estación SISAIRE</label>
         <select id="sel_st">
@@ -38,8 +78,19 @@ const versiones = Object.entries(metricas.versiones);
       </div>
       <div class="table-wrap">
         <table>
-          <thead><tr><th>Umbral (µg/m³)</th><th>Horas medidas</th><th>Episodios reales ≥35</th><th>Falsas sin filtro (v0)</th><th>Falsas con Brisa (v1)</th><th>Alertas reales perdidas</th></tr></thead>
+          <thead><tr><th>Umbral (µg/m³)</th><th>Horas válidas</th><th>Reales ≥35</th><th>Falsas v0</th><th>Falsas v1 (incert.)</th><th>Evitadas (%)</th><th>Reales conservados</th></tr></thead>
           <tbody id="tbl_util"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Falsas alarmas evitadas por mes (θ = 35 µg/m³ · incluye corte 2025)</h2>
+      <p class="tip" id="mensual_summary"></p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Mes</th><th>Horas válidas</th><th>Reales ≥35</th><th>Falsas v0</th><th>Falsas v1</th><th>Evitadas</th><th>Reales conservados</th></tr></thead>
+          <tbody id="tbl_mensual"></tbody>
         </table>
       </div>
     </div>
@@ -101,8 +152,8 @@ const versiones = Object.entries(metricas.versiones);
     </details>
   </main>
 
-  <script define:vars={{ utilData: metricas.utilidad_umbrales, espData: simulaciones.esp32 }}>
-    window.__ALISIO_MET__ = { utilData, espData };
+  <script define:vars={{ utilData: metricas.utilidad_umbrales, mensualData: utilMensual, espData: simulaciones.esp32 }}>
+    window.__ALISIO_MET__ = { utilData, mensualData, espData };
   </script>
 
   <script>
@@ -110,13 +161,24 @@ const versiones = Object.entries(metricas.versiones);
       const selSt = document.getElementById('sel_st') as HTMLSelectElement | null;
       const selPrec = document.getElementById('sel_prec') as HTMLSelectElement | null;
       if (!selSt || !selPrec) return;
-      const { utilData, espData } = (window as any).__ALISIO_MET__;
+      const { utilData, mensualData, espData } = (window as any).__ALISIO_MET__;
 
       const renderUtil = () => {
         const st = selSt.value;
         document.getElementById('tbl_util')!.innerHTML = utilData[st]
-          .map((r: any) => `<tr><td class="mono"><b>${r.theta_ug_m3}</b></td><td class="mono">${r.n_horas}</td><td class="mono">${r.episodios_reales_ge35}</td><td class="mono">${r.falsas_alertas_v0}</td><td class="mono">${r.falsas_alertas_v1}</td><td class="mono">${r.episodios_reales_perdidos_v1}</td></tr>`)
+          .map((r: any) => `<tr><td class="mono"><b>${r.theta_ug_m3}</b></td><td class="mono">${r.n_horas}</td><td class="mono">${r.episodios_reales_ge35}</td><td class="mono">${r.falsas_alertas_v0}</td><td class="mono">${r.falsas_alertas_v1}</td><td class="mono"><b>${r.falsas_alertas_evitadas}</b> (${r.reduccion_pct} %)</td><td class="mono">${r.episodios_reales_conservados_v1}/${r.episodios_reales_ge35} (${r.recall_real_pct} %)</td></tr>`)
           .join('');
+        const m = mensualData[st];
+        const sumEl = document.getElementById('mensual_summary');
+        if (sumEl && m) {
+          sumEl.innerHTML = `Total serie: <strong>${m.evitadas_total}</strong> evitadas en ${m.meses_activos_total} meses activos (${m.evitadas_por_mes_activo_total}/mes activo · ${m.evitadas_por_mes_720h_total} cada 720 h). <strong>Corte 2025 (${m.n_horas_2025} h, ${m.meses_activos_2025} meses activos):</strong> ${m.falsas_v0_2025} → ${m.falsas_v1_2025} falsas (<strong>${m.evitadas_2025} evitadas</strong>, ${m.evitadas_por_mes_activo_2025}/mes activo · ${m.evitadas_por_mes_720h_2025} cada 720 h).`;
+        }
+        const tbM = document.getElementById('tbl_mensual');
+        if (tbM && m) {
+          tbM.innerHTML = m.mensual
+            .map((r: any) => `<tr><td class="mono"><b>${r.mes}</b></td><td class="mono">${r.n_horas}</td><td class="mono">${r.episodios_reales_ge35}</td><td class="mono">${r.falsas_v0}</td><td class="mono">${r.falsas_v1}</td><td class="mono"><b>${r.evitadas}</b></td><td class="mono">${r.reales_conservados}/${r.episodios_reales_ge35}</td></tr>`)
+            .join('');
+        }
       };
       const renderEsp = () => {
         const p = selPrec.value;

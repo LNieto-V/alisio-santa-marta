@@ -181,7 +181,7 @@ def build_deck() -> Path:
         <div class="side-stack">
           <div class="kpi-box"><small>Modelo seleccionado</small><strong>DLinear int8</strong><span>Ejecutado en el borde (ESP32-S3)</span></div>
           <div class="kpi-box"><small>Costo de inferencia</small><strong>6,40 µJ</strong><span>Frente a 49,5 mJ por paquete LoRaWAN</span></div>
-          <div class="kpi-box"><small>Beneficio directo</small><strong>0 falsas alertas</strong><span>Evita 26 transmisiones en 7 días húmedos</span></div>
+          <div class="kpi-box"><small>Beneficio directo</small><strong>−93,2 % falsas</strong><span>179/192 evitadas en UNIMAG (incertidumbre real)</span></div>
         </div>
       </div>
     </section>

@@ -327,9 +327,9 @@ def build_pechakucha() -> None:
             <div class="split-ev">
               <div class="fig-frame"><img src="{img_v0}" alt="V0 datos reales" /><div class="cap">V0 · Series oficiales SISAIRE (sin datos inventados)</div></div>
               <div class="ev-stack">
-                <div class="metric-pill win-p"><small>UNIMAG · {u35['n_horas']} h</small><strong>{u35['falsas_alertas_v0']} → 0 falsas</strong></div>
-                <div class="metric-pill win-p"><small>TAYRONA · {t35['n_horas']} h</small><strong>{t35['falsas_alertas_v0']} → 0 falsas</strong></div>
-                <div class="metric-pill"><small>Alertas reales perdidas</small><strong>0 en ambas</strong></div>
+                <div class="metric-pill win-p"><small>UNIMAG · {u35['n_horas']} h</small><strong>{u35['falsas_alertas_v0']} → {u35['falsas_alertas_v1']} falsas (−{u35['reduccion_pct']} %)</strong></div>
+                <div class="metric-pill win-p"><small>TAYRONA · {t35['n_horas']} h</small><strong>{t35['falsas_alertas_v0']} → {t35['falsas_alertas_v1']} falsas (−{t35['reduccion_pct']} %)</strong></div>
+                <div class="metric-pill"><small>Reales conservados (θ=35)</small><strong>{u35['episodios_reales_conservados_v1']}/{u35['episodios_reales_ge35']} · {t35['episodios_reales_conservados_v1']}/{t35['episodios_reales_ge35']}</strong></div>
                 <div class="metric-pill"><small>Contraste externo .bib</small><strong>Petters &amp; Manwell</strong></div>
               </div>
             </div>""",

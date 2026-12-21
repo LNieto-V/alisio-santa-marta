@@ -179,8 +179,20 @@
         </table>
       </div>
       <div class="card">
-        <h2>Utilidad para la decisión: episodios reales perdidos vs. falsas alertas por umbral θ</h2>
-        <p class="tip">Barrido sobre datos horarios reales SISAIRE (UNIMAG y TAYRONA) para elegir la regla de envío del ESP32-S3.</p>
+        <h2>Fuente de datos reales (SISAIRE Santa Marta)</h2>
+        <p class="tip">Tabla única de estaciones, periodo, horas brutas vs. válidas (2024 / 2025), variables y unidades.</p>
+        <table id="tbl_m7_fuentes">
+          <thead><tr><th>Estación</th><th>Fuente</th><th>Periodo</th><th>Brutas</th><th>Válidas (2024 / 2025)</th><th>Meses activos (2025)</th></tr></thead>
+          <tbody></tbody>
+        </table>
+        <table id="tbl_m7_vars" style="margin-top:10px">
+          <thead><tr><th>Variable</th><th>Descripción</th><th>Unidad</th><th>Uso en el modelo</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <div class="card">
+        <h2>Utilidad para la decisión: falsas alertas evitadas vs. episodios reales conservados</h2>
+        <p class="tip" id="m7_nota_met"></p>
         <div class="ctrl" style="max-width:260px">
           <label for="sel_st_m7"><span>Estación SISAIRE</span></label>
           <select id="sel_st_m7" onchange="renderM7()">
@@ -189,7 +201,13 @@
           </select>
         </div>
         <table id="tbl_m7_util">
-          <thead><tr><th>Umbral θ (µg/m³)</th><th>Horas válidas</th><th>Episodios reales ≥35</th><th>Falsas alertas v0 (sin filtro)</th><th>Falsas alertas v1 (Brisa)</th><th>Episodios reales perdidos (v1)</th></tr></thead>
+          <thead><tr><th>Umbral θ (µg/m³)</th><th>Horas válidas</th><th>Reales ≥35</th><th>Falsas v0</th><th>Falsas v1 (incert.)</th><th>Evitadas (%)</th><th>Reales conservados</th></tr></thead>
+          <tbody></tbody>
+        </table>
+        <h3 style="margin:14px 0 6px;font-size:.95rem">Falsas alarmas evitadas por mes (θ = 35 µg/m³ · incluye corte 2025)</h3>
+        <p class="tip" id="m7_mensual_sum"></p>
+        <table id="tbl_m7_mensual">
+          <thead><tr><th>Mes</th><th>Horas</th><th>Reales ≥35</th><th>Falsas v0</th><th>Falsas v1</th><th>Evitadas</th><th>Reales conservados</th></tr></thead>
           <tbody></tbody>
         </table>
       </div>

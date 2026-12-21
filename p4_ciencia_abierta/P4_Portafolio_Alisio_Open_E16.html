@@ -109,7 +109,7 @@
   <div class="box">
     <p><strong>Evento objetivo:</strong> <strong>IEEE LATINCOM</strong> o <strong>ColCom</strong> (Congreso Colombiano de Comunicaciones / IoT) <em>[por confirmar convocatoria vigente 2027-I]</em> · <strong>Modalidad:</strong> Ponencia oral + demostración PWA.</p>
     <p><strong>Título:</strong> <em>Compensación higroscópica en el borde y control adaptativo FPIC para evitar falsas alertas LoRaWAN en nodos solares de PM₂.₅ en clima costero.</em></p>
-    <p>En ciudades costeras tropicales como Santa Marta, la humedad relativa nocturna supera con frecuencia el 85 %. Bajo estas condiciones, los sensores ópticos de bajo costo sobreestiman la concentración de material particulado fino (PM₂.₅) por crecimiento higroscópico (κ-Köhler), disparando transmisiones LoRaWAN innecesarias que agotan la batería solar. Este trabajo presenta <strong>Alisio</strong> (modelo físico <strong>Brisa v1.2.0</strong>), un paquete técnico-científico híbrido que acopla dinámica de cámara de Nazaroff, κ-Köhler por tramos, batería de dos tanques KiBaM con corte BMS (3,30/3,65 V) y relé LoRaWAN (35/32 µg/m³). Frente a la versión base sin filtro (<code>brisa-v0</code>), <code>brisa-v1</code> ejecuta compensación en un microcontrolador ESP32-S3 (<code>DLinear int8</code>, 6,40 µJ/inferencia, 7 738× más económica que transmitir por radio) y elimina 192 falsas alertas en UNIMAG (2 804 h) y 230 en TAYRONA (2 875 h) sin perder ningún episodio real. Adicionalmente, <code>brisa-v1.2</code> incorpora Control por Inducción al Punto Fijo (FPIC, Angulo &amp; Taborda, 2017) sobre el periodo de envío LoRaWAN, evitando los 5 cortes de batería del esquema fijo en 30 días nublados con variación 4× menor que un control clásico proporcional. El sistema cuenta con paridad Python/MATLAB R2026b, 20 pruebas automáticas y aplicación web abierta PWA.</p>
+    <p>En ciudades costeras tropicales como Santa Marta, la humedad relativa nocturna supera con frecuencia el 85 %. Bajo estas condiciones, los sensores ópticos de bajo costo sobreestiman la concentración de material particulado fino (PM₂.₅) por crecimiento higroscópico (κ-Köhler), disparando transmisiones LoRaWAN innecesarias que agotan la batería solar. Este trabajo presenta <strong>Alisio</strong> (modelo físico <strong>Brisa v1.2.0</strong>), un paquete técnico-científico híbrido que acopla dinámica de cámara de Nazaroff, κ-Köhler por tramos, batería de dos tanques KiBaM con corte BMS (3,30/3,65 V) y relé LoRaWAN (35/32 µg/m³). Frente a la versión base sin filtro (<code>brisa-v0</code>), <code>brisa-v1</code> ejecuta compensación en un microcontrolador ESP32-S3 (<code>DLinear int8</code>, 6,40 µJ/inferencia, 7 738× más económica que transmitir por radio) e incorporando incertidumbre realista de sensor y chip (SHT31 ±2 %, κ ±15 %, HIL 0,58 µg/m³) evita 179 falsas alertas en UNIMAG (192 → 13, −93.2 %) y 208 en TAYRONA (230 → 22, −90.4 %), conservando 65/70 y 28/32 episodios reales. En el corte 2025 evita 15 falsas alarmas en UNIMAG (530 h) y 4 en TAYRONA (462 h). Adicionalmente, <code>brisa-v1.2</code> incorpora Control por Inducción al Punto Fijo (FPIC, Angulo &amp; Taborda, 2017) sobre el periodo de envío LoRaWAN, evitando los 5 cortes de batería del esquema fijo en 30 días nublados con variación 4× menor que un control clásico proporcional. El sistema cuenta con paridad Python/MATLAB R2026b, 20 pruebas automáticas y aplicación web abierta PWA.</p>
   </div>
 
   <div class="sec-t">2. Plan de Artículo Científico (Estructura IMRyD)</div>
@@ -126,17 +126,17 @@
   <div class="sec-t">3. Evidencia Cuantitativa Real (SISAIRE + ESP32-S3 HIL + FPIC)</div>
   <div class="grid2">
     <div class="box">
-      <h2>Barrido de umbrales · UNIMAG (2 804 h)</h2>
+      <h2>Barrido de umbrales · UNIMAG (2804 h)</h2>
       <table>
-        <thead><tr><th>θ (µg/m³)</th><th>Reales ≥35</th><th>Falsas v0</th><th>Falsas v1</th><th>Perdidas v1</th></tr></thead>
-        <tbody><tr><td>25</td><td>70</td><td>263</td><td>0</td><td>0</td></tr><tr><td>30</td><td>70</td><td>237</td><td>0</td><td>0</td></tr><tr><td>35</td><td>70</td><td>192</td><td>0</td><td>0</td></tr><tr><td>40</td><td>70</td><td>157</td><td>0</td><td>37</td></tr><tr><td>45</td><td>70</td><td>135</td><td>0</td><td>56</td></tr></tbody>
+        <thead><tr><th>θ (µg/m³)</th><th>Falsas v0</th><th>Falsas v1</th><th>Evitadas (%)</th><th>Conservados</th></tr></thead>
+        <tbody><tr><td>25</td><td>263</td><td>27</td><td>236 (89.7 %)</td><td>70/70</td></tr><tr><td>30</td><td>237</td><td>17</td><td>220 (92.8 %)</td><td>70/70</td></tr><tr><td>35</td><td>192</td><td>13</td><td>179 (93.2 %)</td><td>65/70</td></tr><tr><td>40</td><td>157</td><td>9</td><td>148 (94.3 %)</td><td>30/70</td></tr><tr><td>45</td><td>135</td><td>4</td><td>131 (97.0 %)</td><td>14/70</td></tr></tbody>
       </table>
     </div>
     <div class="box">
-      <h2>Barrido de umbrales · TAYRONA (2 875 h)</h2>
+      <h2>Barrido de umbrales · TAYRONA (2875 h)</h2>
       <table>
-        <thead><tr><th>θ (µg/m³)</th><th>Reales ≥35</th><th>Falsas v0</th><th>Falsas v1</th><th>Perdidas v1</th></tr></thead>
-        <tbody><tr><td>25</td><td>32</td><td>291</td><td>0</td><td>0</td></tr><tr><td>30</td><td>32</td><td>251</td><td>0</td><td>0</td></tr><tr><td>35</td><td>32</td><td>230</td><td>0</td><td>0</td></tr><tr><td>40</td><td>32</td><td>180</td><td>0</td><td>21</td></tr><tr><td>45</td><td>32</td><td>153</td><td>0</td><td>28</td></tr></tbody>
+        <thead><tr><th>θ (µg/m³)</th><th>Falsas v0</th><th>Falsas v1</th><th>Evitadas (%)</th><th>Conservados</th></tr></thead>
+        <tbody><tr><td>25</td><td>291</td><td>24</td><td>267 (91.8 %)</td><td>31/32</td></tr><tr><td>30</td><td>251</td><td>23</td><td>228 (90.8 %)</td><td>31/32</td></tr><tr><td>35</td><td>230</td><td>22</td><td>208 (90.4 %)</td><td>28/32</td></tr><tr><td>40</td><td>180</td><td>15</td><td>165 (91.7 %)</td><td>14/32</td></tr><tr><td>45</td><td>153</td><td>10</td><td>143 (93.5 %)</td><td>6/32</td></tr></tbody>
       </table>
     </div>
   </div>
@@ -159,7 +159,7 @@
   <div class="sec-t">4. Pieza de Divulgación Científica · Post de LinkedIn</div>
   <div class="box soft">
     <h2>«Un sensor que no grita en las noches húmedas.»</h2>
-    <p>En Santa Marta, cuando cae la noche y la humedad supera el 85 %, el aire puede estar limpio pero un sensor económico empieza a marcar picos falsos por culpa de las gotitas de agua sobre las partículas. Con <strong>Alisio (Brisa v1.2.0)</strong> filtramos ese error directamente en el chip ESP32-S3 (6,40 µJ) eliminando 192 falsas alertas en UNIMAG y 230 en TAYRONA, y ajustamos cada cuánto transmite la radio con control suave FPIC para evitar apagones en semanas nubladas. Hoy está verificado en TRL 4 y avanza hacia TRL 5 en campo. Pruébalo en <code>https://lnieto-v.github.io/alisio-santa-marta/</code>.</p>
+    <p>En Santa Marta, cuando cae la noche y la humedad supera el 85 %, el aire puede estar limpio pero un sensor económico empieza a marcar picos falsos por culpa de las gotitas de agua sobre las partículas. Con <strong>Alisio (Brisa v1.2.0)</strong> filtramos ese error directamente en el chip ESP32-S3 (6,40 µJ) evitando 179 de 192 falsas alertas en UNIMAG (−93.2 %) y 208 de 230 en TAYRONA (−90.4 %) bajo incertidumbre real de sensor y chip, y ajustamos cada cuánto transmite la radio con control suave FPIC para evitar apagones en semanas nubladas. Hoy está verificado en TRL 4 y avanza hacia TRL 5 en campo. Pruébalo en <code>https://lnieto-v.github.io/alisio-santa-marta/</code>.</p>
   </div>
 
   <div class="sec-t">5. Repositorio Abierto, Licencias y Plan DOI en Zenodo</div>

@@ -187,10 +187,10 @@ const EV = [
   },
   {
     st: 'ok',
-    t: 'Episodios reales perdidos en UNIMAG (θ = 35)',
-    n: `${sweep35.episodios_reales_perdidos_v1} / ${sweep35.episodios_reales_ge35}`,
-    nl: 'episodios perdidos con brisa-v1',
-    h: `Sobre ${sweep35.n_horas} h válidas de UNIMAG, brisa-v1 mantiene 0 episodios reales perdidos en θ = 35 µg/m³.`,
+    t: 'Episodios reales conservados en UNIMAG (θ = 35)',
+    n: `${sweep35.episodios_reales_conservados_v1} / ${sweep35.episodios_reales_ge35}`,
+    nl: `${sweep35.recall_real_pct} % de recall con brisa-v1`,
+    h: `Sobre ${sweep35.n_horas} h válidas de UNIMAG, brisa-v1 evita ${sweep35.falsas_alertas_evitadas} falsas alertas (${sweep35.falsas_alertas_v0} → ${sweep35.falsas_alertas_v1}, −${sweep35.reduccion_pct} %) con incertidumbre real de sensor y chip.`,
     tab: 'm7'
   },
   {
@@ -433,6 +433,28 @@ function renderM7() {
       <td>${m.robustez.ida_vuelta_simetrico ? '✓ Simétrico' : '✗ Asimétrico'}</td>
     </tr>`).join('');
 
+  const tbF = document.querySelector('#tbl_m7_fuentes tbody');
+  if (tbF && MET.datos_fuente) {
+    tbF.innerHTML = MET.datos_fuente.estaciones.map(e => `
+      <tr>
+        <td><b>${e.estacion}</b><br><code style="font-size:.78em">${e.archivo}</code></td>
+        <td>${e.fuente}</td>
+        <td>${e.periodo}</td>
+        <td>${e.horas_brutas}</td>
+        <td><b>${e.horas_validas}</b> (${e.horas_2024} / ${e.horas_2025})</td>
+        <td>${e.meses_activos} (${e.meses_activos_2025})</td>
+      </tr>`).join('');
+  }
+  const tbV = document.querySelector('#tbl_m7_vars tbody');
+  if (tbV && MET.datos_fuente) {
+    tbV.innerHTML = MET.datos_fuente.variables.map(v => `
+      <tr><td><code>${v.codigo}</code></td><td>${v.nombre}</td><td>${v.unidad}</td><td>${v.uso}</td></tr>`).join('');
+  }
+  const notaEl = document.getElementById('m7_nota_met');
+  if (notaEl && MET.nota_metodologica_falsas_alertas) {
+    notaEl.textContent = MET.nota_metodologica_falsas_alertas;
+  }
+
   const st = document.getElementById('sel_st_m7').value;
   const rows = MET.utilidad_umbrales[st];
   document.querySelector('#tbl_m7_util tbody').innerHTML = rows.map(r => `
@@ -442,8 +464,26 @@ function renderM7() {
       <td>${r.episodios_reales_ge35}</td>
       <td>${r.falsas_alertas_v0}</td>
       <td>${r.falsas_alertas_v1}</td>
-      <td>${r.episodios_reales_perdidos_v1}</td>
+      <td><b>${r.falsas_alertas_evitadas}</b> (${r.reduccion_pct} %)</td>
+      <td>${r.episodios_reales_conservados_v1}/${r.episodios_reales_ge35} (${r.recall_real_pct} %)</td>
     </tr>`).join('');
+
+  if (MET.utilidad_mensual && MET.utilidad_mensual[st]) {
+    const m = MET.utilidad_mensual[st];
+    const sEl = document.getElementById('m7_mensual_sum');
+    if (sEl) {
+      sEl.innerHTML = `Total: <b>${m.evitadas_total}</b> evitadas (${m.evitadas_por_mes_activo_total}/mes activo · ${m.evitadas_por_mes_720h_total}/720 h). <b>Corte 2025 (${m.n_horas_2025} h):</b> ${m.falsas_v0_2025} → ${m.falsas_v1_2025} (<b>${m.evitadas_2025} evitadas</b>, ${m.evitadas_por_mes_activo_2025}/mes activo).`;
+    }
+    const tbM = document.querySelector('#tbl_m7_mensual tbody');
+    if (tbM) {
+      tbM.innerHTML = m.mensual.map(r => `
+        <tr>
+          <td><b>${r.mes}</b></td><td>${r.n_horas}</td><td>${r.episodios_reales_ge35}</td>
+          <td>${r.falsas_v0}</td><td>${r.falsas_v1}</td><td><b>${r.evitadas}</b></td>
+          <td>${r.reales_conservados}/${r.episodios_reales_ge35}</td>
+        </tr>`).join('');
+    }
+  }
 
   document.getElementById('m7_pend').innerHTML = Object.entries(MET.pendientes_trl5).map(([k, v]) => `
     <div class="kpi"><small>${k}</small><strong>${fmtVal(v)}</strong></div>`).join('');

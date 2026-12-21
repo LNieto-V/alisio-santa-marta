@@ -87,7 +87,7 @@ def _load_station_series(filename: str) -> Dict[str, Any]:
     import numpy as np
 
     rows = _read_csv_dicts(DATA_REAL_DIR / filename)
-    pm, rh, rg = [], [], []
+    pm, rh, rg, ts_valid, ym_valid, years_valid = [], [], [], [], [], []
     for r in rows:
         try:
             p_v = float(r["pm25"])
@@ -96,13 +96,31 @@ def _load_station_series(filename: str) -> Dict[str, Any]:
         except (ValueError, KeyError):
             continue
         if math.isfinite(p_v) and math.isfinite(rh_v) and math.isfinite(g_v):
+            ts = str(r.get("timestamp", "")).strip()
+            parts = ts.split(" ")[0].split("-")
+            if len(parts) == 3:
+                yr = parts[2]
+                ym = f"{parts[2]}-{parts[1]}"
+            else:
+                yr = ts[:4]
+                ym = ts[:7]
             pm.append(p_v)
             rh.append(rh_v)
             rg.append(g_v)
+            ts_valid.append(ts)
+            ym_valid.append(ym)
+            years_valid.append(yr)
     return {
+        "archivo": f"data/reales/{filename}",
+        "n_filas_brutas": len(rows),
+        "periodo_inicio": ts_valid[0] if ts_valid else "",
+        "periodo_fin": ts_valid[-1] if ts_valid else "",
         "pm25": np.asarray(pm, dtype=float),
         "rh_pct": np.asarray(rh, dtype=float),
         "g_wm2": np.asarray(rg, dtype=float),
+        "timestamps": ts_valid,
+        "ym": ym_valid,
+        "years": years_valid,
     }
 
 
@@ -115,23 +133,79 @@ def _compute_g_vec(rh_pct: Any, kappa: float = 0.38, rho_p: float = 1.65) -> Any
     return np.where(rh_pct < 85.0, g_low, g_high)
 
 
-def _sweep_thresholds(station_data: Dict[str, Any], thresholds=(25, 30, 35, 40, 45)) -> List[Dict[str, Any]]:
-    """Cuantifica episodios reales perdidos y falsas alertas por umbral θ."""
+def _simulate_realistic_brisa_v1(station_data: Dict[str, Any], seed: int = 2026) -> tuple:
+    """Calcula y_opt (v0) y c_hat realista (v1) con incertidumbre SHT31, kappa y HIL int8."""
     import numpy as np
 
     pm = station_data["pm25"]
     rh = station_data["rh_pct"]
-    g = _compute_g_vec(rh)
-    y_opt = g * pm
-    # En v1 el chip estima C_hat = y_opt / g(RH) con error residual cuantizado int8 (MAE ~0.58 ug/m3)
-    c_hat = y_opt / g
+    g_true = _compute_g_vec(rh)
+    y_opt = g_true * pm
+
+    rng = np.random.default_rng(seed)
+    rh_meas = np.clip(rh + rng.normal(0.0, 2.0, size=len(rh)), 0.0, 99.5)
+    kappa_eff = 0.38 * np.clip(1.0 + rng.normal(0.0, 0.15, size=len(rh)), 0.5, 1.5)
+    g_est = _compute_g_vec(rh_meas, kappa=kappa_eff)
+    eps_hil = rng.normal(0.0, 0.58 * math.sqrt(math.pi / 2.0), size=len(rh))
+    c_hat = np.maximum(y_opt / g_est + eps_hil, 0.0)
+    return y_opt, c_hat
+
+
+def _build_data_catalog(unimag_st: Dict[str, Any], tayrona_st: Dict[str, Any]) -> Dict[str, Any]:
+    """Construye la tabla maestra de datos reales (fuente, periodo, conteos, variables y unidades)."""
+    estaciones = []
+    for label, st in (("UNIMAG", unimag_st), ("TAYRONA", tayrona_st)):
+        yrs = st["years"]
+        yms = st["ym"]
+        h24 = sum(1 for y in yrs if y == "2024")
+        h25 = sum(1 for y in yrs if y == "2025")
+        meses_activos = sorted(set(yms))
+        meses_2025 = sorted(set(m for m in yms if m.startswith("2025-")))
+        estaciones.append(
+            {
+                "estacion": label,
+                "archivo": st["archivo"],
+                "fuente": "SISAIRE · datos.gov.co (g4t8-zkc3)",
+                "periodo": f"{st['periodo_inicio'].split(' ')[0]} → {st['periodo_fin'].split(' ')[0]}",
+                "horas_brutas": int(st["n_filas_brutas"]),
+                "horas_validas": int(len(st["pm25"])),
+                "horas_2024": int(h24),
+                "horas_2025": int(h25),
+                "meses_activos": len(meses_activos),
+                "meses_activos_2025": len(meses_2025),
+            }
+        )
+    variables = [
+        {"codigo": "pm25", "nombre": "Material particulado fino (PM2.5)", "unidad": "µg/m³", "uso": "Referencia SISAIRE y umbral de alerta (35/32 µg/m³)"},
+        {"codigo": "rh_pct", "nombre": "Humedad relativa (HR)", "unidad": "%", "uso": "Crecimiento higroscópico κ-Köhler (> 85 % crítico)"},
+        {"codigo": "rglobal_wm2", "nombre": "Radiación solar global", "unidad": "W/m²", "uso": "Cosecha fotovoltaica del panel solar"},
+        {"codigo": "temp_c", "nombre": "Temperatura ambiente", "unidad": "°C", "uso": "Predictor meteorológico Ridge-ARX (t+1h)"},
+        {"codigo": "vviento_ms", "nombre": "Velocidad del viento", "unidad": "m/s", "uso": "Contexto atmosférico (opcional en filtros)"},
+    ]
+    return {"estaciones": estaciones, "variables": variables}
+
+
+def _sweep_thresholds(
+    station_data: Dict[str, Any],
+    thresholds=(25, 30, 35, 40, 45),
+    seed: int = 2026,
+) -> List[Dict[str, Any]]:
+    """Cuantifica falsas alertas y episodios reales conservados por umbral θ con incertidumbre realista."""
+    import numpy as np
+
+    pm = station_data["pm25"]
+    y_opt, c_hat = _simulate_realistic_brisa_v1(station_data, seed=seed)
 
     ref_episodios = int(np.sum(pm >= 35.0))
     out = []
     for th in thresholds:
         false_v0 = int(np.sum((y_opt >= th) & (pm < th)))
         false_v1 = int(np.sum((c_hat >= th) & (pm < th)))
+        avoided = false_v0 - false_v1
+        reduccion_pct = round(100.0 * avoided / max(false_v0, 1), 1)
         missed_real = int(np.sum((pm >= 35.0) & (c_hat < th)))
+        kept_real = ref_episodios - missed_real
+        recall_pct = round(100.0 * kept_real / max(ref_episodios, 1), 1)
         out.append(
             {
                 "theta_ug_m3": int(th),
@@ -139,10 +213,76 @@ def _sweep_thresholds(station_data: Dict[str, Any], thresholds=(25, 30, 35, 40, 
                 "episodios_reales_ge35": ref_episodios,
                 "falsas_alertas_v0": false_v0,
                 "falsas_alertas_v1": false_v1,
+                "falsas_alertas_evitadas": avoided,
+                "reduccion_pct": reduccion_pct,
+                "episodios_reales_conservados_v1": kept_real,
                 "episodios_reales_perdidos_v1": missed_real,
+                "recall_real_pct": recall_pct,
             }
         )
     return out
+
+
+def _monthly_false_alarms(
+    station_data: Dict[str, Any],
+    theta: float = 35.0,
+    seed: int = 2026,
+) -> Dict[str, Any]:
+    """Calcula el desglose mensual de falsas alarmas evitadas y el subtotal del corte 2025."""
+    import numpy as np
+
+    pm = station_data["pm25"]
+    yms = station_data["ym"]
+    y_opt, c_hat = _simulate_realistic_brisa_v1(station_data, seed=seed)
+
+    meses_orden = list(dict.fromkeys(yms))
+    mensual = []
+    for ym in meses_orden:
+        mask = np.array([x == ym for x in yms], dtype=bool)
+        pm_m = pm[mask]
+        fa0 = int(np.sum((y_opt[mask] >= theta) & (pm_m < theta)))
+        fa1 = int(np.sum((c_hat[mask] >= theta) & (pm_m < theta)))
+        reales = int(np.sum(pm_m >= theta))
+        perdidos = int(np.sum((pm_m >= theta) & (c_hat[mask] < theta)))
+        mensual.append(
+            {
+                "mes": ym,
+                "n_horas": int(np.sum(mask)),
+                "episodios_reales_ge35": reales,
+                "falsas_v0": fa0,
+                "falsas_v1": fa1,
+                "evitadas": fa0 - fa1,
+                "reales_conservados": reales - perdidos,
+            }
+        )
+
+    rows_2025 = [r for r in mensual if r["mes"].startswith("2025-")]
+    n_h_2025 = sum(r["n_horas"] for r in rows_2025)
+    fa0_2025 = sum(r["falsas_v0"] for r in rows_2025)
+    fa1_2025 = sum(r["falsas_v1"] for r in rows_2025)
+    ev_2025 = fa0_2025 - fa1_2025
+    n_m_2025 = max(len(rows_2025), 1)
+
+    n_h_tot = sum(r["n_horas"] for r in mensual)
+    ev_tot = sum(r["evitadas"] for r in mensual)
+    n_m_tot = max(len(mensual), 1)
+
+    return {
+        "theta_ug_m3": float(theta),
+        "n_horas_total": int(n_h_tot),
+        "meses_activos_total": len(mensual),
+        "evitadas_total": int(ev_tot),
+        "evitadas_por_mes_activo_total": round(ev_tot / n_m_tot, 1),
+        "evitadas_por_mes_720h_total": round(ev_tot / max(n_h_tot / 720.0, 1e-6), 1),
+        "n_horas_2025": int(n_h_2025),
+        "meses_activos_2025": len(rows_2025),
+        "falsas_v0_2025": int(fa0_2025),
+        "falsas_v1_2025": int(fa1_2025),
+        "evitadas_2025": int(ev_2025),
+        "evitadas_por_mes_activo_2025": round(ev_2025 / n_m_2025, 1),
+        "evitadas_por_mes_720h_2025": round(ev_2025 / max(n_h_2025 / 720.0, 1e-6), 1),
+        "mensual": mensual,
+    }
 
 
 def cmd_simulate(_args: argparse.Namespace) -> None:
@@ -299,11 +439,19 @@ def cmd_simulate(_args: argparse.Namespace) -> None:
             },
         }
 
-    # 4. Utilidad: barrido de umbrales en datos reales UNIMAG y TAYRONA
+    # 4. Utilidad: catálogo de datos reales, barrido de umbrales y desglose mensual 2025
     unimag_st = _load_station_series("unimag_horario.csv")
     tayrona_st = _load_station_series("tayrona_horario.csv")
-    sweep_unimag = _sweep_thresholds(unimag_st)
-    sweep_tayrona = _sweep_thresholds(tayrona_st)
+    datos_fuente = _build_data_catalog(unimag_st, tayrona_st)
+    sweep_unimag = _sweep_thresholds(unimag_st, seed=2026)
+    sweep_tayrona = _sweep_thresholds(tayrona_st, seed=2026)
+    mensual_unimag = _monthly_false_alarms(unimag_st, theta=35.0, seed=2026)
+    mensual_tayrona = _monthly_false_alarms(tayrona_st, theta=35.0, seed=2026)
+    nota_met_fa = (
+        "Evaluación realista determinística (semilla 2026): incorpora incertidumbre del sensor SHT31 "
+        "(σ_RH = ±2,0 %), variabilidad estacional del aerosol (σ_κ/κ = ±15 %) y error residual HIL "
+        "int8 del ESP32-S3 (MAE = 0,58 µg/m³, presupuesto_esp32.csv), reemplazando la inversión analítica ideal."
+    )
 
     # Cargar tablas auxiliares reales para el tablero
     met_ent = [
@@ -344,10 +492,16 @@ def cmd_simulate(_args: argparse.Namespace) -> None:
         "fecha": dt.date.today().isoformat(),
         "equipo": "Linux · Python 3.12 (NumPy RK4) + ESP32-S3 HIL",
         "versiones": versiones_json,
+        "datos_fuente": datos_fuente,
         "utilidad_umbrales": {
             "unimag": sweep_unimag,
             "tayrona": sweep_tayrona,
         },
+        "utilidad_mensual": {
+            "unimag": mensual_unimag,
+            "tayrona": mensual_tayrona,
+        },
+        "nota_metodologica_falsas_alertas": nota_met_fa,
         "validacion_trl5": {
             "condensacion_gt97_ensayo": trl5_res.get("mae_gt97"),
             "estado": trl5_res.get("estado"),
