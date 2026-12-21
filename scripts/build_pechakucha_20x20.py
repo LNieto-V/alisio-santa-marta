@@ -1,4 +1,4 @@
-"""Genera la presentación Pecha-Kucha 20×20 con estética y ritmo real de Shark Tank (E16 · v1.2.0)."""
+"""Genera la presentación Pecha-Kucha 20×20 con estética y ritmo real de Shark Tank (E16 · v1.3.0)."""
 
 from __future__ import annotations
 
@@ -104,7 +104,7 @@ def build_pechakucha() -> None:
                 </div>
                 <p class="hero-line">Hacemos que un sensor solar de aire en Santa Marta <strong>deje de gritar falsas alarmas</strong> y <strong>sobreviva semanas nubladas</strong>.</p>
                 <div class="tag-strip">
-                  <span>Modelo Brisa <strong>v1.2.0</strong></span>
+                  <span>Modelo Brisa <strong>v1.3.0</strong></span>
                   <span>{_e(identidad['autor'])} · E16</span>
                   <span class="gold">TRL {trl['actual']} verificado → Meta TRL 5</span>
                 </div>
@@ -212,7 +212,7 @@ def build_pechakucha() -> None:
             <div class="road-track">
               <div class="rnode done"><small>v0.1.0</small><strong>Semilla</strong><span>Simulink · TRL 3</span></div>
               <div class="rnode done"><small>v1.0.0</small><strong>Filtro Chip</strong><span>6,40 µJ · TRL 4</span></div>
-              <div class="rnode now"><small>v1.2.0 · HOY</small><strong>FPIC</strong><span>0 cortes · TRL 4</span></div>
+              <div class="rnode now"><small>v1.3.0 · HOY</small><strong>FPIC-A</strong><span>7/7 · TRL 4</span></div>
               <div class="rnode next"><small>v2.0.0</small><strong>Campo Real</strong><span>&gt;97 % RH · TRL 5</span></div>
               <div class="rnode"><small>v3.0.0</small><strong>Gemelo</strong><span>Horario · TRL 6</span></div>
             </div>
@@ -384,10 +384,10 @@ def build_pechakucha() -> None:
             """
             <div class="open-grid">
               <div class="dark-card"><h3>Repositorio público</h3><div class="mono-teal">github.com/LNieto-V/alisio-santa-marta</div><p>Licencias <strong>MIT</strong> (código) y <strong>CC BY 4.0</strong> (documentos y láminas).</p></div>
-              <div class="dark-card"><h3>Cita y DOI</h3><div class="mono-teal">CITATION.cff v1.2.0</div><p>Release listo para generar <strong>DOI permanente en Zenodo</strong> el 22 de diciembre.</p></div>
+              <div class="dark-card"><h3>Cita y DOI</h3><div class="mono-teal">CITATION.cff v1.3.0</div><p>Release listo para generar <strong>DOI permanente en Zenodo</strong> el 22 de diciembre.</p></div>
             </div>
             <div class="dark-card" style="margin-top:14px;text-align:center">
-              <strong>Declaración de IA auditable:</strong> qué decidí yo y qué delegué a la IA en cada versión (<code>v0.1.0 → v1.2.0</code>).
+              <strong>Declaración de IA auditable:</strong> qué decidí yo y qué delegué a la IA en cada versión (<code>v0.1.0 → v1.3.0</code>).
             </div>""",
             "Además, todo está abierto para quien quiera revisarlo o mejorarlo: el código y los documentos están en GitHub, listos para tener su enlace permanente el veintidós de diciembre, y dejamos escrito con claridad qué decidí yo y en qué me ayudó la inteligencia artificial.",
         ),
@@ -427,7 +427,7 @@ def build_pechakucha() -> None:
             "No dejemos que la niebla apague Santa Marta.",
             f"""
             <div class="deal-card big">
-              <div class="brand-inline"><img src="{img_logo}" alt="Logo" /><span>ALISIO · v1.2.0</span></div>
+              <div class="brand-inline"><img src="{img_logo}" alt="Logo" /><span>ALISIO · v1.3.0</span></div>
               <div class="deal-numbers">
                 <div class="deal-val"><span class="gold">40</span><small>HMP</small></div>
                 <div class="deal-div">por el</div>
@@ -444,7 +444,7 @@ def build_pechakucha() -> None:
 
     slides_html = []
     md_lines = [
-        "# Guion Pecha-Kucha 20×20 · Shark Tank PROTOPIA (`E16 · Alisio v1.2.0`)",
+        "# Guion Pecha-Kucha 20×20 · Shark Tank PROTOPIA (`E16 · Alisio v1.3.0`)",
         "",
         "> **Duración:** `6:40` min (`20` láminas × `20` s) · **Turno:** 12 · **Tanque:** B (`10:06–10:16`, sáb 19 dic 2026)  ",
         "> **Presentación:** [Presentacion_PechaKucha_20x20_Alisio_E16.html](file:///home/tensei/ms_maestria/p4_ciencia_abierta/pitch_20x20/Presentacion_PechaKucha_20x20_Alisio_E16.html) · **Oferta:** `40 HMP` por el `12 %` (`3.33 HMP / 1 %`).",
@@ -474,7 +474,7 @@ def build_pechakucha() -> None:
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1" />
-<title>Shark Tank 20×20 · Alisio v1.2.0 (E16)</title>
+<title>Shark Tank 20×20 · Alisio v1.3.0 (E16)</title>
 <style>
   :root {{
     --stage: #0B1C20; --stage-2: #123138; --bg: #FAF8F4; --surface: #FFFFFF;
@@ -728,7 +728,7 @@ def build_pechakucha() -> None:
 <body>
   <div class="toolbar">
     <div class="grp">
-      <strong>Shark Tank 20×20 · Alisio v1.2.0</strong>
+      <strong>Shark Tank 20×20 · Alisio v1.3.0</strong>
       <span id="slide_idx">1 / 20</span>
       <span id="range_lbl">0:00–0:20</span>
       <span id="timer_lbl">20s</span>

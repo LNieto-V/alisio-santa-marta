@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8" />
-<title>P4 · Portafolio Alisio Open (E16 · v1.2.0)</title>
+<title>P4 · Portafolio Alisio Open (E16 · v1.3.0)</title>
 <style>
 
   :root {
@@ -60,7 +60,30 @@
   table { width: 100%; border-collapse: collapse; font-size: 0.76rem; background: var(--surface); }
   th, td { padding: 5px 7px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
   th { background: var(--surface-2); color: var(--ink); font-weight: 700; }
-  code { font-family: monospace; font-size: 0.88em; color: var(--accent); }
+  code { font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 0.85em; color: var(--accent); }
+  .math {
+    font-family: 'Cambria Math', 'STIX Two Math', 'Libertinus Serif', Georgia, serif;
+    font-size: 0.92rem; color: var(--ink); letter-spacing: 0.01em;
+  }
+  .math var { font-style: italic; }
+  .math sub, .math sup { font-size: 0.72em; line-height: 0; }
+  .frac {
+    display: inline-flex; flex-direction: column; align-items: center;
+    vertical-align: middle; margin: 0 2px; font-size: 0.86em; line-height: 1.06;
+  }
+  .frac .num { border-bottom: 1px solid var(--ink); padding: 0 3px 1px; }
+  .frac .den { padding: 1px 3px 0; }
+  .eq-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-bottom: 6px; }
+  .eq-card {
+    background: var(--surface); border: 1px solid var(--line);
+    border-left: 3.5px solid var(--accent); border-radius: 9px; padding: 8px 11px;
+  }
+  .eq-title {
+    font-size: 0.69rem; font-weight: 800; text-transform: uppercase;
+    letter-spacing: 0.04em; color: var(--accent); margin-bottom: 5px;
+  }
+  .eq-expr { margin: 4px 0; text-align: center; }
+  .eq-note { font-size: 0.71rem; color: var(--muted); margin-top: 5px; line-height: 1.32; }
   .swatches { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-top: 6px; }
   .sw { border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: var(--surface); }
   .sw-c { height: 22px; }
@@ -102,14 +125,14 @@
         <p>Luis Mateo Nieto Vargas (E16) · Maestría en Ingeniería · Universidad del Magdalena</p>
       </div>
     </div>
-    <div class="chips"><span class="chip">v1.2.0</span><span class="chip green">TRL 4 → Meta TRL 5</span></div>
+    <div class="chips"><span class="chip">v1.3.0</span><span class="chip green">TRL 4 → Meta TRL 5</span></div>
   </header>
 
   <div class="sec-t">1. Resumen de Ponencia Técnica (250 palabras)</div>
   <div class="box">
     <p><strong>Evento objetivo:</strong> <strong>IEEE LATINCOM</strong> o <strong>ColCom</strong> (Congreso Colombiano de Comunicaciones / IoT) <em>[por confirmar convocatoria vigente 2027-I]</em> · <strong>Modalidad:</strong> Ponencia oral + demostración PWA.</p>
     <p><strong>Título:</strong> <em>Compensación higroscópica en el borde y control adaptativo FPIC para evitar falsas alertas LoRaWAN en nodos solares de PM₂.₅ en clima costero.</em></p>
-    <p>En ciudades costeras tropicales como Santa Marta, la humedad relativa nocturna supera con frecuencia el 85 %. Bajo estas condiciones, los sensores ópticos de bajo costo sobreestiman la concentración de material particulado fino (PM₂.₅) por crecimiento higroscópico (κ-Köhler), disparando transmisiones LoRaWAN innecesarias que agotan la batería solar. Este trabajo presenta <strong>Alisio</strong> (modelo físico <strong>Brisa v1.2.0</strong>), un paquete técnico-científico híbrido que acopla dinámica de cámara de Nazaroff, κ-Köhler por tramos, batería de dos tanques KiBaM con corte BMS (3,30/3,65 V) y relé LoRaWAN (35/32 µg/m³). Frente a la versión base sin filtro (<code>brisa-v0</code>), <code>brisa-v1</code> ejecuta compensación en un microcontrolador ESP32-S3 (<code>DLinear int8</code>, 6,40 µJ/inferencia, 7 738× más económica que transmitir por radio) e incorporando incertidumbre realista de sensor y chip (SHT31 ±2 %, κ ±15 %, HIL 0,58 µg/m³) evita 179 falsas alertas en UNIMAG (192 → 13, −93.2 %) y 208 en TAYRONA (230 → 22, −90.4 %), conservando 65/70 y 28/32 episodios reales. En el corte 2025 evita 15 falsas alarmas en UNIMAG (530 h) y 4 en TAYRONA (462 h). Adicionalmente, <code>brisa-v1.2</code> incorpora Control por Inducción al Punto Fijo (FPIC, Angulo &amp; Taborda, 2017) sobre el periodo de envío LoRaWAN, evitando los 5 cortes de batería del esquema fijo en 30 días nublados con variación 4× menor que un control clásico proporcional. El sistema cuenta con paridad Python/MATLAB R2026b, 20 pruebas automáticas y aplicación web abierta PWA.</p>
+    <p>En ciudades costeras tropicales como Santa Marta, la humedad relativa nocturna supera con frecuencia el 85 %. Bajo estas condiciones, los sensores ópticos de bajo costo sobreestiman la concentración de material particulado fino (PM₂.₅) por crecimiento higroscópico (κ-Köhler), disparando transmisiones LoRaWAN innecesarias que agotan la batería solar. Este trabajo presenta <strong>Alisio</strong> (modelo físico <strong>Brisa v1.3.0</strong>), un paquete técnico-científico híbrido que acopla dinámica de cámara de Nazaroff, κ-Köhler por tramos, batería de dos tanques KiBaM con corte BMS (3,30/3,65 V) y relé LoRaWAN (35/32 µg/m³). Frente a la versión base sin filtro (<code>brisa-v0</code>), <code>brisa-v1</code> ejecuta compensación en un microcontrolador ESP32-S3 (<code>DLinear int8</code>, 6,40 µJ/inferencia, 7 738× más económica que transmitir por radio) e incorporando incertidumbre realista de sensor y chip (SHT31 ±2 %, κ ±15 %, HIL 0,58 µg/m³) evita 179 falsas alertas en UNIMAG (192 → 13, −93.2 %) y 208 en TAYRONA (230 → 22, −90.4 %), conservando 65/70 y 28/32 episodios reales. En el corte 2025 evita 15 falsas alarmas en UNIMAG (530 h) y 4 en TAYRONA (462 h). Adicionalmente, <code>brisa-v1.3</code> incorpora Control por Inducción al Punto Fijo adaptativo (FPIC-A, EMA T*(k), S6) sobre el periodo de envío LoRaWAN, evitando los 5 cortes de batería del esquema fijo en 30 días nublados con robustez 7/7 en ±20 %. El sistema cuenta con paridad Python/MATLAB R2026b, 20 pruebas automáticas y aplicación web abierta PWA.</p>
   </div>
 
   <div class="sec-t">2. Plan de Artículo Científico (Estructura IMRyD)</div>
@@ -161,20 +184,20 @@
   <div class="sec-t">4. Pieza de Divulgación Científica · Post de LinkedIn</div>
   <div class="box soft">
     <h2>«Un sensor que no grita en las noches húmedas.»</h2>
-    <p>En Santa Marta, cuando cae la noche y la humedad supera el 85 %, el aire puede estar limpio pero un sensor económico empieza a marcar picos falsos por culpa de las gotitas de agua sobre las partículas. Con <strong>Alisio (Brisa v1.2.0)</strong> filtramos ese error directamente en el chip ESP32-S3 (6,40 µJ) evitando 179 de 192 falsas alertas en UNIMAG (−93.2 %) y 208 de 230 en TAYRONA (−90.4 %) bajo incertidumbre real de sensor y chip, y ajustamos cada cuánto transmite la radio con control suave FPIC para evitar apagones en semanas nubladas. Hoy está verificado en TRL 4 y avanza hacia TRL 5 en campo. Pruébalo en <code>https://lnieto-v.github.io/alisio-santa-marta/</code>.</p>
+    <p>En Santa Marta, cuando cae la noche y la humedad supera el 85 %, el aire puede estar limpio pero un sensor económico empieza a marcar picos falsos por culpa de las gotitas de agua sobre las partículas. Con <strong>Alisio (Brisa v1.3.0)</strong> filtramos ese error directamente en el chip ESP32-S3 (6,40 µJ) evitando 179 de 192 falsas alertas en UNIMAG (−93.2 %) y 208 de 230 en TAYRONA (−90.4 %) bajo incertidumbre real de sensor y chip, y ajustamos cada cuánto transmite la radio con control suave FPIC-A (7/7) para evitar apagones en semanas nubladas. Hoy está verificado en TRL 4 y avanza hacia TRL 5 en campo. Pruébalo en <code>https://lnieto-v.github.io/alisio-santa-marta/</code>.</p>
   </div>
 
   <div class="sec-t">5. Repositorio Abierto, Licencias y Plan DOI en Zenodo</div>
   <div class="box">
-    <p><strong>Repositorio:</strong> <code>https://github.com/LNieto-V/alisio-santa-marta</code> · <strong>Licencias:</strong> MIT (código) y CC BY 4.0 (documentos/figuras) · <strong>Versión CITATION.cff:</strong> <code>1.2.0</code> · <strong>Plan Zenodo:</strong> vincular cuenta GitHub <code>LNieto-V</code> y publicar release estable <code>v1.2.0</code> el 22 de diciembre para generar DOI permanente.</p>
+    <p><strong>Repositorio:</strong> <code>https://github.com/LNieto-V/alisio-santa-marta</code> · <strong>Licencias:</strong> MIT (código) y CC BY 4.0 (documentos/figuras) · <strong>Versión CITATION.cff:</strong> <code>1.3.0</code> · <strong>Plan Zenodo:</strong> vincular cuenta GitHub <code>LNieto-V</code> y publicar release estable <code>v1.3.0</code> el 22 de diciembre para generar DOI permanente.</p>
   </div>
 
   <div class="sec-t">6. Declaración Auditable de Uso de IA y Honestidad Científica</div>
   <div class="box">
-    <p>Codirección humano–IA registrada por versión en <code>p4_ciencia_abierta/declaracion_ia.md</code> (<code>v0.1.0</code>, <code>v1.0.0-rc</code>, <code>v1.0.1-rc</code>, <code>v1.1.0-rc</code>, <code>v1.2.0</code>). El ensayo de condensación extrema (<code>RH &gt; 97 %</code>) está marcado como simulado preliminar (meta TRL 5), <code>degradacion_bateria_termica</code> permanece en <code>null</code> («por calcular») y la referencia bibliográfica de Angulo y Taborda (2017) conserva marca <code>[verificar]</code> para editorial/DOI.</p>
+    <p>Codirección humano–IA registrada por versión en <code>p4_ciencia_abierta/declaracion_ia.md</code> (<code>v0.1.0</code>, <code>v1.0.0-rc</code>, <code>v1.0.1-rc</code>, <code>v1.1.0-rc</code>, <code>v1.2.0</code>, <code>v1.3.0</code>). El ensayo de condensación extrema (<code>RH &gt; 97 %</code>) está marcado como simulado preliminar (meta TRL 5), <code>degradacion_bateria_termica</code> permanece en <code>null</code> («por calcular») y la referencia bibliográfica de Angulo y Taborda (2017) conserva marca <code>[verificar]</code> para editorial/DOI.</p>
   </div>
   <footer class="foot">
-    <span>Alisio Open · P4 Portafolio v1.2.0 · Luis Mateo Nieto Vargas (E16)</span>
+    <span>Alisio Open · P4 Portafolio v1.3.0 · Luis Mateo Nieto Vargas (E16)</span>
     <span>un paquete M&amp;S 2026-II · PROTOPIA</span>
   </footer>
 </article>

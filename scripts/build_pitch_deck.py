@@ -97,7 +97,7 @@ def build_deck() -> Path:
             <img src="{img_logo}" alt="Logo Alisio" class="logo-big" />
             <div>
               <h1>Alisio <span class="thin">by VeltSystem</span></h1>
-              <p class="sub">Modelo Brisa <strong>v1.2.0</strong> · Aire limpio y batería viva en Santa Marta</p>
+              <p class="sub">Modelo Brisa <strong>v1.3.0</strong> · Aire limpio y batería viva en Santa Marta</p>
             </div>
           </div>
           <p class="hero-copy">Cómo evitar que un sensor solar de calidad del aire «grite» alertas falsas por niebla nocturna y se quede sin batería en semanas nubladas.</p>
@@ -273,7 +273,7 @@ def build_deck() -> Path:
         <div class="kpi-box"><small>Artículo científico</small><strong>Sensors / HardwareX</strong><span>Compensación en el borde + control FPIC</span></div>
         <div class="kpi-box"><small>Ponencia</small><strong>IEEE LATINCOM / ColCom</strong><span>Convocatoria 2027-I (por confirmar fechas)</span></div>
         <div class="kpi-box"><small>Post de LinkedIn</small><strong>«Un sensor que no grita...»</strong><span>Divulgación en lenguaje cotidiano lista</span></div>
-        <div class="kpi-box"><small>Ciencia abierta</small><strong>MIT + CC BY 4.0 + DOI</strong><span>Release v1.2.0 en GitHub + Zenodo el 22 dic</span></div>
+        <div class="kpi-box"><small>Ciencia abierta</small><strong>MIT + CC BY 4.0 + DOI</strong><span>Release v1.3.0 en GitHub + Zenodo el 22 dic</span></div>
       </div>
     </section>
 
@@ -302,7 +302,7 @@ def build_deck() -> Path:
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1" />
-<title>Presentación Shark Tank · Alisio v1.2.0 (E16)</title>
+<title>Presentación Shark Tank · Alisio v1.3.0 (E16)</title>
 <style>
   :root {{
     --bg: #FAF8F4; --surface: #FFFFFF; --surface-2: #F1ECE3; --ink: #132A2E;
@@ -411,7 +411,7 @@ def build_deck() -> Path:
 <body>
   <div class="toolbar">
     <div class="grp">
-      <strong>Alisio v1.2.0 · Turno 12 Tanque B</strong>
+      <strong>Alisio v1.3.0 · Turno 12 Tanque B</strong>
       <span id="slide_idx">1 / 12</span>
       <span id="timer_lbl">20s</span>
     </div>

@@ -1,4 +1,4 @@
-# Guion Pecha-Kucha 20×20 · Shark Tank PROTOPIA (`E16 · Alisio v1.2.0`)
+# Guion Pecha-Kucha 20×20 · Shark Tank PROTOPIA (`E16 · Alisio v1.3.0`)
 
 > **Duración:** `6:40` min (`20` láminas × `20` s) · **Turno:** 12 · **Tanque:** B (`10:06–10:16`, sáb 19 dic 2026)  
 > **Presentación:** [Presentacion_PechaKucha_20x20_Alisio_E16.html](file:///home/tensei/ms_maestria/p4_ciencia_abierta/pitch_20x20/Presentacion_PechaKucha_20x20_Alisio_E16.html) · **Oferta:** `40 HMP` por el `12 %` (`3.33 HMP / 1 %`).

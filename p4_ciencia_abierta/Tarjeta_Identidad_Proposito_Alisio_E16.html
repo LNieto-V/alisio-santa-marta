@@ -59,7 +59,30 @@
   table { width: 100%; border-collapse: collapse; font-size: 0.76rem; background: var(--surface); }
   th, td { padding: 5px 7px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
   th { background: var(--surface-2); color: var(--ink); font-weight: 700; }
-  code { font-family: monospace; font-size: 0.88em; color: var(--accent); }
+  code { font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 0.85em; color: var(--accent); }
+  .math {
+    font-family: 'Cambria Math', 'STIX Two Math', 'Libertinus Serif', Georgia, serif;
+    font-size: 0.92rem; color: var(--ink); letter-spacing: 0.01em;
+  }
+  .math var { font-style: italic; }
+  .math sub, .math sup { font-size: 0.72em; line-height: 0; }
+  .frac {
+    display: inline-flex; flex-direction: column; align-items: center;
+    vertical-align: middle; margin: 0 2px; font-size: 0.86em; line-height: 1.06;
+  }
+  .frac .num { border-bottom: 1px solid var(--ink); padding: 0 3px 1px; }
+  .frac .den { padding: 1px 3px 0; }
+  .eq-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-bottom: 6px; }
+  .eq-card {
+    background: var(--surface); border: 1px solid var(--line);
+    border-left: 3.5px solid var(--accent); border-radius: 9px; padding: 8px 11px;
+  }
+  .eq-title {
+    font-size: 0.69rem; font-weight: 800; text-transform: uppercase;
+    letter-spacing: 0.04em; color: var(--accent); margin-bottom: 5px;
+  }
+  .eq-expr { margin: 4px 0; text-align: center; }
+  .eq-note { font-size: 0.71rem; color: var(--muted); margin-top: 5px; line-height: 1.32; }
   .swatches { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-top: 6px; }
   .sw { border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: var(--surface); }
   .sw-c { height: 22px; }
@@ -93,7 +116,7 @@
         <img src="data:image/webp;base64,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" alt="Logo Alisio" />
         <div>
           <h1>Alisio <span style="font-weight:400;opacity:0.85">by VeltSystem</span></h1>
-          <p>Modelo físico Brisa v1.2.0 · Nodo AIoT solar de PM₂.₅ en Santa Marta</p>
+          <p>Modelo físico Brisa v1.3.0 · Nodo AIoT solar de PM₂.₅ en Santa Marta</p>
           <p>Luis Mateo Nieto Vargas (E16) · Maestría en Ingeniería · Unimagdalena</p>
         </div>
       </div>
@@ -110,7 +133,7 @@
     </div>
 
     <div class="grid4" style="margin-top:9px">
-      <div class="mini-pill"><small>P1 · MODELO</small><strong>Brisa v1.2.0</strong></div>
+      <div class="mini-pill"><small>P1 · MODELO</small><strong>Brisa v1.3.0</strong></div>
       <div class="mini-pill"><small>P2 · ATLAS</small><strong>A0–A5 · V0–V3 · C1</strong></div>
       <div class="mini-pill"><small>P3 · DASHBOARD</small><strong>Alisio PWA</strong></div>
       <div class="mini-pill"><small>P4 · PORTAFOLIO</small><strong>Alisio Open</strong></div>
@@ -144,7 +167,7 @@
       </div>
     </div>
 
-    <div class="sec-t">Design System · Paleta Costera Santa Marta v1.2.0</div>
+    <div class="sec-t">Design System · Paleta Costera Santa Marta v1.3.0</div>
     <div class="box soft">
       <div class="swatches">
         <div class="sw"><div class="sw-c" style="background:#FAF8F4"></div><div class="sw-t"><strong>Arena</strong><br>#FAF8F4 · Fondo</div></div>
