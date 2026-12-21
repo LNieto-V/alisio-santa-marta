@@ -19,6 +19,7 @@ from p1_modelo.solver import compare_versions
 
 BASE_DIR = Path(__file__).resolve().parents[1]
 CONTROL_JSON = BASE_DIR / "p3_dashboard" / "data" / "control_fpic.json"
+MATLAB_FPIC_JSON = BASE_DIR / "p3_dashboard" / "data" / "validacion_matlab_fpic.json"
 LAMINA_C1 = BASE_DIR / "p2_atlas" / "laminas" / "C1_control_fpic_vs_base.png"
 
 
@@ -33,7 +34,8 @@ class TestP38ControlFpic(unittest.TestCase):
         self.assertEqual(self.reg["brisa-v1.2"].semver, "1.2.0")
 
         import csv
-        rows = list(csv.DictReader((BASE_DIR / "data" / "reales" / "ventana_real_unimag_7d.csv").open(encoding="utf-8")))
+        with (BASE_DIR / "data" / "reales" / "ventana_real_unimag_7d.csv").open(encoding="utf-8") as f:
+            rows = list(csv.DictReader(f))
         ds = {
             "t_h": [float(r["t_h"]) for r in rows],
             "c_out": [float(r["pm25_sisaire"]) for r in rows],
@@ -81,6 +83,28 @@ class TestP38ControlFpic(unittest.TestCase):
         det = {r["caso"]: r for r in data["robustez_20pct"]["fpic"]["detalle"]}
         for caso in ("nominal", "solar_+20", "qtx_-20", "qtx_+20", "tstar_-20", "tstar_+20"):
             self.assertTrue(det[caso]["ok"], f"FPIC falló en {caso}")
+
+        # FPIC adaptativo (S6: T*(k) estimado con EMA) alcanza 7/7 sin cortes BMS
+        self.assertIn("fpic_adaptativo", data["series"])
+        adapt_res = data["series"]["fpic_adaptativo"]["resumen"]
+        self.assertEqual(adapt_res["cortes_bms"], 0)
+        self.assertEqual(adapt_res["dias_apagado_bms"], 0)
+        self.assertIsNotNone(fpic_res["t_recup_dias"])
+        self.assertIsNotNone(adapt_res["t_recup_dias"])
+        self.assertEqual(data["robustez_20pct"]["fpic_adaptativo"]["casos_ok"], 7)
+
+        # Robustez ante ruido ±30 mV y retardo de 1 día + verificación h vs h/2 en KiBaM 2×2
+        self.assertLess(data["verificacion_x2"]["kibam_2x2_diff_h_h2"], 1e-4)
+        for st in ("fpic", "fpic_adaptativo"):
+            for r in data["robustez_ruido_retardo"][st]:
+                self.assertTrue(r["ok"], f"{st} falló en {r['caso']}")
+
+        # Paridad Python <-> MATLAB R2026b para control FPIC y FPIC-A
+        self.assertTrue(MATLAB_FPIC_JSON.exists(), f"No existe {MATLAB_FPIC_JSON}")
+        mat = json.loads(MATLAB_FPIC_JSON.read_text(encoding="utf-8"))
+        self.assertLess(mat["max_abs_diff_soc_fpic"], 0.02)
+        self.assertLess(mat["max_abs_diff_soc_adapt"], 0.02)
+        self.assertEqual(mat["cortes_s6_adapt_matlab"], 0)
 
 
 if __name__ == "__main__":

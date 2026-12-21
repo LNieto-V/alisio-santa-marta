@@ -1,13 +1,15 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import controlData from '../data/control_fpic.json';
+import matlabFpic from '../data/validacion_matlab_fpic.json';
 import { withBase } from '../lib/url';
 
 const cfg = controlData.config;
 const verif = controlData.verificacion_x2;
 const series = controlData.series;
 const rob = controlData.robustez_20pct;
-const order = ['base_fijo_rapido', 'clasico_p', 'clasico_histeresis', 'fpic'] as const;
+const robNR = (controlData as any).robustez_ruido_retardo;
+const order = ['base_fijo_rapido', 'clasico_p', 'clasico_histeresis', 'fpic', 'fpic_adaptativo'] as const;
 ---
 <BaseLayout title="Explorar · Control FPIC" active="laboratorio">
   <main class="container">
@@ -61,24 +63,24 @@ const order = ['base_fijo_rapido', 'clasico_p', 'clasico_histeresis', 'fpic'] as
 
     <div class="card">
       <h2>Comparación justa: misma batería, misma nubosidad</h2>
-      <p class="tip">Todas las estrategias arrancan al {controlData.soc0_pct} % de carga y atraviesan la misma caída solar de los días 11–15.</p>
+      <p class="tip">Todas las estrategias arrancan al {controlData.soc0_pct} % de carga y atraviesan la misma caída solar de los días 11–15. <strong>Ecuación en lazo cerrado:</strong> <code>{(controlData as any).ecuacion_lazo_cerrado}</code></p>
       <div class="table-wrap">
         <table>
           <thead>
             <tr>
               <th>Estrategia</th>
-              <th>Cortes de batería</th>
+              <th>Cortes BMS</th>
               <th>Voltaje mín.</th>
-              <th>Error vs. meta 65 %</th>
-              <th>Variación de ritmo</th>
-              <th>Envíos (30 d)</th>
-              <th>Energía radio</th>
+              <th>Error vs. 65 %</th>
+              <th>σ(T)</th>
+              <th>Recup. (días)</th>
+              <th>Epis. perd. est.</th>
               <th>Robustez ±20 %</th>
             </tr>
           </thead>
           <tbody>
             {order.map((st) => {
-              const r = series[st].resumen;
+              const r = series[st].resumen as any;
               const rb = rob[st];
               return (
                 <tr>
@@ -87,8 +89,8 @@ const order = ['base_fijo_rapido', 'clasico_p', 'clasico_histeresis', 'fpic'] as
                   <td class="mono">{r.v_min.toFixed(3)} V</td>
                   <td class="mono">{r.mae_soc_star_pct.toFixed(2)} %</td>
                   <td class="mono">{r.std_T_min.toFixed(2)} min</td>
-                  <td class="mono">{r.envios_totales}</td>
-                  <td class="mono">{r.energia_tx_wh.toFixed(2)} Wh</td>
+                  <td class="mono">{r.t_recup_dias ?? '—'}</td>
+                  <td class="mono">{r.episodios_reales_perdidos_est.toFixed(2)}</td>
                   <td class="mono">{rb.casos_ok}/{rb.total}</td>
                 </tr>
               );
@@ -99,11 +101,11 @@ const order = ['base_fijo_rapido', 'clasico_p', 'clasico_histeresis', 'fpic'] as
     </div>
 
     <details class="drawer">
-      <summary>Verificación ×2 (λ analítico vs. numérico) y prueba de robustez ±20 %</summary>
+      <summary>Verificación ×2, paso h vs h/2, ruido/retardo y paridad MATLAB R2026b</summary>
       <div class="drawer-body">
         <p class="tip">
           Referencia: {controlData.referencia}. Criterio de estabilidad: <code>N &gt; max|λ| − 1 = {cfg.N_crit_ficha.toFixed(2)}</code>.
-          En el modelo KiBaM 2×2 completo (RK4), el valor propio dominante para <code>N = {cfg.N_default.toFixed(0)}</code> es <code>{verif.kibam_2x2_max_eig_default}</code> (diferencia máxima 1D analítico vs. numérico: <code>{verif.max_diff_1d}</code>).
+          En el modelo KiBaM 2×2 completo (RK4), el valor propio dominante para <code>N = {cfg.N_default.toFixed(0)}</code> es <code>{verif.kibam_2x2_max_eig_default}</code> (paso <code>h/2</code>: <code>{(verif as any).kibam_2x2_max_eig_h2}</code>, <code>|Δ| = {(verif as any).kibam_2x2_diff_h_h2}</code>; dif. 1D analítico vs. numérico: <code>{verif.max_diff_1d}</code>).
         </p>
         <div class="table-wrap" style="margin-bottom:14px">
           <table>
@@ -122,8 +124,28 @@ const order = ['base_fijo_rapido', 'clasico_p', 'clasico_histeresis', 'fpic'] as
             </tbody>
           </table>
         </div>
+        <h3 style="margin:0 0 8px;font-size:0.95rem">Robustez ante ruido de medición (±30 mV) y retardo (1 día)</h3>
+        <div class="table-wrap" style="margin-bottom:14px">
+          <table>
+            <thead><tr><th>Estrategia</th><th>Caso</th><th>Cortes BMS</th><th>Voltaje mín.</th><th>MAE vs. 65 %</th><th>Estado</th></tr></thead>
+            <tbody>
+              {(['fpic', 'fpic_adaptativo'] as const).map((st) =>
+                robNR[st].map((r: any) => (
+                  <tr>
+                    <td><code>{st}</code></td>
+                    <td>{r.caso}</td>
+                    <td class="mono">{r.cortes_bms}</td>
+                    <td class="mono">{r.v_min.toFixed(3)} V</td>
+                    <td class="mono">{r.mae_soc_star_pct.toFixed(2)} %</td>
+                    <td>{r.ok ? 'OK' : 'Corte'}</td>
+                  </tr>
+                ))
+              )}
+            </tbody>
+          </table>
+        </div>
         <p class="tip">
-          <strong>Límite honesto en robustez ±20 %:</strong> FPIC supera {rob.fpic.casos_ok} de {rob.fpic.total} escenarios sin ningún corte del BMS; solo falla (1 corte) cuando se combina una caída solar permanente durante los 30 días con la racha adicional de días 11–15, porque la inducción hacia <code>T*</code> acota el periodo máximo efectivo a <code>((T_max + N·T*)/(N+1))</code>.
+          <strong>Paridad Python ↔ {matlabFpic.motor}:</strong> diferencia máxima de SoC en FPIC fijo = <code>{matlabFpic.max_abs_diff_soc_fpic} %</code>, en FPIC-A (S6) = <code>{matlabFpic.max_abs_diff_soc_adapt} %</code>. En S6 (<code>solar_-20</code>), MATLAB confirma <strong>{matlabFpic.cortes_s6_fpic_matlab} → {matlabFpic.cortes_s6_adapt_matlab}</strong> cortes BMS al estimar <code>T*(k)</code> diariamente con media móvil exponencial (<code>α = 0.25</code>).
         </p>
       </div>
     </details>

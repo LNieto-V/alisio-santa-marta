@@ -18,7 +18,8 @@ VENTANA_CSV = BASE_DIR / "data" / "reales" / "ventana_real_unimag_7d.csv"
 
 def _load_daily_harvest_unimag(p: Dict[str, float]) -> Tuple[float, List[float]]:
     """Calcula la cosecha solar diaria (Ah/día) sobre la ventana real de UNIMAG."""
-    rows = list(csv.DictReader(VENTANA_CSV.open(encoding="utf-8")))
+    with VENTANA_CSV.open(encoding="utf-8") as f:
+        rows = list(csv.DictReader(f))
     t_h = np.array([float(r["t_h"]) for r in rows], dtype=float)
     g_wm2 = np.maximum(np.array([float(r["rglobal_wm2"]) for r in rows], dtype=float), 0.0)
     i_harv = float(p["I_max"]) * g_wm2 / (g_wm2 + float(p["G_half"]))
@@ -218,6 +219,10 @@ def simulate_strategy(
     t_star_scale: float = 1.0,
     cloud_drop_days: Tuple[int, int] = (10, 14),
     cloud_drop_factor: float = 0.80,
+    ema_alpha: float = 0.25,
+    meas_noise_v: float = 0.0,
+    meas_delay_days: int = 0,
+    seed: int = 2026,
 ) -> Dict[str, Any]:
     """Simula una estrategia durante `days` días sobre el mapa diario de Poincaré."""
     q = float(soc0) * cfg["Q_max"]
@@ -225,7 +230,11 @@ def simulate_strategy(
     hyst_fast = False
     t_star_eff = cfg["T_star_min"] * t_star_scale
     q_pkt_eff = cfg["Q_tx_pkt"] * q_tx_scale
+    q_harv_est = cfg["Q_harv_nom"]
+    rng = np.random.default_rng(seed)
+    v_span = max(cfg["V_max"] - cfg["V_min"], 1e-6)
 
+    q_hist: List[float] = []
     soc_hist: List[float] = []
     v_hist: List[float] = []
     t_hist: List[float] = []
@@ -236,20 +245,35 @@ def simulate_strategy(
 
     for k in range(days):
         soc = q / cfg["Q_max"]
-        v_cur = cfg["V_min"] + (cfg["V_max"] - cfg["V_min"]) * soc
+        v_cur = cfg["V_min"] + v_span * soc
+        q_hist.append(q)
+
+        # Medición con posible retardo (días) y ruido de voltaje (±meas_noise_v)
+        if meas_delay_days > 0 and k >= meas_delay_days:
+            q_obs = q_hist[k - meas_delay_days]
+        else:
+            q_obs = q
+        if meas_noise_v > 0.0:
+            dq_noise = float(rng.normal(0.0, meas_noise_v)) / v_span * cfg["Q_max"]
+            q_obs = float(np.clip(q_obs + dq_noise, 0.0, cfg["Q_max"]))
+        soc_obs = q_obs / cfg["Q_max"]
 
         if strategy == "base_fijo_rapido":
             t_k = 15.0
         elif strategy == "clasico_p":
-            t_k = t_hat_p(q, cfg, t_star_override=t_star_eff)
+            t_k = t_hat_p(q_obs, cfg, t_star_override=t_star_eff)
         elif strategy == "clasico_histeresis":
-            if (not hyst_fast) and soc >= 0.68:
+            if (not hyst_fast) and soc_obs >= 0.68:
                 hyst_fast = True
-            elif hyst_fast and soc <= 0.62:
+            elif hyst_fast and soc_obs <= 0.62:
                 hyst_fast = False
             t_k = 20.0 if hyst_fast else 90.0
         elif strategy == "fpic":
-            t_k = t_fpic_law(q, cfg, n_fpic=n_fpic, t_star_override=t_star_eff)
+            t_k = t_fpic_law(q_obs, cfg, n_fpic=n_fpic, t_star_override=t_star_eff)
+        elif strategy == "fpic_adaptativo":
+            q_bud = max(q_harv_est - cfg["Q_base_day"] - cfg["gamma"] * cfg["q_star"], 1e-3)
+            t_star_k = float(np.clip(1440.0 * q_pkt_eff / q_bud, cfg["T_min_min"], cfg["T_max_min"])) * t_star_scale
+            t_k = t_fpic_law(q_obs, cfg, n_fpic=n_fpic, t_star_override=t_star_k)
         else:
             raise ValueError(f"Estrategia desconocida: {strategy}")
 
@@ -273,14 +297,30 @@ def simulate_strategy(
             energia_tx_wh += q_tx_day * v_cur
         q = q_next
         bms_on = bms_next
+        q_harv_est = (1.0 - ema_alpha) * q_harv_est + ema_alpha * q_harv_k
 
     soc_arr = np.array(soc_hist, dtype=float)
     t_arr = np.array(t_hist, dtype=float)
     v_arr = np.array(v_hist, dtype=float)
     soc_star_pct = cfg["soc_star"] * 100.0
 
+    # Días de recuperación tras el escalón de nubosidad (banda ±2 % en torno a SoC*)
+    t_recup_dias = None
+    start_rec = cloud_drop_days[1] + 1
+    for k in range(start_rec, days):
+        if np.all(np.abs(soc_arr[k:] - soc_star_pct) <= 2.0):
+            t_recup_dias = int(k - cloud_drop_days[1])
+            break
+
+    dias_apagado_bms = int(sum(1 for b in bms_hist if b == 0))
+    # Tasa empírica UNIMAG: 70 episodios reales >= 35 ug/m3 en 2 804 h (~0.599 episodios/día)
+    episodios_perd_est = round(dias_apagado_bms * (70.0 / (2804.0 / 24.0)), 2)
+
     resumen = {
         "cortes_bms": int(cortes_bms),
+        "dias_apagado_bms": dias_apagado_bms,
+        "episodios_reales_perdidos_est": episodios_perd_est,
+        "t_recup_dias": t_recup_dias,
         "v_min": round(float(np.min(v_arr)), 4),
         "soc_min_pct": round(float(np.min(soc_arr)), 2),
         "soc_final_pct": round(float(soc_arr[-1]), 2),
@@ -306,12 +346,13 @@ def generate_control_artifacts(
 ) -> Dict[str, Any]:
     """Genera control_fpic.json y la lámina C1_control_fpic_vs_base.png."""
     cfg = build_fpic_config()
-    strategies = ("base_fijo_rapido", "clasico_p", "clasico_histeresis", "fpic")
+    strategies = ("base_fijo_rapido", "clasico_p", "clasico_histeresis", "fpic", "fpic_adaptativo")
     labels = {
         "base_fijo_rapido": "Base fijo (15 min)",
         "clasico_p": "Clásico P (N = 0)",
         "clasico_histeresis": "Histéresis (20 / 90 min)",
         "fpic": f"FPIC (N = {cfg['N_default']:.0f})",
+        "fpic_adaptativo": "FPIC adaptativo (T*(k) · S6)",
     }
 
     # Verificación ×2 del valor propio lambda(N)
@@ -331,10 +372,38 @@ def generate_control_artifacts(
             }
         )
 
-    eig_2x2_default = kibam_2x2_jacobian_max_eig(cfg["N_default"], cfg)
+    eig_2x2_default = kibam_2x2_jacobian_max_eig(cfg["N_default"], cfg, dt=0.1)
+    eig_2x2_h2 = kibam_2x2_jacobian_max_eig(cfg["N_default"], cfg, dt=0.05)
+    eig_2x2_diff = abs(eig_2x2_default - eig_2x2_h2)
 
     # Simulación nominal 30 días (SoC0 = 50%, días 10-14 -20% sol)
     series = {st: simulate_strategy(st, cfg) for st in strategies}
+
+    # Robustez ante ruido de medición (±30 mV) y retardo (1 día)
+    nr_cases = [
+        ("ruido_30mV", 0.03, 0),
+        ("retardo_1d", 0.0, 1),
+        ("ruido_30mV_retardo_1d", 0.03, 1),
+    ]
+    robustez_nr: Dict[str, Any] = {}
+    for st in ("fpic", "fpic_adaptativo"):
+        det = []
+        for cname, nv, dl in nr_cases:
+            sim_nr = simulate_strategy(st, cfg, meas_noise_v=nv, meas_delay_days=dl, seed=2026)
+            r = sim_nr["resumen"]
+            det.append(
+                {
+                    "caso": cname,
+                    "ruido_mv": int(round(nv * 1000)),
+                    "retardo_dias": dl,
+                    "cortes_bms": r["cortes_bms"],
+                    "v_min": r["v_min"],
+                    "mae_soc_star_pct": r["mae_soc_star_pct"],
+                    "std_T_min": r["std_T_min"],
+                    "ok": r["cortes_bms"] == 0 and r["v_min"] > cfg["V_low"],
+                }
+            )
+        robustez_nr[st] = det
 
     # Robustez ±20 % en 7 casos
     cases = [
@@ -378,6 +447,7 @@ def generate_control_artifacts(
     payload = {
         "generado": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
         "referencia": "Angulo y Taborda (2017) · Control por Inducción al Punto Fijo (FPIC) [editorial/DOI: verificar]",
+        "ecuacion_lazo_cerrado": "q(k+1) = (1 - γ)·q(k) + Q_harv(k) - Q_base - (1440·Q_tx) / clip((T_hat(q(k)) + N·T*(k))/(N + 1), T_min, T_max)",
         "config": {k: round(v, 6) for k, v in cfg.items()},
         "horizonte_dias": 30,
         "perturbacion_dias": [10, 14],
@@ -389,10 +459,13 @@ def generate_control_artifacts(
             "lambda_default_numerico": round(numerical_eigenvalue(cfg["N_default"], cfg), 6),
             "max_diff_1d": max(r["diff"] for r in verif_x2),
             "kibam_2x2_max_eig_default": round(eig_2x2_default, 6),
+            "kibam_2x2_max_eig_h2": round(eig_2x2_h2, 6),
+            "kibam_2x2_diff_h_h2": float(f"{eig_2x2_diff:.2e}"),
             "barrido_N": verif_x2,
         },
         "series": series,
         "robustez_20pct": robustez,
+        "robustez_ruido_retardo": robustez_nr,
     }
 
     if out_json is None:
@@ -423,6 +496,7 @@ def _plot_lamina_c1(payload: Dict[str, Any], out_fig: Path) -> None:
         "clasico_p": "#C28B2C",
         "clasico_histeresis": "#64748B",
         "fpic": "#146C78",
+        "fpic_adaptativo": "#166534",
     }
     labels = payload["etiquetas"]
 
@@ -432,8 +506,15 @@ def _plot_lamina_c1(payload: Dict[str, Any], out_fig: Path) -> None:
     # (A) SoC diario
     ax = axes[0, 0]
     ax.axvspan(11, 15, color="#94A3B8", alpha=0.18, label="Nubosidad −20 %")
-    for st in ("base_fijo_rapido", "clasico_p", "clasico_histeresis", "fpic"):
-        ax.plot(days, series[st]["soc_pct"], label=labels[st], color=colors[st], lw=2.0 if st == "fpic" else 1.5)
+    for st in ("base_fijo_rapido", "clasico_p", "clasico_histeresis", "fpic", "fpic_adaptativo"):
+        ax.plot(
+            days,
+            series[st]["soc_pct"],
+            label=labels[st],
+            color=colors[st],
+            ls="--" if st == "fpic_adaptativo" else "-",
+            lw=2.0 if st in ("fpic", "fpic_adaptativo") else 1.5,
+        )
     ax.axhline(25.0, color="#B91C1C", ls="--", lw=1.1, label="Corte BMS (3.30 V)")
     ax.axhline(cfg["soc_star"] * 100.0, color="#146C78", ls=":", lw=1.0, alpha=0.8)
     ax.set_title("A · Carga de batería a medianoche (SoC %)", fontsize=11, fontweight="bold")
@@ -446,8 +527,15 @@ def _plot_lamina_c1(payload: Dict[str, Any], out_fig: Path) -> None:
     # (B) Periodo adaptativo T(k)
     ax = axes[0, 1]
     ax.axvspan(11, 15, color="#94A3B8", alpha=0.18)
-    for st in ("base_fijo_rapido", "clasico_p", "clasico_histeresis", "fpic"):
-        ax.plot(days, series[st]["T_min"], label=labels[st], color=colors[st], lw=2.0 if st == "fpic" else 1.4)
+    for st in ("base_fijo_rapido", "clasico_p", "clasico_histeresis", "fpic", "fpic_adaptativo"):
+        ax.plot(
+            days,
+            series[st]["T_min"],
+            label=labels[st],
+            color=colors[st],
+            ls="--" if st == "fpic_adaptativo" else "-",
+            lw=2.0 if st in ("fpic", "fpic_adaptativo") else 1.4,
+        )
     ax.axhline(cfg["T_star_min"], color="#146C78", ls=":", lw=1.2, label=f"T* = {cfg['T_star_min']:.1f} min")
     ax.set_title("B · Periodo de envío LoRaWAN T(k)", fontsize=11, fontweight="bold")
     ax.set_xlabel("Día")
@@ -473,13 +561,13 @@ def _plot_lamina_c1(payload: Dict[str, Any], out_fig: Path) -> None:
 
     # (D) Robustez ±20 % (7 casos): cortes BMS y dispersión de T
     ax = axes[1, 1]
-    sts = ["base_fijo_rapido", "clasico_p", "clasico_histeresis", "fpic"]
+    sts = ["base_fijo_rapido", "clasico_p", "clasico_histeresis", "fpic", "fpic_adaptativo"]
     x_pos = np.arange(len(sts))
     casos_ok = [rob[st]["casos_ok"] for st in sts]
     mae_nom = [series[st]["resumen"]["mae_soc_star_pct"] for st in sts]
     bars = ax.bar(x_pos, casos_ok, color=[colors[s] for s in sts], width=0.55)
     ax.set_xticks(x_pos)
-    ax.set_xticklabels(["Base\nfijo", "Clásico\nP (N=0)", "Histéresis\n20/90", f"FPIC\n(N={cfg['N_default']:.0f})"], fontsize=8.5)
+    ax.set_xticklabels(["Base\nfijo", "Clásico\nP (N=0)", "Histéresis\n20/90", f"FPIC\n(N={cfg['N_default']:.0f})", "FPIC-A\n(S6)"], fontsize=8.0)
     ax.set_ylim(0, 8.2)
     ax.set_ylabel("Casos sin corte BMS (de 7)")
     ax.set_title("D · Robustez ±20 % (7 escenarios)", fontsize=11, fontweight="bold")

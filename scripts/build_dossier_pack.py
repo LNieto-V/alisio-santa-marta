@@ -496,8 +496,10 @@ def build_portafolio(ctx: dict) -> Path:
           <tr><td>Clásico P (N=0)</td><td>{s['clasico_p']['resumen']['cortes_bms']}</td><td>{s['clasico_p']['resumen']['std_T_min']}</td><td>{rob['clasico_p']['casos_ok']}/7</td></tr>
           <tr><td>Histéresis (20/90)</td><td>{s['clasico_histeresis']['resumen']['cortes_bms']}</td><td>{s['clasico_histeresis']['resumen']['std_T_min']}</td><td>{rob['clasico_histeresis']['casos_ok']}/7</td></tr>
           <tr><td><strong>FPIC (N=3)</strong></td><td><strong>{s['fpic']['resumen']['cortes_bms']}</strong></td><td><strong>{s['fpic']['resumen']['std_T_min']}</strong></td><td><strong>{rob['fpic']['casos_ok']}/7</strong></td></tr>
+          <tr><td><strong>FPIC-A (T*(k)·S6)</strong></td><td><strong>{s['fpic_adaptativo']['resumen']['cortes_bms']}</strong></td><td><strong>{s['fpic_adaptativo']['resumen']['std_T_min']}</strong></td><td><strong>{rob['fpic_adaptativo']['casos_ok']}/7</strong></td></tr>
         </tbody>
       </table>
+      <p style="font-size:0.7rem;color:var(--muted);margin:4px 0 0">Paridad MATLAB R2026b (<code>MS26_E16_07_control_fpic.m</code>): <code>ΔSoC ≤ 0,01 %</code> · S6: <code>1 → 0</code> cortes BMS.</p>
     </div>
   </div>
 

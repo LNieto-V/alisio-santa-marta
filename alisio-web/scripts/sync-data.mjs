@@ -21,6 +21,7 @@ const jsonFiles = [
   'validacion_campo_trl5.json',
   'gemelo_trl6.json',
   'control_fpic.json',
+  'validacion_matlab_fpic.json',
 ];
 
 for (const file of jsonFiles) {
