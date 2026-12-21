@@ -468,7 +468,13 @@ def build_dossier(ctx: dict) -> Path:
 <head>
 <meta charset="utf-8" />
 <title>P1 · Dossier Técnico Brisa v1.3.0 (E16)</title>
-<style>{COMMON_CSS}</style>
+<style>
+{COMMON_CSS}
+  .page {{ padding: 0.34in 0.44in; }}
+  .sec-t {{ margin: 8px 0 4px; }}
+  th, td {{ padding: 4px 6px; font-size: 0.74rem; }}
+  .box {{ padding: 8px 12px; }}
+</style>
 </head>
 <body>
 <div class="no-print"><button onclick="window.print()">Imprimir / Guardar PDF (4 páginas)</button></div>
