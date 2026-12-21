@@ -42,9 +42,9 @@
 
 ---
 
-## 4. Plan de Archivo Abierto y Obtención de DOI (Zenodo)
+## 4. Archivo Abierto y DOI Permanente (Zenodo · Emitido)
 
-1. **Estado actual (20 dic 2026):** Repositorio público activo en https://github.com/LNieto-V/alisio-santa-marta con licencias `MIT` (código) y `CC BY 4.0` (documentación/datos), archivo `CITATION.cff` y versión `v1.3.0`.
-2. **Paso 1:** Vincular la cuenta GitHub `LNieto-V` con **Zenodo** (`https://zenodo.org/account/settings/github/`) y activar el interruptor para el repositorio `LNieto-V/alisio-santa-marta`.
-3. **Paso 2 (22 dic · Cierre W3-3 Due Diligence):** Publicar el release estable **`v1.3.0`** en GitHub una vez completado el `git push`, generando automáticamente el **DOI permanente de Zenodo**.
-4. **Paso 3:** Registrar el DOI en `CITATION.cff` y en el pie de página de [alisio-web](file:///home/tensei/ms_maestria/alisio-web/src/layouts/BaseLayout.astro).
+1. **Estado actual (21 dic 2026):** Repositorio público activo en https://github.com/LNieto-V/alisio-santa-marta con licencias `MIT` (código) y `CC BY 4.0` (documentación/datos), `CITATION.cff` `v1.3.0` y **DOI emitido en Zenodo**.
+2. **DOI versión `v1.3.0`:** https://doi.org/10.5281/zenodo.25475261 (`10.5281/zenodo.25475261`)
+3. **DOI concepto (todas las versiones):** https://doi.org/10.5281/zenodo.25475260 (`10.5281/zenodo.25475260`)
+4. **Cita APA 7:** Nieto Vargas, L. M. (2026). *Paquete Técnico-científico M&S v1 (E16): Nodo AIoT de PM2.5 en Santa Marta — batería, humedad y regla de envío LoRaWAN* (Version v1.3.0) [Computer software]. Zenodo. https://doi.org/10.5281/zenodo.25475261

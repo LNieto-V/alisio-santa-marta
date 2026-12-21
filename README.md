@@ -1,9 +1,12 @@
 # Paquete Técnico-científico M&S v1 · E16
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25475261.svg)](https://doi.org/10.5281/zenodo.25475261)
+
 **Curso:** Modelado y Simulación (`M&S 2.0` · `2026-II`) — Maestría en Ingeniería, Universidad del Magdalena  
 **Estudiante:** Luis Mateo Nieto Vargas (`E16` · `lmnieto@unimagdalena.edu.co`)  
 **Tríada:** T6 (`E09` María José Amézquita, `E16` Luis Nieto, `E10` Miguel Villamil) · **Bina:** `E16 + E02` (Camilo Ardila)  
 **Caso:** Nodo AIoT de PM2.5 con panel solar en Santa Marta: batería, humedad y regla de envío LoRaWAN  
+**Citación (APA 7 · Zenodo):** Nieto Vargas, L. M. (2026). *Paquete Técnico-científico M&S v1 (E16): Nodo AIoT de PM2.5 en Santa Marta — batería, humedad y regla de envío LoRaWAN* (Version v1.3.0) [Computer software]. Zenodo. <https://doi.org/10.5281/zenodo.25475261> *(DOI todas las versiones: `10.5281/zenodo.25475260`)*
 
 ---
 

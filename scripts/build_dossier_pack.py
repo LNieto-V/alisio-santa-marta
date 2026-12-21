@@ -596,9 +596,9 @@ def build_portafolio(ctx: dict) -> Path:
     <p>En Santa Marta, cuando cae la noche y la humedad supera el 85 %, el aire puede estar limpio pero un sensor económico empieza a marcar picos falsos por culpa de las gotitas de agua sobre las partículas. Con <strong>Alisio (Brisa v1.3.0)</strong> filtramos ese error directamente en el chip ESP32-S3 (6,40 µJ) evitando {u35['falsas_alertas_evitadas']} de {u35['falsas_alertas_v0']} falsas alertas en UNIMAG (−{u35['reduccion_pct']} %) y {t35['falsas_alertas_evitadas']} de {t35['falsas_alertas_v0']} en TAYRONA (−{t35['reduccion_pct']} %) bajo incertidumbre real de sensor y chip, y ajustamos cada cuánto transmite la radio con control suave FPIC-A (7/7) para evitar apagones en semanas nubladas. Hoy está verificado en TRL 4 y avanza hacia TRL 5 en campo. Pruébalo en <code>https://lnieto-v.github.io/alisio-santa-marta/</code>.</p>
   </div>
 
-  <div class="sec-t">5. Repositorio Abierto, Licencias y Plan DOI en Zenodo</div>
+  <div class="sec-t">5. Repositorio Abierto, Licencias y DOI Permanente en Zenodo</div>
   <div class="box">
-    <p><strong>Repositorio:</strong> <code>https://github.com/LNieto-V/alisio-santa-marta</code> · <strong>Licencias:</strong> MIT (código) y CC BY 4.0 (documentos/figuras) · <strong>Versión CITATION.cff:</strong> <code>1.3.0</code> · <strong>Plan Zenodo:</strong> vincular cuenta GitHub <code>LNieto-V</code> y publicar release estable <code>v1.3.0</code> el 22 de diciembre para generar DOI permanente.</p>
+    <p><strong>Repositorio:</strong> <code>https://github.com/LNieto-V/alisio-santa-marta</code> · <strong>Licencias:</strong> MIT (código) y CC BY 4.0 (documentos/figuras) · <strong>Versión CITATION.cff:</strong> <code>1.3.0</code> · <strong>DOI Zenodo (v1.3.0):</strong> <code>https://doi.org/10.5281/zenodo.25475261</code> · <strong>DOI todas las versiones:</strong> <code>10.5281/zenodo.25475260</code>.</p>
   </div>
 
   <div class="sec-t">6. Declaración Auditable de Uso de IA y Honestidad Científica</div>
