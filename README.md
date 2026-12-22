@@ -6,7 +6,8 @@
 **Estudiante:** Luis Mateo Nieto Vargas (`E16` · `lmnieto@unimagdalena.edu.co`)  
 **Tríada:** T6 (`E09` María José Amézquita, `E16` Luis Nieto, `E10` Miguel Villamil) · **Bina:** `E16 + E02` (Camilo Ardila)  
 **Caso:** Nodo AIoT de PM2.5 con panel solar en Santa Marta: batería, humedad y regla de envío LoRaWAN  
-**Citación (APA 7 · Zenodo):** Nieto Vargas, L. M. (2026). *Paquete Técnico-científico M&S v1 (E16): Nodo AIoT de PM2.5 en Santa Marta — batería, humedad y regla de envío LoRaWAN* (Version v1.3.0) [Computer software]. Zenodo. <https://doi.org/10.5281/zenodo.25475261> *(DOI todas las versiones: `10.5281/zenodo.25475260`)*
+**Citación (APA 7 · Zenodo):** Nieto Vargas, L. M. (2026). *Paquete Técnico-científico M&S v1 (E16): Nodo AIoT de PM2.5 en Santa Marta — batería, humedad y regla de envío LoRaWAN* (Version v1.3.0) [Computer software]. Zenodo. <https://doi.org/10.5281/zenodo.25475261> *(DOI todas las versiones: `10.5281/zenodo.25475260`)*  
+**Divulgación pública (LinkedIn, 21 dic 2026):** <https://lnkd.in/p/eyra9khW> · **Evento objetivo:** EIEI ACOFI 2027 (Puerta B · resúmenes hasta `9 abr 2027`)
 
 ---
 

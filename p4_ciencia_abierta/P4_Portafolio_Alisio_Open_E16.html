@@ -130,7 +130,7 @@
 
   <div class="sec-t">1. Resumen de Ponencia Técnica (250 palabras)</div>
   <div class="box">
-    <p><strong>Evento objetivo:</strong> <strong>IEEE LATINCOM</strong> o <strong>ColCom</strong> (Congreso Colombiano de Comunicaciones / IoT) <em>[por confirmar convocatoria vigente 2027-I]</em> · <strong>Modalidad:</strong> Ponencia oral + demostración PWA.</p>
+    <p><strong>Evento objetivo:</strong> <strong>EIEI ACOFI 2027</strong> (Puerta B · Avances en Investigación — «gemelos digitales y simulación avanzada», Cartagena, 14–17 sep 2027; resúmenes hasta <strong>9 abr 2027</strong>) · <strong>Modalidad:</strong> Ponencia oral presencial.</p>
     <p><strong>Título:</strong> <em>Compensación higroscópica en el borde y control adaptativo FPIC para evitar falsas alertas LoRaWAN en nodos solares de PM₂.₅ en clima costero.</em></p>
     <p>En ciudades costeras tropicales como Santa Marta, la humedad relativa nocturna supera con frecuencia el 85 %. Bajo estas condiciones, los sensores ópticos de bajo costo sobreestiman la concentración de material particulado fino (PM₂.₅) por crecimiento higroscópico (κ-Köhler), disparando transmisiones LoRaWAN innecesarias que agotan la batería solar. Este trabajo presenta <strong>Alisio</strong> (modelo físico <strong>Brisa v1.3.0</strong>), un paquete técnico-científico híbrido que acopla dinámica de cámara de Nazaroff, κ-Köhler por tramos, batería de dos tanques KiBaM con corte BMS (3,30/3,65 V) y relé LoRaWAN (35/32 µg/m³). Frente a la versión base sin filtro (<code>brisa-v0</code>), <code>brisa-v1</code> ejecuta compensación en un microcontrolador ESP32-S3 (<code>DLinear int8</code>, 6,40 µJ/inferencia, 7 738× más económica que transmitir por radio) e incorporando incertidumbre realista de sensor y chip (SHT31 ±2 %, κ ±15 %, HIL 0,58 µg/m³) evita 179 falsas alertas en UNIMAG (192 → 13, −93.2 %) y 208 en TAYRONA (230 → 22, −90.4 %), conservando 65/70 y 28/32 episodios reales. En el corte 2025 evita 15 falsas alarmas en UNIMAG (530 h) y 4 en TAYRONA (462 h). Adicionalmente, <code>brisa-v1.3</code> incorpora Control por Inducción al Punto Fijo adaptativo (FPIC-A, EMA T*(k), S6) sobre el periodo de envío LoRaWAN, evitando los 5 cortes de batería del esquema fijo en 30 días nublados con robustez 7/7 en ±20 %. El sistema cuenta con paridad Python/MATLAB R2026b, 20 pruebas automáticas y aplicación web abierta PWA.</p>
   </div>
@@ -181,10 +181,10 @@
     </div>
   </div>
 
-  <div class="sec-t">4. Pieza de Divulgación Científica · Post de LinkedIn</div>
+  <div class="sec-t">4. Pieza de Divulgación Científica · Post de LinkedIn (Publicado · 21 dic 2026)</div>
   <div class="box soft">
-    <h2>«Un sensor que no grita en las noches húmedas.»</h2>
-    <p>En Santa Marta, cuando cae la noche y la humedad supera el 85 %, el aire puede estar limpio pero un sensor económico empieza a marcar picos falsos por culpa de las gotitas de agua sobre las partículas. Con <strong>Alisio (Brisa v1.3.0)</strong> filtramos ese error directamente en el chip ESP32-S3 (6,40 µJ) evitando 179 de 192 falsas alertas en UNIMAG (−93.2 %) y 208 de 230 en TAYRONA (−90.4 %) bajo incertidumbre real de sensor y chip, y ajustamos cada cuánto transmite la radio con control suave FPIC-A (7/7) para evitar apagones en semanas nubladas. Hoy está verificado en TRL 4 y avanza hacia TRL 5 en campo. Pruébalo en <code>https://lnieto-v.github.io/alisio-santa-marta/</code>.</p>
+    <h2>«Un sensor que no grita en las noches húmedas.» · <code>https://lnkd.in/p/eyra9khW</code></h2>
+    <p>En Santa Marta, cuando la humedad nocturna pasa del 85 %, los sensores ópticos económicos de PM₂.₅ empiezan a marcar picos falsos. Con <strong>Alisio (Brisa v1.3.0)</strong> filtramos ese error directamente en el chip ESP32-S3 (6,40 µJ) evitando 179 de 192 falsas alertas en UNIMAG (−93.2 %) y 208 de 230 en TAYRONA (−90.4 %) bajo incertidumbre real de sensor y chip, y regulamos cada cuánto transmite la radio con control adaptativo FPIC-A (7/7) para evitar apagones en semanas nubladas. Publicado en <code>https://lnkd.in/p/eyra9khW</code> · DOI: <code>https://doi.org/10.5281/zenodo.25475261</code>.</p>
   </div>
 
   <div class="sec-t">5. Repositorio Abierto, Licencias y DOI Permanente en Zenodo</div>

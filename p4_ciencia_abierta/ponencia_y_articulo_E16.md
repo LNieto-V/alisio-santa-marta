@@ -8,7 +8,7 @@
 
 ## 1. Resumen de Ponencia (250 palabras)
 
-- **Evento objetivo:** **IEEE LATINCOM** o **ColCom** (Congreso Colombiano de Comunicaciones / IoT) *(por confirmar convocatoria vigente 2027-I)*.
+- **Evento objetivo:** **EIEI ACOFI 2027** (*Puerta B · Avances en Investigación — «gemelos digitales y simulación avanzada»*), Cartagena de Indias, presencial, `14–17 sep 2027` · **Resúmenes hasta:** `9 abr 2027` · **Trabajo completo:** `12 may 2027` · <https://acofi.edu.co/eiei2027/informacion-academica/categorias-de-participacion/>. *(Nota: definir autores definitivos antes del envío).*
 
 > **Título:** *Compensación higroscópica en el borde para evitar falsas alertas LoRaWAN en nodos solares de PM2.5 en clima costero*
 >
@@ -37,8 +37,8 @@
 
 ---
 
-## 3. Divulgación (Post de LinkedIn)
-- **Pieza lista (`v1.2.0`):** *«Un sensor que no grita en las noches húmedas.»* en [Post_LinkedIn_Alisio_E16.md](file:///home/tensei/ms_maestria/p4_ciencia_abierta/divulgacion/Post_LinkedIn_Alisio_E16.md).
+## 3. Divulgación (Post de LinkedIn · Publicado)
+- **Publicado (21 dic 2026):** <https://lnkd.in/p/eyra9khW> · respaldo en [Post_LinkedIn_Alisio_E16.md](file:///home/tensei/ms_maestria/p4_ciencia_abierta/divulgacion/Post_LinkedIn_Alisio_E16.md).
 
 ---
 

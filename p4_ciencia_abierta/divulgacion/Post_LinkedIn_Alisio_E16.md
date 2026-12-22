@@ -1,22 +1,23 @@
 # Post de LinkedIn — Divulgación (`P4 · E16`)
 
-> **Título sugerido:** *Un sensor que no grita en las noches húmedas.*  
-> **Estado:** Listo para publicar (primera versión · Portafolio P4).
+> **Estado:** **Publicado (21 dic 2026)** · <https://lnkd.in/p/eyra9khW>  
+> **DOI Zenodo (`v1.3.0`):** <https://doi.org/10.5281/zenodo.25475261>
 
 ---
 
-En Santa Marta, cuando cae la noche y la humedad supera el 85 %, pasa algo curioso: el aire puede estar limpio, pero un sensor óptico económico de calidad del aire empieza a marcar picos falsos. ¿La razón? Las gotitas de agua sobre las partículas microscópicas hacen que la luz del sensor rebote como si hubiera más polvo del que realmente hay.
+En Santa Marta, cuando la humedad nocturna pasa del 85 %, los sensores ópticos económicos de PM2.5 empiezan a marcar picos que en realidad no existen. El sensor confunde gotitas de agua con humo, se la pasa disparando alertas por LoRaWAN y termina descargando la batería solar antes de tiempo.
 
-Sin un filtro inteligente, el equipo cree que hay una emergencia, «grita» alertas falsas por radio LoRaWAN y se queda sin batería antes de tiempo.
+En el curso de Modelado y Simulación de la Maestría en Ingeniería (Universidad del Magdalena) estuve trabajando en una salida práctica a ese problema con Alisio (modelo Brisa v1.3.0), usando datos reales horarios de las estaciones UNIMAG y TAYRONA de SISAIRE.
 
-En mi trabajo de Maestría en Ingeniería en la Universidad del Magdalena (**Alisio by VeltSystem · modelo Brisa**) probamos una solución de dos pasos sobre miles de horas reales de las estaciones **UNIMAG (2 804 h)** y **TAYRONA (2 875 h)** de SISAIRE:
+La idea tiene dos partes:
+- Corregir el sesgo por humedad directamente en un ESP32-S3. Ejecutar el modelo cuantizado cuesta 6,40 µJ, que es más de 7 700 veces menos energía que transmitir por radio. Aun metiendo incertidumbre real de sensor y chip, evitó 179 de 192 falsas alertas en UNIMAG y 208 de 230 en TAYRONA, conservando la mayoría de episodios reales.
+- Regular cada cuánto transmite el nodo en días nublados con un lazo de control adaptativo (FPIC-A). Así pasamos de 5 cortes de batería en un mes nublado (envío fijo cada 15 min) a 0 cortes, validado tanto en Python como en MATLAB.
 
-1. **Filtrar en el propio chip (`ESP32-S3`):** distinguir niebla de polvo real cuesta `6.40 µJ` por lectura (más de 7 700 veces menos energía que enviar un mensaje por radio) y, aun incluyendo incertidumbre real del sensor y del chip (`±2 %` HR, `κ ±15 %`, error `int8` de `0.58 µg/m³`), evitó **179 de 192 falsas alertas en UNIMAG (−93.2 %)** y **208 de 230 en TAYRONA (−90.4 %)**, conservando **65/70** y **28/32** episodios reales (`15 → 0` y `5 → 1` en el corte 2025).
-2. **Adaptar cada cuánto habla el sensor (`Brisa v1.2` con control FPIC):** en semanas nubladas, en vez de transmitir fijo cada 15 minutos hasta apagar la batería (5 cortes), el nodo ajusta suavemente su ritmo alrededor de `45.7 min` y evita todos los cortes de energía.
+Todavía estamos en TRL 4 (laboratorio y datos reales); el siguiente paso es armar el nodo mínimo y sacarlo una semana a campo para probarlo en noches con condensación real (> 97 % HR).
 
-Hoy el proyecto está verificado en **TRL 4** (laboratorio, datos reales y paridad Python/MATLAB) y avanza hacia **TRL 5** con pruebas de campo en condensación extrema (`> 97 %` de humedad), porque en ciencia abierta tan importante es mostrar lo que funciona como declarar con honestidad lo que aún falta por medir.
+Dejé todo abierto por si a alguien le sirve o quiere cacharrearlo:
+App interactiva: https://lnieto-v.github.io/alisio-santa-marta/
+Paquete y DOI (Zenodo): https://doi.org/10.5281/zenodo.25475261
+Repo en GitHub: https://github.com/LNieto-V/alisio-santa-marta
 
-Puedes explorar los datos en vivo y probar el simulador desde cualquier celular aquí:
-👉 https://lnieto-v.github.io/alisio-santa-marta/
-
-#CalidadDelAire #IoT #TinyML #CienciaAbierta #SantaMarta #Unimagdalena #LoRaWAN #EnergíaSolar
+#IoT #TinyML #CalidadDelAire #LoRaWAN #Unimagdalena #SantaMarta
